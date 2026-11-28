@@ -23,6 +23,7 @@ const FINALIZATION_ERRORS: Partial<Record<ClinicalIssueCode, string>> = {
   missing_end_time: "Cannot finalise: intraoperative end time is missing",
   entries_after_case_end: "Cannot finalise: planned timeline entries remain after the case end; mark each as happened or not",
   unconfirmed_stops: "Cannot finalise: a stop entered ahead of its time is unconfirmed; mark it as stopped or still running",
+  running_at_case_end: "Cannot finalise: something was still running at the end of the case; stop it, or mark it as continuing after the case",
   missing_technique: "Cannot finalise: at least one anaesthesia technique must be recorded",
   invalid_intraop_times: "Cannot finalise: intraop end time must be after start time",
   missing_postop: "Cannot finalise: postoperative record is missing",
