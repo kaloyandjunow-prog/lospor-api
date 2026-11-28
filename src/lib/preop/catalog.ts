@@ -348,7 +348,6 @@ const FORM_SECTION: Record<string, PreopFormSection> = {
   A16_GUPTA_PROCEDURE_TYPE: "risk_scores",
   P3_FEEDING_SWALLOWING: "airway",
   P4_SLEEP_DISORDERED_BREATHING: "airway",
-  P8_DIFFICULT_VENOUS_ACCESS: "physical_exam",
 }
 
 function parentOf(item: Omit<PreopCatalogQuestion, "formSection">): string | undefined {
