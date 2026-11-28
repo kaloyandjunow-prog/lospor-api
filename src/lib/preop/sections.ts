@@ -5,6 +5,7 @@ import {
   BUNDLED_PREOP_ORDER_OPTIONS,
   CUSTOM_ORDER_KEY_PREFIX,
   DEFAULT_PREOP_VITALS_SETTINGS,
+  PREOP_DIAGNOSES_FREE_TEXT_ROW,
   PREOP_MEDICATIONS_FREE_TEXT_ROW,
   PREOP_VITALS_SETTING_ROWS,
   MORNING_GLUCOSE_CONCEPT_ID,
@@ -183,6 +184,8 @@ export function sectionConfigOf(profile: ProfileSectionRows, population: Clinica
       vitals: vitalsSettingsOf(stored),
       // No row is off (10.6.0): typing a medication is the hospital's choice.
       medicationsFreeText: stored.get(PREOP_MEDICATIONS_FREE_TEXT_ROW) === true,
+      // The same for a diagnosis or comorbidity (10.9.0).
+      diagnosesFreeText: stored.get(PREOP_DIAGNOSES_FREE_TEXT_ROW) === true,
     },
   }, population)
 }
@@ -244,6 +247,8 @@ export type SectionConfigInput = {
   vitals?: Partial<PreopVitalsSettings>
   /** Whether a current medication may be typed as written (10.6.0). Left out, it stays as it is. */
   medicationsFreeText?: boolean
+  /** Whether a diagnosis or comorbidity may be typed as written (10.9.0). Left out, it stays as it is. */
+  diagnosesFreeText?: boolean
 }
 
 const MAX_LABEL = 200
@@ -310,6 +315,9 @@ export async function updateSectionRows(
   if (input.medicationsFreeText !== undefined && typeof input.medicationsFreeText !== "boolean") {
     throw new PreopSectionsError("INVALID_MEDICATIONS_FREE_TEXT")
   }
+  if (input.diagnosesFreeText !== undefined && typeof input.diagnosesFreeText !== "boolean") {
+    throw new PreopSectionsError("INVALID_DIAGNOSES_FREE_TEXT")
+  }
 
   for (const [sectionKey, enabled] of Object.entries(sectionInput)) {
     await db.preopProfileSection.upsert({
@@ -333,6 +341,14 @@ export async function updateSectionRows(
       where: { profileId_sectionKey: { profileId, sectionKey: PREOP_MEDICATIONS_FREE_TEXT_ROW } },
       create: { profileId, sectionKey: PREOP_MEDICATIONS_FREE_TEXT_ROW, enabled: input.medicationsFreeText },
       update: { enabled: input.medicationsFreeText },
+    })
+  }
+
+  if (input.diagnosesFreeText !== undefined) {
+    await db.preopProfileSection.upsert({
+      where: { profileId_sectionKey: { profileId, sectionKey: PREOP_DIAGNOSES_FREE_TEXT_ROW } },
+      create: { profileId, sectionKey: PREOP_DIAGNOSES_FREE_TEXT_ROW, enabled: input.diagnosesFreeText },
+      update: { enabled: input.diagnosesFreeText },
     })
   }
 
