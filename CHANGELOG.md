@@ -44,7 +44,7 @@ Released with Core 10.9.0. No migration: the new setting is one more row of the 
 ### Tests
 
 - The finalise route refuses a running infusion at the case end, in words; the sections settings (read, write, invalid); the
-  anamnesis catalogue; the typed diagnosis in the OMOP export.
+  anamnesis catalogue; the typed diagnosis in the OMOP export; `/v1/capabilities` declares the clock zone, set and unset; the nurse's shift day is the hospital's calendar day, not UTC's (`nurse-scope.test.ts`).
 
 ## [10.8.0] - 2026-11-23
 
