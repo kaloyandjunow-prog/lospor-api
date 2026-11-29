@@ -213,6 +213,20 @@ describe("POST /api/cases/:id/finalize", () => {
     expect(body.reason).toBe("missing_start_time")
   })
 
+  it("returns 422, in words, when something was still running at the end of the case (10.9.0)", async () => {
+    findIntraopMock.mockResolvedValue({
+      ...VALID_CASE.intraop,
+      startedAt: VALID_CASE.intraop.startTime,
+      endedAt: VALID_CASE.intraop.endTime,
+      keyEvents: { log: [{ id: "i1", ts: "2026-01-01T08:10:00.000Z", type: "infusion_start", infId: "prop", name: "Propofol", rate: "4", unit: "mg/kg/hr" }] },
+    })
+    const res = await POST(makeRequest(), { params: Promise.resolve({ id: "case-1" }) })
+    expect(res.status).toBe(422)
+    const body = await res.json()
+    expect(body.reason).toBe("running_at_case_end")
+    expect(body.error).toContain("still running at the end of the case")
+  })
+
   it("returns 422 when intraop has no technique", async () => {
     findIntraopMock.mockResolvedValue({ ...VALID_CASE.intraop, techniques: [] })
     const res = await POST(makeRequest(), { params: Promise.resolve({ id: "case-1" }) })

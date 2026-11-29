@@ -1,5 +1,26 @@
 # Changelog - LOSPOR API
 
+## [10.9.0] - 2026-11-29
+
+Released with Core 10.9.0. No migration: the new setting is one more row of the existing preop profile table.
+
+### Added
+
+- **Diagnoses and comorbidities typed as written** where the hospital allows it (`diagnosesFreeText`, stored as the profile row
+  `DIAGNOSES_FREE_TEXT`; off unless turned on, and a non-boolean answer is refused with `INVALID_DIAGNOSES_FREE_TEXT`). A typed
+  diagnosis carries no code, so in the OMOP export it is concept 0 with its text.
+- **Finalisation names the blocker** "something was still running at the end of the case; stop it, or mark it as continuing after the
+  case" (`running_at_case_end`), instead of the generic refusal.
+
+### Changed
+
+- **The history of difficult venous access** is asked in the anamnesis, not the physical examination, in every profile.
+
+### Tests
+
+- The finalise route refuses a running infusion at the case end, in words; the sections settings (read, write, invalid); the
+  anamnesis catalogue; the typed diagnosis in the OMOP export.
+
 ## [10.8.0] - 2026-11-23
 
 Released with Core 10.8.0. New tables and values, no change to a clinical column; run `prisma migrate deploy` (migrations `20261123120000_senior_nurse` and `20261124100000_case_staff_log` are the newest).
