@@ -21,6 +21,10 @@ Released with Core 10.9.0. No migration: the new setting is one more row of the 
   never refused for it. The full instant is compared, date included (00:10 in a case started at 20:00 is the next day). Only
   the entry being written counts: what was already charted is not refused when the start is moved later.
 
+- **An arrest dose with a reconstructed time** (tapped on the arrest card) is exported over the arrest it was given in: its
+  `drug_exposure_start_datetime` is the start of the arrest (the Cardiac arrest or CPR started), its end the ROSC or Death that
+  ended it -- given at some moment in that window. Without a known arrest it stays its day alone, as before.
+
 ### Changed
 
 - **The history of difficult venous access** is asked in the anamnesis, not the physical examination, in every profile.

@@ -402,6 +402,8 @@ export function mapIntraopToOmop(
   // Read from SQL CaseEvent rows (type="drug", status="active")
   // instead of parsing the legacy keyEvents.log JSON blob
   const drugEvents = c.events ?? []
+  // The arrest each approximate dose was given in (10.9.0), for its exposure window.
+  const arrestWindow = arrestWindowOf(c)
 
   // When each continuous administration stopped.
   //
@@ -664,6 +666,7 @@ export function mapIntraopToOmop(
     // carries the amount given, and the targets go beside it as observations.
     const tci = tciFor(ev)
     const drugRoute = ev.drugRoute ?? (meta.drugRoute as string | undefined) ?? (ev.type === "agent_start" ? "INHALATIONAL" : "IV")
+    const approximate = meta.timeApproximate === true ? { window: arrestWindow(ev.timestamp) } : null
     ctx.drugs.push({
       suggestion_source_value:    suggestionOf(ev),
       drug_exposure_id:           nextId(),
@@ -673,14 +676,16 @@ export function mapIntraopToOmop(
       // while its ATC sat in the row unused — and the same drug listed
       // preoperatively exported mapped.
       drug_concept_id:            ev.standardConceptId ?? 0,
-      drug_exposure_start_date:   isoDate(ev.timestamp),
+      drug_exposure_start_date:   approximate && approximate.window ? isoDate(approximate.window.start) : isoDate(ev.timestamp),
       // 10.2.0: the moment as well as the day, so a dose can be placed in the case (before induction, at incision,
       // during the arrest). The end likewise, for an infusion, fluid or agent whose stop was charted.
-      // A dose tapped during an arrest and charted afterwards has a reconstructed time (timeApproximate): only its
-      // day is exported, so the file never claims a time of day nobody charted.
-      drug_exposure_start_datetime: meta.timeApproximate === true ? null : isoInstant(ev.timestamp),
-      drug_exposure_end_date:     endFor(ev, index),
-      drug_exposure_end_datetime: isoInstant(endAtFor(ev, index) ?? null),
+      // A dose tapped during an arrest and charted afterwards has a reconstructed time (timeApproximate): the file never
+      // claims its exact time of day. It is exported over the arrest it was given in, or as its day alone when none is found.
+      // 10.9.0: when the arrest it was given in is known, such a dose is exported over that arrest -- from its start (the
+      // Cardiac arrest or CPR started) to ROSC or Death: given at some moment in that window, which is what is known.
+      drug_exposure_start_datetime: approximate ? (approximate.window ? isoInstant(approximate.window.start) : null) : isoInstant(ev.timestamp),
+      drug_exposure_end_date:     approximate ? (approximate.window?.end ? isoDate(approximate.window.end) : null) : endFor(ev, index),
+      drug_exposure_end_datetime: approximate ? (approximate.window?.end ? isoInstant(approximate.window.end) : null) : isoInstant(endAtFor(ev, index) ?? null),
       // 32818, EHR administration record: this was charted as given, not
       // reported by the patient and not merely prescribed. Same type as
       // premedication below, for the same reason -- both are witnessed
@@ -1063,6 +1068,38 @@ export function mapIntraopToOmop(
  * Concepts checked against Athena (2026-11-02). Charcoal filters and ROSB have
  * no concept: their rows are concept 0 with the name kept in the source value.
  */
+/**
+ * The arrest an instant falls in (10.9.0): from the start of the arrest -- the first "Cardiac arrest" or "CPR started" after
+ * the previous ROSC or Death -- to the ROSC or Death that ends it (null while none is charted). Null when no arrest had begun
+ * by then. An arrest dose tapped on the card has a reconstructed time; this is the window it is known to lie in.
+ */
+function arrestWindowOf(c: CaseRow): (at: Date) => { start: Date; end: Date | null } | null {
+  const starts: number[] = []
+  const ends: number[] = []
+  for (const ev of c.events ?? []) {
+    if (!ev.label) continue
+    const at = ev.timestamp.getTime()
+    if (!Number.isFinite(at)) continue
+    if ((ev.type === "clinical_event" || ev.type === "complication") && (ev.label === "Cardiac arrest" || ev.label === "CPR started")) starts.push(at)
+    if (ev.type === "clinical_event" && (ev.label === "ROSC" || ev.label === "Death (exitus letalis)")) ends.push(at)
+  }
+  for (const complication of c.complications ?? []) {
+    const at = complication.timestamp?.getTime()
+    if (complication.label === "Cardiac arrest" && at != null && Number.isFinite(at)) starts.push(at)
+  }
+  starts.sort((a, b) => a - b)
+  ends.sort((a, b) => a - b)
+  return (instant: Date) => {
+    const at = instant.getTime()
+    // The arrest is the one open at this instant: begun at or before it, after the last ending before it.
+    const lastEnd = ends.filter(end => end < at).pop() ?? -Infinity
+    const start = starts.find(candidate => candidate > lastEnd && candidate <= at)
+    if (start == null) return null
+    const end = ends.find(candidate => candidate >= at) ?? null
+    return { start: new Date(start), end: end == null ? null : new Date(end) }
+  }
+}
+
 function mapResuscitationAndJetToOmop(ctx: CaseMapperCtx, c: CaseRow, placedByEntry: (ev: { timestamp: Date; metadataJson?: unknown }) => boolean): void {
   const events = c.events ?? []
   const PROCEDURES: Record<string, number> = {
