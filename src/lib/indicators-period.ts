@@ -17,7 +17,7 @@ export function indicatorPeriod(
 ): { from: Date; to: Date } | null {
   const valid = (value: string | null) =>
     value && /^\d{4}-\d{2}-\d{2}$/.test(value) && instantFromDateKey(value, "00:00", serverCalendarZone()) ? value : null
-  const toKey = valid(toParam) ?? calendarDayKey(now)
+  const toKey = valid(toParam) ?? calendarDayKey(now, serverCalendarZone())
   // "to" is inclusive in the query, exclusive in the search.
   const toExclusive = shiftDateKey(toKey, 1)
   if (!toExclusive) return null

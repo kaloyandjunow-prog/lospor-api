@@ -1,4 +1,6 @@
 import type { CaseMapperCtx } from "../case-context"
+import { withImpliedArrest } from "@lospor/core/intraop-suggestions"
+import type { LogEvent } from "@lospor/core/intraop-types"
 import type { CaseRow } from "../types"
 import { intraopFluidConcept } from "@lospor/core/catalog"
 import { premedicationDate, premedicationPhaseOf } from "@lospor/core/premedication"
@@ -667,6 +669,11 @@ export function mapIntraopToOmop(
     const tci = tciFor(ev)
     const drugRoute = ev.drugRoute ?? (meta.drugRoute as string | undefined) ?? (ev.type === "agent_start" ? "INHALATIONAL" : "IV")
     const approximate = meta.timeApproximate === true ? { window: arrestWindow(ev.timestamp) } : null
+    // The drug row of such a dose spans the arrest it was given in; this observation says so, so the window is not read as
+    // an infusion: the drug, at the start of the window, with the drug row's own source value.
+    if (approximate) {
+      ctx.sourceObservation("LOSPOR:DRUG_TIME_APPROXIMATE", (meta.name as string | undefined) ?? ev.label ?? null, approximate.window?.start ?? ev.timestamp)
+    }
     ctx.drugs.push({
       suggestion_source_value:    suggestionOf(ev),
       drug_exposure_id:           nextId(),
@@ -1069,31 +1076,35 @@ export function mapIntraopToOmop(
  * no concept: their rows are concept 0 with the name kept in the source value.
  */
 /**
- * The arrest an instant falls in (10.9.0): from the start of the arrest -- the first "Cardiac arrest" or "CPR started" after
- * the previous ROSC or Death -- to the ROSC or Death that ends it (null while none is charted). Null when no arrest had begun
- * by then. An arrest dose tapped on the card has a reconstructed time; this is the window it is known to lie in.
+ * The arrest an instant falls in (10.9.0), read as Core reads it for the cards and the spreading of the doses: each "Cardiac
+ * arrest" is its own episode; a "CPR started" with no arrest open is one too (withImpliedArrest); an arrest logged after such
+ * a CPR is the same episode. The window runs from the latest such start at or before the instant, after the last ROSC or
+ * Death before it, to the ROSC or Death that ends it (null while none is charted). Null when no arrest had begun by then.
  */
 function arrestWindowOf(c: CaseRow): (at: Date) => { start: Date; end: Date | null } | null {
-  const starts: number[] = []
-  const ends: number[] = []
-  for (const ev of c.events ?? []) {
-    if (!ev.label) continue
-    const at = ev.timestamp.getTime()
-    if (!Number.isFinite(at)) continue
-    if ((ev.type === "clinical_event" || ev.type === "complication") && (ev.label === "Cardiac arrest" || ev.label === "CPR started")) starts.push(at)
-    if (ev.type === "clinical_event" && (ev.label === "ROSC" || ev.label === "Death (exitus letalis)")) ends.push(at)
-  }
-  for (const complication of c.complications ?? []) {
+  const log: LogEvent[] = []
+  ;(c.events ?? []).forEach((ev, index) => {
+    if (!ev.label || !Number.isFinite(ev.timestamp.getTime())) return
+    if (ev.type === "clinical_event" || ev.type === "complication") log.push({ id: `event-${index}`, ts: ev.timestamp.toISOString(), type: ev.type, label: ev.label } as LogEvent)
+  })
+  ;(c.complications ?? []).forEach((complication, index) => {
     const at = complication.timestamp?.getTime()
-    if (complication.label === "Cardiac arrest" && at != null && Number.isFinite(at)) starts.push(at)
-  }
-  starts.sort((a, b) => a - b)
-  ends.sort((a, b) => a - b)
+    if (complication.label === "Cardiac arrest" && at != null && Number.isFinite(at)) {
+      log.push({ id: `complication-${index}`, ts: new Date(at).toISOString(), type: "complication", label: "Cardiac arrest" } as LogEvent)
+    }
+  })
+  const starts = withImpliedArrest(log)
+    .filter(event => event.label === "Cardiac arrest")
+    .map(event => Date.parse(event.ts))
+    .sort((x, y) => x - y)
+  const ends = log
+    .filter(event => event.type === "clinical_event" && (event.label === "ROSC" || event.label === "Death (exitus letalis)"))
+    .map(event => Date.parse(event.ts))
+    .sort((x, y) => x - y)
   return (instant: Date) => {
     const at = instant.getTime()
-    // The arrest is the one open at this instant: begun at or before it, after the last ending before it.
     const lastEnd = ends.filter(end => end < at).pop() ?? -Infinity
-    const start = starts.find(candidate => candidate > lastEnd && candidate <= at)
+    const start = starts.filter(candidate => candidate > lastEnd && candidate <= at).pop()
     if (start == null) return null
     const end = ends.find(candidate => candidate >= at) ?? null
     return { start: new Date(start), end: end == null ? null : new Date(end) }

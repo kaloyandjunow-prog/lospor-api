@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { serverCalendarZone } from "@/lib/deployment-capabilities"
 import { SENIOR_NURSE_ACCOUNT_ROLE, clinicalRoleOf, isNurseAccountRole, roleMay, type CaseAction } from "@lospor/core/clinical-roles"
 import { logCaseStaff } from "@/lib/case-staff-log"
 import { calendarDayKey } from "@lospor/core/dashboard-date-scope"
@@ -116,7 +117,7 @@ export async function pinNursesOfCaseTheatre(
 ): Promise<number> {
   const row = await db.case.findUnique({ where: { id: caseId }, select: { operatingTheatreId: true, plannedSurgeryDate: true } })
   if (!row?.operatingTheatreId) return 0
-  const today = calendarDayKey(new Date())
+  const today = calendarDayKey(new Date(), serverCalendarZone())
   const shiftDate = row.plannedSurgeryDate ? row.plannedSurgeryDate.toISOString().slice(0, 10) : today
   return pinTheatreNurses(db, { theatreId: row.operatingTheatreId, shiftDate, caseId, today })
 }

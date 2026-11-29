@@ -229,8 +229,17 @@ export function clinicalAiRefusal(feature: keyof ClinicalAiCapabilities): {
  */
 export function deploymentClockZone(): string | null {
   const configured = process.env.LOSPOR_CLOCK_TIMEZONE?.trim()
-  return configured && isValidTimeZone(configured) ? configured : null
+  if (!configured) return null
+  if (isValidTimeZone(configured)) return configured
+  // Set but not a zone: said once in the log, so an operator can see the setting was ignored rather than guess why every
+  // device starts cases in its own zone.
+  if (warnedZone !== configured) {
+    warnedZone = configured
+    console.warn(`LOSPOR_CLOCK_TIMEZONE is not a valid IANA time zone and is ignored: ${JSON.stringify(String(configured).slice(0, 64))}`)
+  }
+  return null
 }
+let warnedZone: string | null = null
 
 /** The zone the server reads calendar days in (the dashboard's today, a month, an indicator period). */
 export function serverCalendarZone(): string {

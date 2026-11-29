@@ -25,6 +25,18 @@ Released with Core 10.9.0. No migration: the new setting is one more row of the 
   `drug_exposure_start_datetime` is the start of the arrest (the Cardiac arrest or CPR started), its end the ROSC or Death that
   ended it -- given at some moment in that window. Without a known arrest it stays its day alone, as before.
 
+- **`LOSPOR:DRUG_TIME_APPROXIMATE`** (concept 2000000077, in `data/omop/LOSPOR_CONCEPT.csv`): an observation beside each arrest dose
+  exported over its arrest, so the window is not read as an infusion. The data dictionary says so.
+
+### Fixed
+
+- **A diagnosis or comorbidity typed as written is cleaned before it leaves in the OMOP export** (an ЕГН, long numbers, dates,
+  e-mail and names), as a typed medication is; a coded one passes through.
+- **The arrest window of an approximate dose** follows Core's reading: each Cardiac arrest is its own episode, a CPR with no arrest
+  open is one too, and an arrest logged after such a CPR is the same; the window starts at the latest such start before the dose.
+- **The indicators' default period and the nurse shift days** are read in the deployment's zone, as the dashboard is.
+- A `LOSPOR_CLOCK_TIMEZONE` that is not a valid zone is said once in the log instead of being ignored silently.
+
 ### Changed
 
 - **The history of difficult venous access** is asked in the anamnesis, not the physical examination, in every profile.

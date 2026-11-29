@@ -75,3 +75,4 @@ concept_id	concept_name	domain_id	vocabulary_id	concept_class_id	standard_concep
 2000000074	Intraoperative complication note	Observation	LOSPOR	Clinical Observation	S	LOSPOR:INTRAOP_COMPLICATION_NOTE	20261115	20991231	
 2000000075	Postoperative complication note	Observation	LOSPOR	Clinical Observation	S	LOSPOR:POSTOP_COMPLICATION_NOTE	20261115	20991231	
 2000000076	Defibrillation energy delivered	Measurement	LOSPOR	Clinical Observation	S	LOSPOR:DEFIBRILLATION_ENERGY_J	20261115	20991231	
+2000000077	Drug given at an approximate time, within a cardiac arrest	Observation	LOSPOR	Clinical Observation	S	LOSPOR:DRUG_TIME_APPROXIMATE	20261115	20991231	
