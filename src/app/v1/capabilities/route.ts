@@ -6,6 +6,7 @@ import {
   accountAdministrationCapability,
   authenticationCapabilities,
   clinicalAiCapabilities,
+  deploymentClockZone,
   deploymentSupport,
 } from "@/lib/deployment-capabilities"
 
@@ -24,6 +25,8 @@ export function GET() {
       legacyWebProxy: "/api",
     },
     support: deploymentSupport(),
+    // The hospital's zone for new cases (10.9.0); null on serverless, where a case is in its device's zone.
+    clock: { zone: deploymentClockZone() },
     authentication: authenticationCapabilities(),
     features: {
       caseRevisions: true,

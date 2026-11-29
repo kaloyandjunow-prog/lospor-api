@@ -1,3 +1,5 @@
+import { isValidTimeZone } from "@lospor/core/intraop-time"
+import { DASHBOARD_TIMEZONE } from "@lospor/core/dashboard-date-scope"
 export type CapabilityReason =
   | "ENABLED"
   | "DISABLED_BY_DEPLOYMENT"
@@ -218,4 +220,19 @@ export function clinicalAiRefusal(feature: keyof ClinicalAiCapabilities): {
       capability,
     },
   }
+}
+
+/**
+ * The deployment's clinical time zone (10.9.0): on Hospital, the hospital's zone set in Status (LOSPOR_CLOCK_TIMEZONE);
+ * the serverless deployment sets none, and a case is then started in the zone of the device it is charted on. Anything that
+ * is not a valid IANA zone is none.
+ */
+export function deploymentClockZone(): string | null {
+  const configured = process.env.LOSPOR_CLOCK_TIMEZONE?.trim()
+  return configured && isValidTimeZone(configured) ? configured : null
+}
+
+/** The zone the server reads calendar days in (the dashboard's today, a month, an indicator period). */
+export function serverCalendarZone(): string {
+  return deploymentClockZone() ?? DASHBOARD_TIMEZONE
 }

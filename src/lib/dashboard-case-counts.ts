@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma"
 import type { Prisma } from "@/generated/prisma/client"
-import { calendarDayKey, calendarMonthKey, DASHBOARD_TIMEZONE } from "@lospor/core/dashboard-date-scope"
+import { calendarDayKey, calendarMonthKey } from "@lospor/core/dashboard-date-scope"
+import { serverCalendarZone } from "@/lib/deployment-capabilities"
 
 /**
  * True dashboard tile counts over the whole accessible case set, not the
@@ -43,7 +44,7 @@ function utcAtCalendarMidnight(dayKey: string): Date {
   // independent of the appliance process timezone.
   for (let i = 0; i < 3; i += 1) {
     const offsetPart = new Intl.DateTimeFormat("en-US", {
-      timeZone: DASHBOARD_TIMEZONE,
+      timeZone: serverCalendarZone(),
       timeZoneName: "longOffset",
     }).formatToParts(new Date(guess)).find(part => part.type === "timeZoneName")?.value ?? "GMT"
     const match = /^GMT(?:([+-])(\d{1,2})(?::?(\d{2}))?)?$/.exec(offsetPart)
@@ -69,12 +70,12 @@ function nextMonthKey(monthKey: string): string {
 }
 
 export function dashboardDayRange(now: Date): DashboardDateRange {
-  const startKey = calendarDayKey(now, DASHBOARD_TIMEZONE)
+  const startKey = calendarDayKey(now, serverCalendarZone())
   return { gte: utcAtCalendarMidnight(startKey), lt: utcAtCalendarMidnight(nextDayKey(startKey)) }
 }
 
 export function dashboardMonthRange(now: Date): DashboardDateRange {
-  const monthKey = calendarMonthKey(now, DASHBOARD_TIMEZONE)
+  const monthKey = calendarMonthKey(now, serverCalendarZone())
   const startKey = `${monthKey}-01`
   const nextKey = `${nextMonthKey(monthKey)}-01`
   return { gte: utcAtCalendarMidnight(startKey), lt: utcAtCalendarMidnight(nextKey) }
@@ -87,7 +88,7 @@ export async function dashboardCaseCounts(
 ): Promise<DashboardCaseCounts> {
   const todayRange = dashboardDayRange(now)
   const monthRange = dashboardMonthRange(now)
-  const monthKey = calendarMonthKey(now, DASHBOARD_TIMEZONE)
+  const monthKey = calendarMonthKey(now, serverCalendarZone())
   // Early records used YYYY-M while the current schema writes YYYY-MM. Keep
   // the legacy spelling in the indexed month label predicate during migration.
   const legacyMonthKey = `${monthKey.slice(0, 4)}-${Number(monthKey.slice(5, 7))}`

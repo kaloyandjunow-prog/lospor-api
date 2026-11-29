@@ -12,6 +12,10 @@ Released with Core 10.9.0. No migration: the new setting is one more row of the 
 - **Finalisation names the blocker** "something was still running at the end of the case; stop it, or mark it as continuing after the
   case" (`running_at_case_end`), instead of the generic refusal.
 
+- **The deployment's clinical time zone** (`LOSPOR_CLOCK_TIMEZONE`): declared to the clients as `clock.zone` in
+  `/v1/capabilities`, so every new case starts in it; the dashboard's day and month and the indicator periods are read in it.
+  Unset (serverless), `clock.zone` is null and the calendar days stay in Europe/Sofia, as before.
+
 ### Changed
 
 - **The history of difficult venous access** is asked in the anamnesis, not the physical examination, in every profile.
