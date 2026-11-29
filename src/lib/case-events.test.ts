@@ -400,3 +400,32 @@ describe("deletedCaseLog", () => {
     expect(activeRead.where.logicalId.in).toEqual(["a"])
   })
 })
+
+describe("an entry before the case start (10.9.0)", () => {
+  // Started at 20:00 UTC; the chart's first column starts at 20:00 too, or a few minutes before a start like 20:03.
+  const start = "2026-11-29T20:03:00.000Z"
+  const drug = (id: string, ts: string) => ({ id, ts, type: "drug", name: "Fentanyl", dose: "50", unit: "mcg" }) as never
+
+  it("is refused when more than one column (five minutes) before the start", () => {
+    const issues = timelineIssuesFor([], [drug("a", "2026-11-29T19:50:00.000Z")], new Date("2026-11-29T21:00:00.000Z"), start)
+    expect(issues.map(issue => issue.code)).toEqual(["BEFORE_CASE_START"])
+  })
+
+  it("is taken in the chart's first column, a few minutes before a start that is not on the five minutes", () => {
+    expect(timelineIssuesFor([], [drug("a", "2026-11-29T20:00:00.000Z")], new Date("2026-11-29T21:00:00.000Z"), start)).toEqual([])
+  })
+
+  it("compares the full instant: 00:10 in a case started at 20:00 is the next day, never before it", () => {
+    expect(timelineIssuesFor([], [drug("a", "2026-11-30T00:10:00.000Z")], new Date("2026-11-30T01:00:00.000Z"), start)).toEqual([])
+  })
+
+  it("does not refuse what was already there when the start was moved later, only the entry being written", () => {
+    const old = drug("old", "2026-11-29T19:40:00.000Z")
+    const fresh = drug("new", "2026-11-29T20:30:00.000Z")
+    expect(timelineIssuesFor([old], [old, fresh], new Date("2026-11-29T21:00:00.000Z"), start)).toEqual([])
+  })
+
+  it("checks nothing about the start while the case has none", () => {
+    expect(timelineIssuesFor([], [drug("a", "2026-11-29T10:00:00.000Z")], new Date("2026-11-29T21:00:00.000Z"), null)).toEqual([])
+  })
+})

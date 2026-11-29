@@ -16,6 +16,11 @@ Released with Core 10.9.0. No migration: the new setting is one more row of the 
   `/v1/capabilities`, so every new case starts in it; the dashboard's day and month and the indicator periods are read in it.
   Unset (serverless), `clock.zone` is null and the calendar days stay in Europe/Sofia, as before.
 
+- **An entry before the case start is refused** (`timeline_rule`, code `BEFORE_CASE_START`), when it is more than one chart
+  column (five minutes) before the start: the chart begins at the start rounded down to five minutes, so the first column is
+  never refused for it. The full instant is compared, date included (00:10 in a case started at 20:00 is the next day). Only
+  the entry being written counts: what was already charted is not refused when the start is moved later.
+
 ### Changed
 
 - **The history of difficult venous access** is asked in the anamnesis, not the physical examination, in every profile.
