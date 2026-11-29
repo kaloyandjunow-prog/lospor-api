@@ -1,8 +1,9 @@
 # Changelog - LOSPOR API
 
-## [10.9.0] - 2026-11-29
+## [10.9.1] - 2026-11-30
 
-Released with Core 10.9.0. No migration: the new setting is one more row of the existing preop profile table.
+Released with Core 10.9.1. No migration: the new setting is one more row of the existing preop profile table. Core and the PWA were
+published as 10.9.0; the API and the web app ship the 10.9.0 work for the first time here, with 10.9.1 (the three must be one version).
 
 ### Added
 
