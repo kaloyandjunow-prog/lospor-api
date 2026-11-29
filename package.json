@@ -1,6 +1,6 @@
 {
   "name": "lospor-api",
-  "version": "10.8.0",
+  "version": "10.9.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "scripts": {
@@ -72,9 +72,9 @@
     "effect": "^3.22.5"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1175.0",
-    "@aws-sdk/lib-storage": "^3.1175.0",
-    "@lospor/core": "github:kaloyandjunow-prog/lospor-core#v10.8.0",
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/lib-storage": "^3.1179.0",
+    "@lospor/core": "github:kaloyandjunow-prog/lospor-core#v10.9.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@sparticuz/chromium": "^149.0.0",
@@ -83,7 +83,7 @@
     "jose": "^6.2.18",
     "next": "16.4.6",
     "pg": "^8.23.1",
-    "puppeteer-core": "^25.18.1",
+    "puppeteer-core": "^25.19.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "read-excel-file": "^9.3.20",
@@ -100,7 +100,7 @@
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^4.1.12",
     "cross-env": "^10.1.0",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "eslint-config-next": "16.4.6",
     "prisma": "7.10.1",
     "tsx": "^4.23.15",
