@@ -163,7 +163,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       const existingIntraop = await tx.intraoperativeRecord.findUnique({
         where: { caseId: id },
         select: {
-          updatedAt: true, syncRevision: true,
+          updatedAt: true, syncRevision: true, startedAt: true,
           airwayDeviceEntries: true, airwayDevices: true, airwayTools: true,
           airwayNotApplicable: true, vascularAccesses: true,
           techniques: true, techniqueSides: true,
@@ -222,7 +222,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         }),
         ...eventsToWrite,
       ]
-      const refused = timelineRefusal(timelineIssuesFor(current, next))
+      const refused = timelineRefusal(timelineIssuesFor(current, next, new Date(), existingIntraop?.startedAt ?? null))
       if (refused) return refused
 
       const activeById = new Map<string, LogEvent>(current

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { serverCalendarZone } from "@/lib/deployment-capabilities"
 import { NURSE_ACCOUNT_ROLES } from "@lospor/core/clinical-roles"
 import { z } from "zod"
 import { calendarDayKey } from "@lospor/core/dashboard-date-scope"
@@ -40,7 +41,7 @@ async function shiftsFor(date: string, institutionId: string | null) {
 export async function GET(req: NextRequest) {
   const user = await getAuthUser(req)
   if (!user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  const date = req.nextUrl.searchParams.get("date") ?? calendarDayKey(new Date())
+  const date = req.nextUrl.searchParams.get("date") ?? calendarDayKey(new Date(), serverCalendarZone())
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isRealDay(date)) return NextResponse.json({ error: "Invalid date" }, { status: 400 })
   // A person with no institution sees nobody's shifts (an empty institution filter would be every hospital's).
   if (user.role !== "ADMIN" && !user.institutionId) return NextResponse.json({ date, shifts: [] }, { headers: corsHeaders(req) })
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
   if (!user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "theatreId required" }, { status: 400 })
-  const today = calendarDayKey(new Date())
+  const today = calendarDayKey(new Date(), serverCalendarZone())
   const date = parsed.data.date ?? today
   if (!isRealDay(date)) return NextResponse.json({ error: "Invalid date" }, { status: 400 })
   if (user.role !== "ADMIN" && !user.institutionId) return NextResponse.json({ error: "Forbidden" }, { status: 403 })

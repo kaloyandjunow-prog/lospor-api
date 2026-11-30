@@ -1557,6 +1557,37 @@ describe("an ICD-10 code OMOP decomposes into several concepts", () => {
   })
 })
 
+describe("a diagnosis typed as written, beside a coded one (10.9.0)", () => {
+  function exported() {
+    const base = completeCase() as unknown as { preop: { diagnoses: Record<string, unknown>[] } }
+    return mapCasesToOmop([{
+      ...base,
+      preop: {
+        ...base.preop,
+        diagnoses: [
+          { code: "I10", label: "Essential hypertension", labelEn: "Essential hypertension", labelBg: null, sourceVocabulary: "ICD10", sourceCode: "I10", standardConceptId: 320128, standardConceptIds: [], mappingStatus: "MAPPED", ordinal: 0 },
+          { code: null, label: "rare familial syndrome", labelEn: null, labelBg: null, sourceVocabulary: null, sourceCode: null, standardConceptId: null, standardConceptIds: [], mappingStatus: "UNMAPPED", ordinal: 1 },
+        ],
+      },
+    } as never], { userId: "admin-1", userRole: "ADMIN", statusFilter: ["COMPLETE"], excludedCaseCount: 0, gitCommit: "abc123", forcedOverride: false })
+  }
+
+  it("keeps the concept of a coded diagnosis, and gives only the typed one concept 0 with the text it was written as", () => {
+    const rows = exported().condition_occurrence
+    const coded = rows.find(row => String(row.condition_source_value).includes("I10"))!
+    const typed = rows.find(row => String(row.condition_source_value).includes("rare familial syndrome"))!
+    expect(coded.condition_concept_id).toBe(320128)
+    expect(typed.condition_concept_id).toBe(0)
+    // Nothing coded is exported as unmapped, and the typed text is the source value as written.
+    expect(rows.filter(row => String(row.condition_source_value).includes("I10")).every(row => row.condition_concept_id !== 0)).toBe(true)
+    expect(String(typed.condition_source_value)).toContain("rare familial syndrome")
+  })
+
+  it("counts the typed one as unmapped, so research can leave it out or read it", () => {
+    expect(exported().metadata.mapping_summary.unmapped_rows).toBeGreaterThanOrEqual(1)
+  })
+})
+
 describe("a combination home medication (9.13.3)", () => {
   const exported = (medications: Record<string, unknown>[]) => {
     const base = completeCase() as unknown as { preop: Record<string, unknown> }

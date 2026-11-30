@@ -88,3 +88,6 @@ e2e/_*.spec.ts
 .tmp-*
 Thumbs.db
 coverage/
+
+# Local agent instructions and plans stay out of the repository
+AGENTS.md

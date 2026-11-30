@@ -118,6 +118,7 @@ export async function PUT(
         select: {
           updatedAt: true,
           syncRevision: true,
+          startedAt: true,
           airwayDeviceEntries: true,
           airwayDevices: true,
           airwayTools: true,
@@ -147,7 +148,7 @@ export async function PUT(
       // The Core timeline rules on the log this edit would produce, checked
       // before the revision is reserved so a refusal changes nothing (1.4.9).
       const next = [...current.filter(item => item.id !== eventId), event as LogEvent]
-      const refused = timelineRefusal(timelineIssuesFor(current, next))
+      const refused = timelineRefusal(timelineIssuesFor(current, next, new Date(), existingIntraop?.startedAt ?? null))
       if (refused) return refused
 
       const patchToApply = atomicIntraopPatch && (revisionConflictDetected || Array.isArray(atomicIntraopPatch.removedSourceEventIds))

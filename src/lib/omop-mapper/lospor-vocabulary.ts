@@ -124,6 +124,8 @@ export const LOSPOR_CONCEPTS: readonly LosporConcept[] = Object.freeze([
   c(2000000074, "LOSPOR:INTRAOP_COMPLICATION_NOTE", "Intraoperative complication note"),
   c(2000000075, "LOSPOR:POSTOP_COMPLICATION_NOTE", "Postoperative complication note"),
   c(2000000076, "LOSPOR:DEFIBRILLATION_ENERGY_J", "Defibrillation energy delivered", "Measurement"),
+  // 10.9.0: a dose given during a cardiac arrest at a time not charted exactly; its drug_exposure spans the arrest.
+  c(2000000077, "LOSPOR:DRUG_TIME_APPROXIMATE", "Drug given at an approximate time, within a cardiac arrest"),
 ])
 
 const BY_CODE = new Map(LOSPOR_CONCEPTS.filter(row => !row.retired).map(row => [row.code, row.conceptId]))

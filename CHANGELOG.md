@@ -1,5 +1,52 @@
 # Changelog - LOSPOR API
 
+## [10.9.1] - 2026-11-30
+
+Released with Core 10.9.1. No migration: the new setting is one more row of the existing preop profile table. Core and the PWA were
+published as 10.9.0; the API and the web app ship the 10.9.0 work for the first time here, with 10.9.1 (the three must be one version).
+
+### Added
+
+- **Diagnoses and comorbidities typed as written** where the hospital allows it (`diagnosesFreeText`, stored as the profile row
+  `DIAGNOSES_FREE_TEXT`; off unless turned on, and a non-boolean answer is refused with `INVALID_DIAGNOSES_FREE_TEXT`). A typed
+  diagnosis carries no code, so in the OMOP export it is concept 0 with its text.
+- **Finalisation names the blocker** "something was still running at the end of the case; stop it, or mark it as continuing after the
+  case" (`running_at_case_end`), instead of the generic refusal.
+
+- **The deployment's clinical time zone** (`LOSPOR_CLOCK_TIMEZONE`): declared to the clients as `clock.zone` in
+  `/v1/capabilities`, so every new case starts in it; the dashboard's day and month and the indicator periods are read in it.
+  Unset (serverless), `clock.zone` is null and the calendar days stay in Europe/Sofia, as before.
+
+- **An entry before the case start is refused** (`timeline_rule`, code `BEFORE_CASE_START`), when it is more than one chart
+  column (five minutes) before the start: the chart begins at the start rounded down to five minutes, so the first column is
+  never refused for it. The full instant is compared, date included (00:10 in a case started at 20:00 is the next day). Only
+  the entry being written counts: what was already charted is not refused when the start is moved later.
+
+- **An arrest dose with a reconstructed time** (tapped on the arrest card) is exported over the arrest it was given in: its
+  `drug_exposure_start_datetime` is the start of the arrest (the Cardiac arrest or CPR started), its end the ROSC or Death that
+  ended it -- given at some moment in that window. Without a known arrest it stays its day alone, as before.
+
+- **`LOSPOR:DRUG_TIME_APPROXIMATE`** (concept 2000000077, in `data/omop/LOSPOR_CONCEPT.csv`): an observation beside each arrest dose
+  exported over its arrest, so the window is not read as an infusion. The data dictionary says so.
+
+### Fixed
+
+- **A diagnosis or comorbidity typed as written is cleaned before it leaves in the OMOP export** (an ЕГН, long numbers, dates,
+  e-mail and names), as a typed medication is; a coded one passes through.
+- **The arrest window of an approximate dose** follows Core's reading: each Cardiac arrest is its own episode, a CPR with no arrest
+  open is one too, and an arrest logged after such a CPR is the same; the window starts at the latest such start before the dose.
+- **The indicators' default period and the nurse shift days** are read in the deployment's zone, as the dashboard is.
+- A `LOSPOR_CLOCK_TIMEZONE` that is not a valid zone is said once in the log instead of being ignored silently.
+
+### Changed
+
+- **The history of difficult venous access** is asked in the anamnesis, not the physical examination, in every profile.
+
+### Tests
+
+- The finalise route refuses a running infusion at the case end, in words; the sections settings (read, write, invalid); the
+  anamnesis catalogue; the typed diagnosis in the OMOP export; `/v1/capabilities` declares the clock zone, set and unset; the nurse's shift day is the hospital's calendar day, not UTC's (`nurse-scope.test.ts`).
+
 ## [10.8.0] - 2026-11-23
 
 Released with Core 10.8.0. New tables and values, no change to a clinical column; run `prisma migrate deploy` (migrations `20261123120000_senior_nurse` and `20261124100000_case_staff_log` are the newest).

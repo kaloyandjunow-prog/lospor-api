@@ -673,6 +673,14 @@ describe("alcohol, asked of adults and of children from 14", () => {
 })
 
 describe("Gupta, an optional pair of adult questions", () => {
+  // A history is asked with the history (10.9.0): it was drawn in the physical examination because of where it sat in the first
+  // catalogue, though its own text says "history of ...".
+  it("asks the history of difficult venous access in the anamnesis, not in the physical examination", () => {
+    const question = BUNDLED_PREOP_QUESTIONS.find(item => item.stableKey === "P8_DIFFICULT_VENOUS_ACCESS")!
+    expect(question.labelBg).toBe("Анамнеза за труден венозен достъп")
+    expect(question.formSection).toBe("anamnesis")
+  })
+
   it("ships off, so a hospital sees nothing until an operator switches it on", () => {
     expect(DEFAULT_ENABLED_QUESTION_KEYS.has("A15_FUNCTIONAL_STATUS")).toBe(false)
     expect(DEFAULT_ENABLED_QUESTION_KEYS.has("A16_GUPTA_PROCEDURE_TYPE")).toBe(false)

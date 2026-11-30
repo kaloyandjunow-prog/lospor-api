@@ -443,10 +443,28 @@ export async function deletedCaseLog(tx: Tx, caseId: string): Promise<Array<LogE
  * the write introduces count, so an older record stays editable. A two-minute
  * allowance keeps a device clock slightly ahead from refusing a vital.
  */
-export function timelineIssuesFor(current: LogEvent[], next: LogEvent[], now = new Date()): IntraopTimelineIssue[] {
+/**
+ * The timeline rules a write would newly break. With the case start (10.9.0), an entry more than one chart column (five
+ * minutes) before it is refused as BEFORE_CASE_START: the chart starts at the start rounded down to five minutes, so an entry
+ * in the first column may be a few minutes earlier than the start itself, and is not refused for it. The time compared is the
+ * entry's full instant, date included, so an entry at 00:10 in a case started at 20:00 is the next day and is never before it.
+ */
+export function timelineIssuesFor(
+  current: LogEvent[],
+  next: LogEvent[],
+  now = new Date(),
+  startedAt: Date | string | null | undefined = null,
+): IntraopTimelineIssue[] {
   const parse = (log: LogEvent[]) => parseLogEvents(log)
-  return newIntraopTimelineIssues(parse(current), parse(next), { now: new Date(now.getTime() + 2 * 60_000) })
+  const startMs = startedAt == null ? NaN : new Date(startedAt).getTime()
+  return newIntraopTimelineIssues(parse(current), parse(next), {
+    now: new Date(now.getTime() + 2 * 60_000),
+    ...(Number.isFinite(startMs) ? { startedAt: new Date(startMs - BEFORE_START_GRACE_MS) } : {}),
+  })
 }
+
+/** One chart column: an entry this much before the start is still in the chart's first column. */
+export const BEFORE_START_GRACE_MS = 5 * 60_000
 
 /** The ids a delete takes with it: a start takes its changes and its stop. */
 export function cascadeDeleteIds(log: LogEvent[], logicalId: string): string[] {

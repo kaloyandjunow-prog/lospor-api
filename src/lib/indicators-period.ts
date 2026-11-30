@@ -1,4 +1,5 @@
-import { calendarDayKey, DASHBOARD_TIMEZONE } from "@lospor/core/dashboard-date-scope"
+import { calendarDayKey } from "@lospor/core/dashboard-date-scope"
+import { serverCalendarZone } from "@/lib/deployment-capabilities"
 import { daysBetweenDateKeys, instantFromDateKey, shiftDateKey } from "@lospor/core/intraop-time"
 
 /**
@@ -15,16 +16,16 @@ export function indicatorPeriod(
   now: Date = new Date(),
 ): { from: Date; to: Date } | null {
   const valid = (value: string | null) =>
-    value && /^\d{4}-\d{2}-\d{2}$/.test(value) && instantFromDateKey(value, "00:00", DASHBOARD_TIMEZONE) ? value : null
-  const toKey = valid(toParam) ?? calendarDayKey(now)
+    value && /^\d{4}-\d{2}-\d{2}$/.test(value) && instantFromDateKey(value, "00:00", serverCalendarZone()) ? value : null
+  const toKey = valid(toParam) ?? calendarDayKey(now, serverCalendarZone())
   // "to" is inclusive in the query, exclusive in the search.
   const toExclusive = shiftDateKey(toKey, 1)
   if (!toExclusive) return null
   const fromKey = valid(fromParam) ?? shiftDateKey(toExclusive, -90)
   if (!fromKey) return null
   const days = daysBetweenDateKeys(fromKey, toExclusive)
-  const from = instantFromDateKey(fromKey, "00:00", DASHBOARD_TIMEZONE)
-  const to = instantFromDateKey(toExclusive, "00:00", DASHBOARD_TIMEZONE)
+  const from = instantFromDateKey(fromKey, "00:00", serverCalendarZone())
+  const to = instantFromDateKey(toExclusive, "00:00", serverCalendarZone())
   if (!from || !to || days == null || days < 1 || days > maxDays) return null
   return { from, to }
 }

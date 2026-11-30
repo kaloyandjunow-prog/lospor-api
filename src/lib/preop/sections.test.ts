@@ -248,8 +248,10 @@ describe("an operator's change", () => {
     const db = {
       preopAssessmentProfile: { findUniqueOrThrow: vi.fn(async () => structuredClone(profile)) },
       preopProfileSection: {
-        upsert: vi.fn(async ({ where, update }: { where: { profileId_sectionKey: { sectionKey: string } }; update: { enabled: boolean } }) => {
-          profile.sections.find(row => row.sectionKey === where.profileId_sectionKey.sectionKey)!.enabled = update.enabled
+        upsert: vi.fn(async ({ where, create, update }: { where: { profileId_sectionKey: { sectionKey: string } }; create: { enabled: boolean }; update: { enabled: boolean } }) => {
+          const row = profile.sections.find(item => item.sectionKey === where.profileId_sectionKey.sectionKey)
+          if (row) row.enabled = update.enabled
+          else profile.sections.push({ sectionKey: where.profileId_sectionKey.sectionKey, enabled: create.enabled } as never)
         }),
       },
       preopProfileOrderOption: {
@@ -274,6 +276,18 @@ describe("an operator's change", () => {
     return { db, profile }
   }
   const bundledList = () => BUNDLED_PREOP_ORDER_OPTIONS.map(option => ({ key: option.key, list: option.list, enabled: true }))
+
+  it("turns the typing of diagnoses and comorbidities on and off, off until an operator turns it on (10.9.0)", async () => {
+    const { db } = profileDb()
+    const base = { sections: {}, orderOptions: bundledList(), consultSpecialtyKeys: ["1004"] }
+    expect((await updateSectionRows(db, "p1", ClinicalMode.ADULT, base)).after.diagnosesFreeText).toBe(false)
+    expect((await updateSectionRows(db, "p1", ClinicalMode.ADULT, { ...base, diagnosesFreeText: true })).after.diagnosesFreeText).toBe(true)
+    // Left out, it stays as it is; the medications switch is its own.
+    const kept = (await updateSectionRows(db, "p1", ClinicalMode.ADULT, base)).after
+    expect(kept.diagnosesFreeText).toBe(true)
+    expect(kept.medicationsFreeText).toBe(false)
+    await expect(updateSectionRows(db, "p1", ClinicalMode.ADULT, { ...base, diagnosesFreeText: "yes" as never })).rejects.toMatchObject({ code: "INVALID_DIAGNOSES_FREE_TEXT" })
+  })
 
   it("switches sections and rows, adds and removes a hospital row, and sets the specialties", async () => {
     const { db, profile } = profileDb()

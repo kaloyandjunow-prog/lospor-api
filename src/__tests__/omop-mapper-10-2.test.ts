@@ -188,6 +188,62 @@ describe("the 10.2.0 export", () => {
     expect(dose.drug_exposure_start_datetime).toBeNull()
   })
 
+  it("exports an arrest dose over the arrest it was given in: from CPR started to ROSC (10.9.0)", () => {
+    const b = bundleWith(c => {
+      c.events.push(event("clinical_event", 40, { label: "CPR started" }))
+      c.events.push(event("drug", 45, { label: "Epinephrine / Adrenaline", unit: "mcg", drugRoute: "IV", metadataJson: { name: "Epinephrine / Adrenaline", dose: "1000", timeApproximate: true } }))
+      c.events.push(event("clinical_event", 55, { label: "ROSC" }))
+    })
+    const dose = b.drug_exposure.find(row => row.drug_source_value?.includes("Epinephrine"))!
+    expect(dose.drug_exposure_start_datetime).toBe(at(40).toISOString())
+    expect(dose.drug_exposure_end_datetime).toBe(at(55).toISOString())
+    expect(dose.drug_exposure_start_date).toBe("2026-06-01")
+    // Marked, so the window is not read as an infusion.
+    const marker = b.observation.find(row => row.observation_source_value === "LOSPOR:DRUG_TIME_APPROXIMATE")!
+    expect(marker.observation_concept_id).toBe(2000000077)
+    expect(marker.value_as_string).toBe("Epinephrine / Adrenaline")
+  })
+
+  it("starts the window at the arrest when it was logged before CPR, ends it at a death, and keeps it open without either", () => {
+    const withDeath = bundleWith(c => {
+      c.events.push(event("complication", 38, { label: "Cardiac arrest" }))
+      c.events.push(event("clinical_event", 39, { label: "CPR started" }))
+      c.events.push(event("drug", 45, { label: "Amiodarone", unit: "mg", drugRoute: "IV", metadataJson: { name: "Amiodarone", dose: "300", timeApproximate: true } }))
+      c.events.push(event("clinical_event", 70, { label: "Death (exitus letalis)" }))
+    })
+    const amiodarone = withDeath.drug_exposure.find(row => row.drug_source_value?.includes("Amiodarone"))!
+    expect(amiodarone.drug_exposure_start_datetime).toBe(at(38).toISOString())
+    expect(amiodarone.drug_exposure_end_datetime).toBe(at(70).toISOString())
+    const open = bundleWith(c => {
+      c.events.push(event("clinical_event", 40, { label: "CPR started" }))
+      c.events.push(event("drug", 45, { label: "Epinephrine / Adrenaline", unit: "mcg", drugRoute: "IV", metadataJson: { name: "Epinephrine / Adrenaline", dose: "1000", timeApproximate: true } }))
+    })
+    const dose = open.drug_exposure.find(row => row.drug_source_value?.includes("Epinephrine"))!
+    expect(dose.drug_exposure_start_datetime).toBe(at(40).toISOString())
+    expect(dose.drug_exposure_end_datetime).toBeNull()
+  })
+
+  it("starts at the latest arrest before the dose: two arrests are two episodes, even with no ROSC charted for the first", () => {
+    const b = bundleWith(c => {
+      c.events.push(event("complication", 10, { label: "Cardiac arrest" }))
+      c.events.push(event("complication", 40, { label: "Cardiac arrest" }))
+      c.events.push(event("drug", 45, { label: "Epinephrine / Adrenaline", unit: "mcg", drugRoute: "IV", metadataJson: { name: "Epinephrine / Adrenaline", dose: "1000", timeApproximate: true } }))
+      c.events.push(event("clinical_event", 55, { label: "ROSC" }))
+    })
+    const dose = b.drug_exposure.find(row => row.drug_source_value?.includes("Epinephrine"))!
+    expect(dose.drug_exposure_start_datetime).toBe(at(40).toISOString())
+  })
+
+  it("does not reach back to an earlier arrest that already ended", () => {
+    const b = bundleWith(c => {
+      c.events.push(event("clinical_event", 10, { label: "CPR started" }))
+      c.events.push(event("clinical_event", 15, { label: "ROSC" }))
+      c.events.push(event("drug", 45, { label: "Epinephrine / Adrenaline", unit: "mcg", drugRoute: "IV", metadataJson: { name: "Epinephrine / Adrenaline", dose: "1000", timeApproximate: true } }))
+    })
+    const dose = b.drug_exposure.find(row => row.drug_source_value?.includes("Epinephrine"))!
+    expect(dose.drug_exposure_start_datetime).toBeNull()
+  })
+
   it("leaves the moment empty for a drug known by its day only", () => {
     const b = bundleWith(() => {})
     const premed = b.drug_exposure.find(row => row.drug_source_value?.startsWith("PREMED:"))!
