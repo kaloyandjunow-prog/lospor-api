@@ -72,7 +72,7 @@ export const DICTIONARY_REGISTER: Record<string, RegisterEntry> = {
   // ── IntraoperativeRecord ───────────────────────────────────────────────────
   "IntraoperativeRecord.autoEndedAt": bookkeeping("When the software closed an abandoned chart; the end time that exports is endedAt"),
   "IntraoperativeRecord.equipmentPrepared": { kind: "not-exported", reason: "PENDING REVIEW: the equipment checklist the anaesthetist ticked before the case. Shown in the apps; not selected by the export query; not decided" },
-  "IntraoperativeRecord.volatileAgent": { kind: "not-exported", reason: "PENDING REVIEW: a single volatile-agent column shown in the apps and on the printed record. The export reads agents from the agent_start events (with concentration, start and stop) and does not select this column; whether it should is not decided" },
+  "IntraoperativeRecord.volatileAgent": { kind: "not-exported", reason: "A single volatile-agent column that neither app has an input for any more: both only show it on a record that already has it (and on the printed record). New charts write the agent as agent_start events, which the export reads with concentration, start and stop. Not selected by the export query" },
   "IntraoperativeRecord.syncRevision": bookkeeping("Edit counter used to detect conflicting edits"),
 
   // ── PostoperativeRecord ────────────────────────────────────────────────────

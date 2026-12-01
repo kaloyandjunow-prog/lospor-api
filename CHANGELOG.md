@@ -13,8 +13,8 @@ No migration.
   and typed label are left out. A cancelled case's plan is exported too.
 - **A guard against silent gaps.** A test now compares the database schema with the data dictionary: every stored clinical column must
   have a dictionary entry, or be listed in `data-dictionary-register.ts` as described by an existing entry or as not exported, with the
-  reason. Four columns nobody has decided about are marked `PENDING REVIEW` there (the software's ASA suggestion, the equipment checklist,
-  the single volatile-agent column, and how a coded row was recorded).
+  reason. Columns nobody has decided about are marked `PENDING REVIEW` there (the software's ASA suggestion, the equipment checklist,
+  and how a coded row was recorded).
 
 ### Changed
 
