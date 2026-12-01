@@ -57,9 +57,9 @@ export const DICTIONARY_REGISTER: Record<string, RegisterEntry> = {
   "PreoperativeAssessment.icdCode": bookkeeping("The older single diagnosis code; coded diagnoses export from the PreopDiagnosis rows (preop.diagnosesJson)"),
   "PreoperativeAssessment.cormackLehane": bookkeeping("The grade exports from the intraoperative record, where the laryngoscopy happens (airway grade, intraop)"),
   "PreoperativeAssessment.gutaScore": { kind: "not-exported", reason: "A stored, computed score selected but not read. The export derives the Gupta MICA risk from its stored inputs instead (LOSPOR:GUPTA_MICA_RISK_PERCENT); the predecessor LOSPOR:GUTA_SCORE was never filled in" },
-  "PreoperativeAssessment.asaSuggestedScore": { kind: "not-exported", reason: "PENDING REVIEW: the ASA class the software suggested. Not selected by the export query. The class the clinician chose exports (asaScore); whether the suggestion should travel with it has not been decided" },
-  "PreoperativeAssessment.asaSuggestionReasons": { kind: "not-exported", reason: "PENDING REVIEW: why the software suggested that ASA class. Not selected by the export query; not decided" },
-  "PreoperativeAssessment.asaSuggestionRulesVersion": { kind: "not-exported", reason: "PENDING REVIEW: the version of the rules behind the suggestion. Not selected by the export query; not decided" },
+  "PreoperativeAssessment.asaSuggestedScore": { kind: "not-exported", reason: "The ASA class the software suggested. Decided 2026-12-01 (maintainer): not for now. The class the clinician chose exports (asaScore); the suggestion is software output, not a clinical fact. It stays stored, so it can be added later for every case. Not selected by the export query" },
+  "PreoperativeAssessment.asaSuggestionReasons": { kind: "not-exported", reason: "Why the software suggested that ASA class. Decided 2026-12-01 (maintainer): not for now, with the suggestion itself. Not selected by the export query" },
+  "PreoperativeAssessment.asaSuggestionRulesVersion": { kind: "not-exported", reason: "The version of the rules behind the suggestion. Decided 2026-12-01 (maintainer): not for now, with the suggestion itself. Not selected by the export query" },
   "PreoperativeAssessment.syncRevision": bookkeeping("Edit counter used to detect conflicting edits"),
   "PreoperativeAssessment.bpUnobtainable": described("bpSystolic", "a reading that was attempted and could not be obtained is marked in value_as_concept_id of the measurement"),
   "PreoperativeAssessment.heartRateUnobtainable": described("heartRate"),
@@ -71,7 +71,7 @@ export const DICTIONARY_REGISTER: Record<string, RegisterEntry> = {
 
   // ── IntraoperativeRecord ───────────────────────────────────────────────────
   "IntraoperativeRecord.autoEndedAt": bookkeeping("When the software closed an abandoned chart; the end time that exports is endedAt"),
-  "IntraoperativeRecord.equipmentPrepared": { kind: "not-exported", reason: "PENDING REVIEW: the equipment checklist the anaesthetist ticked before the case. Shown in the apps; not selected by the export query; not decided" },
+  "IntraoperativeRecord.equipmentPrepared": { kind: "not-exported", reason: "The equipment checklist the anaesthetist ticked before the case. Decided 2026-12-01 (maintainer): not exported; it says nothing about the patient. Shown in the apps; not selected by the export query" },
   "IntraoperativeRecord.volatileAgent": { kind: "not-exported", reason: "A single volatile-agent column that neither app has an input for any more: both only show it on a record that already has it (and on the printed record). New charts write the agent as agent_start events, which the export reads with concentration, start and stop. Not selected by the export query" },
   "IntraoperativeRecord.syncRevision": bookkeeping("Edit counter used to detect conflicting edits"),
 
@@ -95,7 +95,7 @@ export const DICTIONARY_REGISTER: Record<string, RegisterEntry> = {
   "PreopDiagnosis.source": { kind: "not-exported", reason: "Sync-audit metadata, always \"relational-sync\"; the schema says it is not clinical provenance" },
   "PreopDiagnosis.ordinal": { kind: "not-exported", reason: "The row's position in the case's list; OMOP has no column for it" },
   "PreopDiagnosis.system": bookkeeping("sourceVocabulary and sourceCode are what exports"),
-  "PreopDiagnosis.clinicalSource": { kind: "not-exported", reason: "PENDING REVIEW: how the row was recorded (manual, AI scan or import). Not selected by the export query. A study might want manually entered rows apart from AI-scanned ones; not decided" },
+  "PreopDiagnosis.clinicalSource": { kind: "not-exported", reason: "How the row was recorded (manual, AI scan or import). Decided 2026-12-01 (maintainer): not exported; the AI scan is used for laboratory results, not for diagnoses. Not selected by the export query" },
   "PreopDiagnosis.sourceVersion": bookkeeping("Version of the vocabulary the row was coded with; provenance"),
 
   // ── PerformedProcedure: most columns are listed in the postop.performedProcedures entry ──
@@ -104,6 +104,6 @@ export const DICTIONARY_REGISTER: Record<string, RegisterEntry> = {
   "PerformedProcedure.mappingStatus": described("postop.performedProcedures", "counted into the batch's mapping summary, not written per row"),
   "PerformedProcedure.source": { kind: "not-exported", reason: "Sync-audit metadata, always \"relational-sync\"; the schema says it is not clinical provenance" },
   "PerformedProcedure.ordinal": { kind: "not-exported", reason: "The row's position in the case's list; OMOP has no column for it" },
-  "PerformedProcedure.clinicalSource": { kind: "not-exported", reason: "PENDING REVIEW: how the row was recorded (manual, AI scan or import). Not selected by the export query; not decided" },
+  "PerformedProcedure.clinicalSource": { kind: "not-exported", reason: "How the row was recorded (manual, AI scan or import). Decided 2026-12-01 (maintainer): not exported. Not selected by the export query" },
   "PerformedProcedure.sourceVersion": bookkeeping("Version of the vocabulary the row was coded with; provenance"),
 }
