@@ -481,6 +481,8 @@ export type CaseRow = {
     proceduresJson: unknown
     /** The planned procedure is not yet known (10.0.0). */
     procedureUndetermined?: boolean
+    /** The anaesthesia planned at the preop visit (10.10.0): techniques, airway, lines, ventilation after the operation. */
+    plannedAnaesthesia?: unknown
     comorbidities: unknown
     asaScore: string | null
     emergencySurgery: boolean

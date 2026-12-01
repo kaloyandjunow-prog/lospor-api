@@ -97,7 +97,7 @@
 // 4.0.0 renamed every source value to NAMESPACE:CODE and added height and
 // weight, which were documented but never exported. Nothing had been exported
 // under 3.x, so no dataset needs migrating.
-export const DICTIONARY_VERSION = "4.13.0"
+export const DICTIONARY_VERSION = "4.14.0"
 
 export interface DictionaryEntry {
   name: string
@@ -3387,5 +3387,56 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
     missingnessRule: "NULL = unit not available",
     sourceTable: "LabResult", sourceColumn: "unitCanon",
     versionIntroduced: "3.0.0",
+  },
+  // ── Added in 4.14.0: things the export already carried or now carries, that the dictionary was silent about ──
+  {
+    name: "person_source_value",
+    exportName: "person.person_source_value / visit_occurrence.visit_source_value",
+    meaning: "The case's pseudonymous research identifier, written RC-<id>. It identifies the case within an export and across exports from the same hospital. It is not the hospital's own case code, which never leaves the hospital",
+    type: "string",
+    missingnessRule: "Always present",
+    sourceTable: "Case", sourceColumn: "researchId",
+    versionIntroduced: "4.14.0",
+  },
+  {
+    name: "case.cancelled",
+    exportName: "observation.observation_source_value = LOSPOR:PROCEDURE_CANCELLED, observation_concept_id 35622708 (SNOMED, operative procedure canceled before anaesthesia start time)",
+    meaning: "The case was cancelled before the anaesthetic began. Dated by the day it was cancelled, or the day it was created if no cancellation time was kept. The planned operation is still exported as a plan; no operation is exported as performed. Exported since 10.0.0",
+    type: "datetime",
+    missingnessRule: "No row = the case was not cancelled. A cancelled case carries this row; there is no 'unknown'",
+    derivationRule: "Case status CANCELLED; the date is cancelledAt, else createdAt. A case is cancelled only before its anaesthesia start is set",
+    sourceTable: "Case", sourceColumn: "status / cancelledAt",
+    versionIntroduced: "4.14.0",
+  },
+  {
+    name: "case.cancellationReason",
+    exportName: "observation.observation_source_value = LOSPOR:CANCELLATION_REASON:<code>, observation_concept_id 4306654 (SNOMED, reason for procedure cancelation), value_as_string",
+    meaning: "The coded reason the case was cancelled, as its English label in value_as_string. The free-text note the clinician may have added never leaves the hospital",
+    type: "string",
+    allowedValues: "The codes of the cancellation reasons in the clinical core (CANCELLATION_REASONS)",
+    missingnessRule: "No row = the case was not cancelled, or was cancelled without a coded reason",
+    sourceTable: "Case", sourceColumn: "cancellationReason",
+    versionIntroduced: "4.14.0",
+  },
+  {
+    name: "preop.plannedAnaesthesia",
+    exportName: "observation.observation_source_value = LOSPOR:PLANNED_ANAESTHESIA:<kind>:<code> (Planned procedure 4226140), value_as_concept_id",
+    meaning: "The anaesthesia the anaesthetist planned at the preoperative visit, one row per planned item: a technique (general, spinal, epidural, a nerve block with its details), an airway device, an airway instrument, a vascular line (by site), and whether ventilation after the operation is planned. A plan, not an action: what was done is in procedure_occurrence and device_exposure. Each item has the same concept as its performed counterpart, so planned and performed can be compared. Exported from 10.10.0",
+    type: "concept_id",
+    allowedValues: "<kind> is TECHNIQUE, AIRWAY_DEVICE, AIRWAY_TOOL, VASCULAR_ACCESS or POSTOP_VENTILATION; <code> is the menu code, for example SPINAL, LMA, VIDEO_LARY, ART_RADIAL, or YES for ventilation",
+    missingnessRule: "No row = nothing was planned, or the preoperative plan was not filled in. It cannot tell the two apart. A menu code with no concept of its own has value_as_concept_id 0",
+    derivationRule: "A hospital's own option typed as free text leaves as the bare code OTHER with value_as_concept_id 0. A line's size, depth and typed site label never leave. Ventilation after the operation uses SNOMED 40617009 (Artificial ventilation), 4230167",
+    sourceTable: "PreoperativeAssessment", sourceColumn: "plannedAnaesthesia",
+    versionIntroduced: "4.14.0",
+  },
+  {
+    name: "postop.performedProcedures",
+    exportName: "procedure_occurrence.procedure_concept_id (the operation performed)",
+    meaning: "The operation that was actually performed, as the coded rows recorded after the operation. It replaces the plan as the operation's procedure_occurrence row; the plan stays an observation (see preop.proceduresJson). Dated by the operation's start on the timeline, else the start of the anaesthetic. Exported since 10.0.0",
+    type: "concept_id",
+    missingnessRule: "No row = no performed procedure was recorded, the case was cancelled, or neither an operation start nor an anaesthesia start exists to date it. Then the plan is all the record shows",
+    derivationRule: "One row per performed procedure. procedure_concept_id is standardConceptId (0 = no confident mapping); procedure_source_value is the source vocabulary and code, else the group or description",
+    sourceTable: "PerformedProcedure", sourceColumn: "group / description / sourceVocabulary / sourceCode / standardConceptId",
+    versionIntroduced: "4.14.0",
   },
 ]

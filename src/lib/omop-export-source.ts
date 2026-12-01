@@ -198,6 +198,8 @@ export const CASE_SELECT = {
       temperatureUnobtainable: true, respiratoryRateUnobtainable: true,
       airwayUnobtainable: true,
       diagnosis: true, diagnosesJson: true, plannedProcedure: true, proceduresJson: true, procedureUndetermined: true,
+      // The planned anaesthesia is menu codes only; the mapper drops typed text (10.10.0).
+      plannedAnaesthesia: true,
       comorbidities: true, asaScore: true, emergencySurgery: true, highRiskSurgery: true,
       allergies: true, allergyDetails: true, smoking: true, substanceAbuse: true,
       // Clinical detail that was read into the mapper's row types but never

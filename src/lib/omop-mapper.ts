@@ -131,6 +131,7 @@ import type { CaseMapperCtx } from "./omop-mapper/case-context"
 import { mapPersonAndVisitToOmop } from "./omop-mapper/domains/person-visit"
 import { mapPreopClinicalToOmop } from "./omop-mapper/domains/preop-clinical"
 import { mapPlannedProcedureAndMedicationsToOmop } from "./omop-mapper/domains/planned-procedure"
+import { mapPlannedAnaesthesiaToOmop } from "./omop-mapper/domains/planned-anaesthesia"
 import { mapPreopOrdersToOmop } from "./omop-mapper/domains/preop-orders"
 import { mapIntraopToOmop } from "./omop-mapper/domains/intraop"
 import { mapSelectionsToOmop } from "./omop-mapper/domains/selections"
@@ -449,6 +450,7 @@ export function mapCasesToOmop(cases: CaseRow[], ctx?: ExportContext): OmopBundl
 
     if (c.preop) mapPreopClinicalToOmop(ctx, c, c.preop)
     mapPlannedProcedureAndMedicationsToOmop(ctx, c, c.preop)
+    if (c.preop) mapPlannedAnaesthesiaToOmop(ctx, c, c.preop)
     if (c.preop) mapPreopOrdersToOmop(ctx, c.preop)
     if (c.intraop) mapIntraopToOmop(ctx, c, c.intraop)
     mapSelectionsToOmop(ctx, c)
