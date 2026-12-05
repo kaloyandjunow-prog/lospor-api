@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from "@/generated/prisma/client"
+import { Prisma, type PrismaClient } from "@/generated/prisma/client"
 import type { AuthUser } from "@/lib/access-control"
 import { activeCaseLog } from "@/lib/case-events"
 import { evaluateCaseReadiness } from "@/lib/case-finalization"
@@ -143,33 +143,59 @@ export async function computeCaseSummary(db: Db, caseId: string, config: Indicat
   }, config)
 }
 
+/** Which started cases a refresh looks at: a department or one clinician's own, in a period when given. */
+export type SummaryScope = { institutionId?: string | null; userId?: string | null; from?: Date; to?: Date }
+
+type StaleCase = { id: string; institutionId: string | null; startedAt: Date; clinicalRevision: number; eventRevision: number; relationalRevision: number; total: bigint }
+
 /**
- * Brings the figures of the started cases in scope up to date, oldest change
- * first, at most `limit` of them. Returns how many are still waiting.
+ * The started cases in scope whose stored figures are missing or out of date (another formula version, other
+ * thresholds, or a case changed since), oldest change first, at most `limit`, with how many there are in all.
+ * One query (10.10): it used to read every started case in the period with its summary and compare them here.
  */
-export async function refreshCaseSummaries(db: PrismaClient, where: Prisma.CaseWhereInput, config: IndicatorConfig, limit = REFRESH_BATCH): Promise<{ refreshed: number; pending: number }> {
+async function staleCases(db: Db, scope: SummaryScope, key: string, limit: number): Promise<{ batch: StaleCase[]; total: number }> {
+  const conditions = [Prisma.sql`i."startedAt" IS NOT NULL`]
+  if (scope.institutionId) conditions.push(Prisma.sql`c."institutionId" = ${scope.institutionId}`)
+  else if (scope.userId) conditions.push(Prisma.sql`c."userId" = ${scope.userId}`)
+  if (scope.from) conditions.push(Prisma.sql`i."startedAt" >= ${scope.from}`)
+  if (scope.to) conditions.push(Prisma.sql`i."startedAt" < ${scope.to}`)
+  const rows = await db.$queryRaw<StaleCase[]>`
+    SELECT c."id", c."institutionId", i."startedAt", c."clinicalRevision", c."eventRevision", c."relationalRevision",
+           COUNT(*) OVER () AS "total"
+    FROM "Case" c
+    JOIN "IntraoperativeRecord" i ON i."caseId" = c."id"
+    LEFT JOIN "CaseIndicatorSummary" s ON s."caseId" = c."id"
+    WHERE ${Prisma.join(conditions, " AND ")}
+      AND (s."caseId" IS NULL OR s."version" <> ${CASE_SUMMARY_VERSION} OR s."configKey" <> ${key}
+        OR s."clinicalRevision" <> c."clinicalRevision" OR s."eventRevision" <> c."eventRevision"
+        OR s."relationalRevision" <> c."relationalRevision")
+    ORDER BY c."updatedAt" ASC, c."id" ASC
+    LIMIT ${limit}`
+  return { batch: rows, total: rows.length ? Number(rows[0].total) : 0 }
+}
+
+/**
+ * Brings the figures of the started cases in scope up to date, oldest change first: at most `limit` of them, and
+ * none begun once `deadline` (epoch ms) has passed. Returns how many it worked out and how many are still waiting.
+ */
+export async function refreshCaseSummaries(
+  db: PrismaClient,
+  scope: SummaryScope,
+  config: IndicatorConfig,
+  limit = REFRESH_BATCH,
+  deadline = Number.POSITIVE_INFINITY,
+): Promise<{ refreshed: number; pending: number }> {
   const key = indicatorConfigKey(config)
-  const cases = await db.case.findMany({
-    where: { AND: [where, { intraop: { startedAt: { not: null } } }] },
-    select: {
-      id: true, institutionId: true, clinicalRevision: true, eventRevision: true, relationalRevision: true,
-      intraop: { select: { startedAt: true } },
-      indicatorSummary: { select: { clinicalRevision: true, eventRevision: true, relationalRevision: true, configKey: true, version: true } },
-    },
-  })
-  const stale = cases.filter(item => {
-    const summary = item.indicatorSummary
-    return !summary || summary.version !== CASE_SUMMARY_VERSION || summary.configKey !== key
-      || summary.clinicalRevision !== item.clinicalRevision || summary.eventRevision !== item.eventRevision
-      || summary.relationalRevision !== item.relationalRevision
-  })
-  const batch = stale.slice(0, limit)
+  const { batch, total } = await staleCases(db, scope, key, limit)
+  let refreshed = 0
   for (const item of batch) {
+    if (Date.now() >= deadline) break
+    refreshed += 1
     const summary = await computeCaseSummary(db, item.id, config)
     if (!summary) continue
     const data = {
       institutionId: item.institutionId,
-      startedAt: item.intraop!.startedAt!,
+      startedAt: item.startedAt,
       clinicalRevision: item.clinicalRevision,
       eventRevision: item.eventRevision,
       relationalRevision: item.relationalRevision,
@@ -180,7 +206,23 @@ export async function refreshCaseSummaries(db: PrismaClient, where: Prisma.CaseW
     }
     await db.caseIndicatorSummary.upsert({ where: { caseId: item.id }, create: { caseId: item.id, ...data }, update: data })
   }
-  return { refreshed: batch.length, pending: stale.length - batch.length }
+  return { refreshed, pending: total - refreshed }
+}
+
+/** How far back the sweep keeps figures ready: the widest period a report covers. */
+const SWEEP_DAYS = MAX_PERIOD_DAYS
+/** The sweep's share of each five-minute run, so closing cases is never held up for long. */
+export const SWEEP_BUDGET_MS = 20_000
+const SWEEP_BATCH = 2_000
+
+/**
+ * Works out, in the background, the figures of every case started in the last year that changed or finished since
+ * (10.10): on the appliance's five-minute sweep, so a report finds them ready instead of working them out while
+ * the clinician waits. Within a time budget; what is left waits for the next run (or for a report that needs it).
+ */
+export async function sweepCaseSummaries(db: PrismaClient, now = new Date(), budgetMs = SWEEP_BUDGET_MS): Promise<{ refreshed: number; pending: number }> {
+  const config = await readIndicatorConfig(db)
+  return refreshCaseSummaries(db, { from: new Date(now.getTime() - SWEEP_DAYS * 86_400_000) }, config, SWEEP_BATCH, Date.now() + budgetMs)
 }
 
 export type IndicatorFilters = {
@@ -214,7 +256,7 @@ export async function wardIndicators(db: PrismaClient, user: Pick<AuthUser, "id"
   const config = await readIndicatorConfig(db)
   const scope = indicatorScope(user)
   // Only the period's cases are brought up to date: a report never reads the rest.
-  const { pending } = await refreshCaseSummaries(db, { AND: [scope, { intraop: { startedAt: { gte: filters.from, lt: filters.to } } }] }, config)
+  const { pending } = await refreshCaseSummaries(db, { institutionId: user.institutionId, userId: user.id, from: filters.from, to: filters.to }, config)
   const assigneeId = filters.assigneeId && (config.namedClinicians || filters.assigneeId === user.id) ? filters.assigneeId : null
   const rows = await db.caseIndicatorSummary.findMany({
     where: { startedAt: { gte: filters.from, lt: filters.to }, case: scope },
