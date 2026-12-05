@@ -1154,7 +1154,6 @@ add("POST", "/v1/cases", "Create an idempotent clinical case draft", {
   status: 201,
   result: ref("CaseMutationResponse"),
 })
-add("GET", "/v1/cases/demo", "Create or read the demonstration case", { result: ref("CaseDetail") })
 add("GET", "/v1/cases/{id}", "Read a case", { parameters: [id], result: ref("CaseDetail") })
 add("PATCH", "/v1/cases/{id}", "Save one or more case sections", {
   parameters: [id, ...revisions, header("x-lospor-force-update", { type: "boolean" })],
