@@ -3,6 +3,16 @@ import { serverCalendarZone } from "@/lib/deployment-capabilities"
 import { daysBetweenDateKeys, instantFromDateKey, shiftDateKey } from "@lospor/core/intraop-time"
 
 /**
+ * All time (10.10): from the start of records to the end of today, in the department's calendar. The cases decide
+ * where it really begins; the trends start at the first month that has one.
+ */
+export function allTimePeriod(now: Date = new Date()): { from: Date; to: Date } | null {
+  const toExclusive = shiftDateKey(calendarDayKey(now, serverCalendarZone()), 1)
+  const to = toExclusive ? instantFromDateKey(toExclusive, "00:00", serverCalendarZone()) : null
+  return to ? { from: new Date(0), to } : null
+}
+
+/**
  * The indicators' period as instants, from ?from&to (YYYY-MM-DD, inclusive;
  * the last 90 days by default). The days are the department's calendar days,
  * not UTC ones: read as UTC, a case started between midnight and 02:00/03:00

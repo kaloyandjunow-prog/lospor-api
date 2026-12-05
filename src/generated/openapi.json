@@ -4507,7 +4507,7 @@
     "/v1/indicators": {
       "get": {
         "operationId": "get_v1_indicators",
-        "summary": "Read the unit indicators: aggregate figures over the department's cases, figures on fewer than five cases withheld",
+        "summary": "Read the unit indicators: aggregate figures over the department's cases, figures on fewer than five cases withheld; with period=all, every case and the monthly trends",
         "tags": [
           "indicators"
         ],
@@ -4524,6 +4524,14 @@
           },
           {
             "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "period",
             "in": "query",
             "required": false,
             "schema": {

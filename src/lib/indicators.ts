@@ -10,6 +10,7 @@ import { procedureGroupOf } from "@lospor/core/procedure-codes"
 import {
   aggregateIndicators,
   CASE_SUMMARY_VERSION,
+  indicatorTrends,
   DEFAULT_INDICATOR_CONFIG,
   indicatorConfigKey,
   parseIndicatorConfig,
@@ -18,7 +19,10 @@ import {
   type IndicatorConfig,
   type IndicatorRow,
   type IndicatorsReport,
+  type IndicatorTrends,
 } from "@lospor/core/indicators"
+import { calendarDayKey } from "@lospor/core/dashboard-date-scope"
+import { serverCalendarZone } from "@/lib/deployment-capabilities"
 
 /**
  * The unit indicators (10.0.0): aggregate figures over a department's cases,
@@ -209,20 +213,18 @@ export async function refreshCaseSummaries(
   return { refreshed, pending: total - refreshed }
 }
 
-/** How far back the sweep keeps figures ready: the widest period a report covers. */
-const SWEEP_DAYS = MAX_PERIOD_DAYS
 /** The sweep's share of each five-minute run, so closing cases is never held up for long. */
 export const SWEEP_BUDGET_MS = 20_000
 const SWEEP_BATCH = 2_000
 
 /**
- * Works out, in the background, the figures of every case started in the last year that changed or finished since
- * (10.10): on the appliance's five-minute sweep, so a report finds them ready instead of working them out while
+ * Works out, in the background, the figures of every started case that changed or finished since (10.10; every
+ * case, since the report also covers all time): on the appliance's five-minute sweep, so a report finds them ready instead of working them out while
  * the clinician waits. Within a time budget; what is left waits for the next run (or for a report that needs it).
  */
-export async function sweepCaseSummaries(db: PrismaClient, now = new Date(), budgetMs = SWEEP_BUDGET_MS): Promise<{ refreshed: number; pending: number }> {
+export async function sweepCaseSummaries(db: PrismaClient, budgetMs = SWEEP_BUDGET_MS): Promise<{ refreshed: number; pending: number }> {
   const config = await readIndicatorConfig(db)
-  return refreshCaseSummaries(db, { from: new Date(now.getTime() - SWEEP_DAYS * 86_400_000) }, config, SWEEP_BATCH, Date.now() + budgetMs)
+  return refreshCaseSummaries(db, {}, config, SWEEP_BATCH, Date.now() + budgetMs)
 }
 
 export type IndicatorFilters = {
@@ -233,6 +235,8 @@ export type IndicatorFilters = {
   mode?: "ADULT" | "PEDIATRIC" | null
   procedure?: string | null
   asa?: string | null
+  /** All time (10.10): every case ever recorded, and the month-by-month trends with it. */
+  allTime?: boolean
 }
 
 export type IndicatorsResponse = {
@@ -241,6 +245,8 @@ export type IndicatorsResponse = {
   config: IndicatorConfig
   filters: { theatres: { id: string; name: string }[]; anaesthesiologists: { id: string; name: string }[]; procedures: string[] }
   report: IndicatorsReport
+  /** Only for all time. */
+  trends?: IndicatorTrends
 }
 
 /**
@@ -256,7 +262,7 @@ export async function wardIndicators(db: PrismaClient, user: Pick<AuthUser, "id"
   const config = await readIndicatorConfig(db)
   const scope = indicatorScope(user)
   // Only the period's cases are brought up to date: a report never reads the rest.
-  const { pending } = await refreshCaseSummaries(db, { institutionId: user.institutionId, userId: user.id, from: filters.from, to: filters.to }, config)
+  const { pending } = await refreshCaseSummaries(db, { institutionId: user.institutionId, userId: user.id, ...(filters.allTime ? {} : { from: filters.from, to: filters.to }) }, config)
   const assigneeId = filters.assigneeId && (config.namedClinicians || filters.assigneeId === user.id) ? filters.assigneeId : null
   const rows = await db.caseIndicatorSummary.findMany({
     where: { startedAt: { gte: filters.from, lt: filters.to }, case: scope },
@@ -293,12 +299,11 @@ export async function wardIndicators(db: PrismaClient, user: Pick<AuthUser, "id"
         ...(filters.asa ? { preop: { is: { asaScore: filters.asa as never } } } : {}),
       }],
     },
-    select: { cancellationReason: true, preop: { select: { plannedProcedure: true, proceduresJson: true } } },
+    select: { cancellationReason: true, cancelledAt: true, preop: { select: { plannedProcedure: true, proceduresJson: true } } },
   })
   // The procedure filter applies to them as to the rest (a cancelled case has only its plan).
-  const cancellations = cancelled
-    .filter(item => !filters.procedure || procedureGroup(item.preop) === filters.procedure)
-    .map(item => item.cancellationReason ?? "OTHER")
+  const cancelledShown = cancelled.filter(item => !filters.procedure || procedureGroup(item.preop) === filters.procedure)
+  const cancellations = cancelledShown.map(item => item.cancellationReason ?? "OTHER")
 
   const assignees = [...new Set(all.map(row => row.assigneeId))]
   const users = await db.user.findMany({ where: { id: { in: assignees } }, select: { id: true, name: true } })
@@ -316,5 +321,13 @@ export async function wardIndicators(db: PrismaClient, user: Pick<AuthUser, "id"
       procedures,
     },
     report: aggregateIndicators(filtered, { config, viewerId: user.id, names, cancellations }),
+    // The trends, under the same filters, month by month in the hospital's calendar (10.10).
+    ...(filters.allTime ? {
+      trends: indicatorTrends(filtered, {
+        config,
+        cancellations: cancelledShown.map(item => ({ reason: item.cancellationReason ?? "OTHER", day: calendarDayKey(item.cancelledAt ?? new Date(), serverCalendarZone()) })),
+        through: calendarDayKey(new Date(), serverCalendarZone()).slice(0, 7),
+      }),
+    } : {}),
   }
 }

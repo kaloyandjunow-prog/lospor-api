@@ -202,8 +202,7 @@ describe.skipIf(!runPostgres)("unit indicators, PostgreSQL", () => {
     await read()
     const id = caseIds[1]
     const { eventRevision } = await prisma.case.update({ where: { id }, data: { eventRevision: { increment: 1 } }, select: { eventRevision: true } })
-    const sweptAt = new Date(Date.UTC(2026, 3, 15))
-    const result = await sweepCaseSummaries(prisma, sweptAt, 60_000)
+    const result = await sweepCaseSummaries(prisma, 60_000)
     expect(result.refreshed).toBeGreaterThanOrEqual(1)
     expect((await prisma.caseIndicatorSummary.findUniqueOrThrow({ where: { caseId: id } })).eventRevision).toBe(eventRevision)
     expect((await read()).body.pending).toBe(0)
@@ -212,8 +211,31 @@ describe.skipIf(!runPostgres)("unit indicators, PostgreSQL", () => {
   it("a sweep with no time left works nothing out and says what is still waiting", async () => {
     const id = caseIds[2]
     await prisma.case.update({ where: { id }, data: { eventRevision: { increment: 1 } } })
-    const result = await sweepCaseSummaries(prisma, new Date(Date.UTC(2026, 3, 15)), 0)
+    const result = await sweepCaseSummaries(prisma, 0)
     expect(result.refreshed).toBe(0)
     expect(result.pending).toBeGreaterThanOrEqual(1)
+  })
+
+  // 10.10: all time — the same report over every case, and the trends month by month, under the same filters.
+  it("all time covers every case and adds the monthly trends, filtered like the rest", async () => {
+    asMe()
+    type Trends = { months: { key: string; cases: number | null; cancelled: { count: number | null; of: number } }[]; years: { key: string; cases: number | null }[] }
+    const allTime = async (query: Record<string, string> = {}) => {
+      const response = await getIndicators(new Request(`http://localhost/v1/indicators?${new URLSearchParams({ period: "all", ...query })}`) as never)
+      return { status: response.status, body: await response.json() as Body & { trends?: Trends } }
+    }
+    const { status, body } = await allTime()
+    expect(status).toBe(200)
+    expect(body.report.cases).toBe(12)
+    const march = body.trends!.months.find(point => point.key === "2026-03")!
+    expect(march.cases).toBe(12)
+    expect(march.cancelled).toMatchObject({ count: 2, of: 14 })
+    expect(body.trends!.months[0].key).toBe("2026-03")
+    expect(body.trends!.years.find(point => point.key === "2026")!.cases).toBe(12)
+
+    const theatreOnly = await allTime({ theatre: theatreB })
+    expect(theatreOnly.body.trends!.months.find(point => point.key === "2026-03")!.cases).toBe(5)
+    // A chosen period carries no trends.
+    expect("trends" in (await read()).body).toBe(false)
   })
 })
