@@ -855,6 +855,10 @@ export function mapIntraopToOmop(
   const artLineInTs = arterialLines.length === 1 ? clinicalEventTimestamp("Art line in") : undefined
   const cvcInTs = centralVenousLines.length === 1 ? clinicalEventTimestamp("CVC in") : undefined
   const piccInTs = piccLines.length === 1 ? clinicalEventTimestamp("PICC") : undefined
+  // 10.11.0: an intraosseous access is a line of its own. Its row is the line's; the bare event row below is only for a case with no line.
+  const IO_ACCESS_CONCEPT = 4257889
+  const ioLines = vascularAccessLines.filter(l => vascularAccessConcept(l) === IO_ACCESS_CONCEPT)
+  const ioInTs = ioLines.length === 1 ? clinicalEventTimestamp("IO access") : undefined
 
   for (const line of vascularAccessLines) {
     const resolvedConcept = vascularAccessConcept(line)
@@ -863,6 +867,7 @@ export function mapIntraopToOmop(
       ?? (ARTERIAL_LINE_CONCEPTS.has(resolvedConcept) ? artLineInTs
         : CENTRAL_VENOUS_CONCEPTS.has(resolvedConcept) ? cvcInTs
         : resolvedConcept === 4322380 ? piccInTs
+        : resolvedConcept === IO_ACCESS_CONCEPT ? ioInTs
         : undefined)
     const lineSource = `VASCULAR_ACCESS:${line.siteLabel ?? line.site ?? "unknown"}${line.size ? ` ${line.size}${line.sizeUnit ?? ""}` : ""}`
     if (line.preexisting) {
@@ -933,7 +938,7 @@ export function mapIntraopToOmop(
     })
   }
   const ioAccessTs = clinicalEventTimestamp("IO access")
-  if (ioAccessTs) {
+  if (ioAccessTs && ioLines.length === 0) {
     ctx.procedures.push({
       procedure_occurrence_id:   nextId(),
       person_id:                 ctx.personId,

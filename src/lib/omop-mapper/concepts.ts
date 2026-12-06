@@ -326,6 +326,8 @@ export const VASCULAR_ACCESS_CONCEPTS: Record<string, number> = {
   CVK_AXILLARY:   4050424,
   CVK_FEMORAL:    4052416,
   PICC:           4322380,
+  // 10.11.0: intraosseous access; every place and side inherits it (the place and the side stay in the source value).
+  VEN_IO:         4257889, // Insertion of needle for intraosseous infusion
 }
 
 // Ventilation mode answers to LOINC 20124-4 (Ventilation mode Ventilator).
@@ -352,7 +354,10 @@ export const VENTILATION_MODE_CONCEPTS: Record<string, number> = {
 const VASCULAR_ACCESS_PARENT: Record<string, string> = {
   ART_RADIAL: "ARTERIAL", ART_ULNAR: "ARTERIAL", ART_BRACHIAL: "ARTERIAL",
   ART_AXILLARY: "ARTERIAL", ART_CAROTID: "ARTERIAL", ART_FEMORAL: "ARTERIAL",
-  VEN_PERIPHERAL: "VENOUS", VEN_CENTRAL: "VENOUS",
+  VEN_PERIPHERAL: "VENOUS", VEN_CENTRAL: "VENOUS", VEN_IO: "VENOUS",
+  IO_TIB_PROX: "VEN_IO", IO_TIB_DIST: "VEN_IO", IO_HUM_PROX: "VEN_IO", IO_FEM_DIST: "VEN_IO",
+  IO_TIB_PROX_R: "IO_TIB_PROX", IO_TIB_PROX_L: "IO_TIB_PROX", IO_TIB_DIST_R: "IO_TIB_DIST", IO_TIB_DIST_L: "IO_TIB_DIST",
+  IO_HUM_PROX_R: "IO_HUM_PROX", IO_HUM_PROX_L: "IO_HUM_PROX", IO_FEM_DIST_R: "IO_FEM_DIST", IO_FEM_DIST_L: "IO_FEM_DIST",
   PICC: "VEN_CENTRAL", CVK: "VEN_CENTRAL",
   PICC_BRACHIAL: "PICC", PICC_BASILIC: "PICC", PICC_CEPHALIC: "PICC",
   CVK_AXILLARY: "CVK", CVK_IJV: "CVK", CVK_EJV: "CVK",
