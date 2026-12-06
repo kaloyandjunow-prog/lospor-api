@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { indicatorPeriod } from "./indicators-period"
+import { allTimePeriod, indicatorPeriod } from "./indicators-period"
 
 describe("the indicators period", () => {
   it("runs on Sofia calendar days, so a case started after local midnight counts today", () => {
@@ -19,5 +19,11 @@ describe("the indicators period", () => {
   it("refuses a backwards period or one past the limit", () => {
     expect(indicatorPeriod("2026-03-31", "2026-03-01", 366)).toBeNull()
     expect(indicatorPeriod("2025-01-01", "2026-03-01", 366)).toBeNull()
+  })
+
+  it("all time runs from the start of records to the end of today, past the year's limit (10.10)", () => {
+    const period = allTimePeriod(new Date("2026-11-14T22:30:00Z"))!
+    expect(period.from.getTime()).toBe(0)
+    expect(period.to.toISOString()).toBe("2026-11-15T22:00:00.000Z")
   })
 })

@@ -24,6 +24,7 @@ describe.skipIf(!runPostgres)("unit indicators, PostgreSQL", () => {
   let prisma: typeof import("@/lib/prisma").prisma
   let getIndicators: typeof import("@/app/v1/indicators/route").GET
   let saveIndicatorConfig: typeof import("@/lib/indicators").saveIndicatorConfig
+  let sweepCaseSummaries: typeof import("@/lib/indicators").sweepCaseSummaries
   let release: () => Promise<void>
   let policyBefore: { config: unknown } | null = null
 
@@ -91,7 +92,7 @@ describe.skipIf(!runPostgres)("unit indicators, PostgreSQL", () => {
     release = await holdPostgresSuiteLock("indicators")
     ;({ prisma } = await import("@/lib/prisma"))
     ;({ GET: getIndicators } = await import("@/app/v1/indicators/route"))
-    ;({ saveIndicatorConfig } = await import("@/lib/indicators"))
+    ;({ saveIndicatorConfig, sweepCaseSummaries } = await import("@/lib/indicators"))
     policyBefore = await prisma.indicatorPolicy.findUnique({ where: { id: "local" }, select: { config: true } })
     await prisma.institution.create({ data: { id: institutionId, name: "Indicators test hospital", city: "Sofia" } })
     for (const [id, name] of [[meId, "Dr Me"], [colleagueId, "Dr Colleague"]]) {
@@ -193,5 +194,48 @@ describe.skipIf(!runPostgres)("unit indicators, PostgreSQL", () => {
     const again = await prisma.caseIndicatorSummary.findUniqueOrThrow({ where: { caseId: id } })
     expect(again.clinicalRevision).toBe(clinicalRevision)
     expect(again.computedAt.getTime()).toBeGreaterThan(first.computedAt.getTime())
+  })
+
+  // 10.10: the five-minute appliance sweep works the figures out ahead of any report, within its time budget.
+  it("the sweep works out a changed case before a report asks, and a report then finds nothing waiting", async () => {
+    asMe()
+    await read()
+    const id = caseIds[1]
+    const { eventRevision } = await prisma.case.update({ where: { id }, data: { eventRevision: { increment: 1 } }, select: { eventRevision: true } })
+    const result = await sweepCaseSummaries(prisma, 60_000)
+    expect(result.refreshed).toBeGreaterThanOrEqual(1)
+    expect((await prisma.caseIndicatorSummary.findUniqueOrThrow({ where: { caseId: id } })).eventRevision).toBe(eventRevision)
+    expect((await read()).body.pending).toBe(0)
+  })
+
+  it("a sweep with no time left works nothing out and says what is still waiting", async () => {
+    const id = caseIds[2]
+    await prisma.case.update({ where: { id }, data: { eventRevision: { increment: 1 } } })
+    const result = await sweepCaseSummaries(prisma, 0)
+    expect(result.refreshed).toBe(0)
+    expect(result.pending).toBeGreaterThanOrEqual(1)
+  })
+
+  // 10.10: all time — the same report over every case, and the trends month by month, under the same filters.
+  it("all time covers every case and adds the monthly trends, filtered like the rest", async () => {
+    asMe()
+    type Trends = { months: { key: string; cases: number | null; cancelled: { count: number | null; of: number } }[]; years: { key: string; cases: number | null }[] }
+    const allTime = async (query: Record<string, string> = {}) => {
+      const response = await getIndicators(new Request(`http://localhost/v1/indicators?${new URLSearchParams({ period: "all", ...query })}`) as never)
+      return { status: response.status, body: await response.json() as Body & { trends?: Trends } }
+    }
+    const { status, body } = await allTime()
+    expect(status).toBe(200)
+    expect(body.report.cases).toBe(12)
+    const march = body.trends!.months.find(point => point.key === "2026-03")!
+    expect(march.cases).toBe(12)
+    expect(march.cancelled).toMatchObject({ count: 2, of: 14 })
+    expect(body.trends!.months[0].key).toBe("2026-03")
+    expect(body.trends!.years.find(point => point.key === "2026")!.cases).toBe(12)
+
+    const theatreOnly = await allTime({ theatre: theatreB })
+    expect(theatreOnly.body.trends!.months.find(point => point.key === "2026-03")!.cases).toBe(5)
+    // A chosen period carries no trends.
+    expect("trends" in (await read()).body).toBe(false)
   })
 })

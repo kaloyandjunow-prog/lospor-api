@@ -1154,7 +1154,6 @@ add("POST", "/v1/cases", "Create an idempotent clinical case draft", {
   status: 201,
   result: ref("CaseMutationResponse"),
 })
-add("GET", "/v1/cases/demo", "Create or read the demonstration case", { result: ref("CaseDetail") })
 add("GET", "/v1/cases/{id}", "Read a case", { parameters: [id], result: ref("CaseDetail") })
 add("PATCH", "/v1/cases/{id}", "Save one or more case sections", {
   parameters: [id, ...revisions, header("x-lospor-force-update", { type: "boolean" })],
@@ -1239,8 +1238,8 @@ add("POST", "/v1/cases/{id}/cancel", "Mark a case's procedure cancelled, before 
 })
 add("DELETE", "/v1/cases/{id}/cancel", "Undo a procedure's cancellation, returning the case to its earlier status", { parameters: [id] })
 add("POST", "/v1/cases/{id}/theatre", "Assign or clear a case's operating theatre, until intraop starts", { parameters: [id], requestBody: body(ref("CaseTheatreRequest")), result: ref("CaseTheatreResult") })
-add("GET", "/v1/indicators", "Read the unit indicators: aggregate figures over the department's cases, figures on fewer than five cases withheld", {
-  parameters: ["from", "to", "theatre", "assignee", "mode", "procedure", "asa"].map(name => ({ name, in: "query", required: false, schema: { type: "string" } })),
+add("GET", "/v1/indicators", "Read the unit indicators: aggregate figures over the department's cases, figures on fewer than five cases withheld; with period=all, every case and the monthly trends", {
+  parameters: ["from", "to", "period", "theatre", "assignee", "mode", "procedure", "asa"].map(name => ({ name, in: "query", required: false, schema: { type: "string" } })),
   result: ref("JsonObject"),
 })
 add("GET", "/v1/operating-theatres", "Read whether operating theatres are used, and the active ones", { result: ref("OperatingTheatreConfig") })

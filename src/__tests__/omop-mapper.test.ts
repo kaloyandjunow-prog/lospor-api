@@ -771,6 +771,21 @@ describe("a technique's timeline marker refines its procedure row instead of dup
   })
 })
 
+describe("intraosseous access as a line (10.11.0)", () => {
+  const options = { userId: "admin-1", userRole: "ADMIN", statusFilter: ["COMPLETE"], excludedCaseCount: 0, gitCommit: "abc123", forcedOverride: false }
+
+  it("exports the line, not the bare event, with its place, side and needle in the source value", () => {
+    const c = completeCase() as never as { events: unknown[]; intraop: { vascularAccessRows: Record<string, unknown>[] } }
+    c.intraop.vascularAccessRows = [{ site: "IO_TIB_PROX_L", siteLabel: "Venous › Intraosseous › Proximal tibia › Left", size: "25", sizeUnit: "mm", preexisting: false, standardConceptId: null, insertedAt: null }]
+    c.events = [{ type: "clinical_event", timestamp: new Date("2026-06-01T08:22:00Z"), label: "IO access", value: null, unit: null, metadataJson: {} }]
+    const bundle = mapCasesToOmop([c as never], options as never)
+    const rows = bundle.procedure_occurrence.filter(row => row.procedure_concept_id === 4257889)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.procedure_source_value).toBe("VASCULAR_ACCESS:Venous › Intraosseous › Proximal tibia › Left 25mm")
+    expect(rows[0]!.procedure_datetime).toBe("2026-06-01T08:22:00.000Z")
+  })
+})
+
 describe("curated mappings reach the export", () => {
   const options = {
     userId: "admin-1", userRole: "ADMIN", statusFilter: ["COMPLETE"],
