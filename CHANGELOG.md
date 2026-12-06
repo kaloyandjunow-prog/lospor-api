@@ -2,7 +2,7 @@
 
 ## [10.12.0] - 2026-12-06
 
-Released with Core 10.12.0, Web 10.12.0 and PWA 10.12.0. No migration and no change to the request and response contract; the version moves so the
+Released with Core 10.12.0, Web 10.12.1 and PWA 10.12.0. No migration and no change to the request and response contract; the version moves so the
 release gate and the appliance name one set of versions.
 
 ## [10.11.1] - 2026-12-06
