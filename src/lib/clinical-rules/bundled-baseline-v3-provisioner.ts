@@ -67,14 +67,14 @@ export function isBundledV3Selection(selection: {
 async function inspectV3State(tx: Prisma.TransactionClient, artifacts: readonly BundledBaselineV3Artifact[]) {
   const principal = LOSPOR_BUNDLED_BASELINE_V3_RELEASE.technicalPrincipal
   const presetIds = artifacts.map(artifact => artifact.identity.presetId)
-  const [principals, accountCount, sessionCount, presets, selections, audits] = await Promise.all([
-    tx.technicalPrincipal.findMany({
+  // One query at a time: a transaction holds one connection, and pg is dropping support for overlapping queries on it (pg 9).
+  const principals = await tx.technicalPrincipal.findMany({
       where: { OR: [{ id: principal.id }, { kind: principal.kind, releaseVersion: LOSPOR_BUNDLED_BASELINE_V3_RELEASE.releaseVersion }] },
       orderBy: { id: "asc" },
-    }),
-    tx.user.count({ where: { id: principal.id } }),
-    tx.authSession.count({ where: { userId: principal.id } }),
-    tx.clinicalPreset.findMany({
+    })
+  const accountCount = await tx.user.count({ where: { id: principal.id } })
+  const sessionCount = await tx.authSession.count({ where: { userId: principal.id } })
+  const presets = await tx.clinicalPreset.findMany({
       where: {
         OR: [
           ...artifacts.flatMap(artifact => [
@@ -91,12 +91,12 @@ async function inspectV3State(tx: Prisma.TransactionClient, artifacts: readonly 
       },
       include: { rules: { orderBy: { ruleKey: "asc" } }, publicationEvidence: true },
       orderBy: { id: "asc" },
-    }),
-    tx.platformClinicalPresetSelection.findMany({
+    })
+  const selections = await tx.platformClinicalPresetSelection.findMany({
       where: { clinicalMode: { in: artifacts.map(artifact => artifact.identity.clinicalMode) } },
       orderBy: { clinicalMode: "asc" },
-    }),
-    tx.auditLog.findMany({
+    })
+  const audits = await tx.auditLog.findMany({
       where: {
         OR: [
           { id: { in: artifacts.map(auditEvidenceId) } },
@@ -105,8 +105,7 @@ async function inspectV3State(tx: Prisma.TransactionClient, artifacts: readonly 
         ],
       },
       orderBy: { createdAt: "asc" },
-    }),
-  ])
+    })
   return { principals, accountCount, sessionCount, presets, selections, audits }
 }
 

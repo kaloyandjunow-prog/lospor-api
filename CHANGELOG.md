@@ -1,5 +1,13 @@
 # Changelog - LOSPOR API
 
+## [Unreleased]
+
+### Changed
+
+- **Queries inside a transaction run one at a time.** The bundled-baseline provisioners (v1, v3, v4, v5), the theatre-change message and the
+  pediatric drug rule replacement sent several queries at once on the transaction's single connection, which `pg` 8 reports as deprecated
+  ("Calling client.query() when the client is already executing a query") and `pg` 9 removes. The results are the same.
+
 ## [10.11.0] - 2026-12-06
 
 Released with Core 10.11.0, Web 10.11.0 and PWA 10.11.0. **Web and API ship together**: the demo case endpoint is gone, and the
