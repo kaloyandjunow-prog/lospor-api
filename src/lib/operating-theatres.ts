@@ -84,10 +84,9 @@ export async function assignCaseTheatre(
 
 /** What a refused change says: the theatre the case has now, and who set it last. */
 async function theatreChangedDetails(tx: Prisma.TransactionClient, caseId: string, currentId: string | null) {
-  const [theatre, last] = await Promise.all([
-    currentId ? tx.operatingTheatre.findUnique({ where: { id: currentId }, select: { id: true, name: true } }) : null,
-    tx.auditLog.findFirst({ where: { action: "CASE_THEATRE_ASSIGN", entityId: caseId }, orderBy: { createdAt: "desc" }, select: { userId: true } }),
-  ])
+  // One query at a time: a transaction holds one connection, and pg is dropping support for overlapping queries on it (pg 9).
+  const theatre = currentId ? await tx.operatingTheatre.findUnique({ where: { id: currentId }, select: { id: true, name: true } }) : null
+  const last = await tx.auditLog.findFirst({ where: { action: "CASE_THEATRE_ASSIGN", entityId: caseId }, orderBy: { createdAt: "desc" }, select: { userId: true } })
   const user = last ? await tx.user.findUnique({ where: { id: last.userId }, select: { name: true } }) : null
   return { current: theatre ?? null, changedBy: user?.name ?? null }
 }

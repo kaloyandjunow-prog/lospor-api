@@ -64,8 +64,9 @@ export async function GET(req: NextRequest) {
   const autoEnd = await autoEndStaleIntraopCases()
   // The unit indicators' per-case figures (10.10), worked out here for the cases that changed or finished, so a
   // report finds them ready. Last and within its own time budget; a failure here never fails the closing above.
-  const indicators = await sweepCaseSummaries(prisma).catch(error => {
-    console.error("[close-expired-cases] INDICATOR_SWEEP_FAILED", error)
+  const indicators = await sweepCaseSummaries(prisma).catch(() => {
+    // A fixed code only, never the error object: it can carry case data, and the Hospital runtime log must not.
+    console.error("[close-expired-cases] INDICATOR_SWEEP_FAILED")
     return { refreshed: 0, pending: null }
   })
 

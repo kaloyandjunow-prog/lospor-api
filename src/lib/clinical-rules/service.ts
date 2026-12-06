@@ -807,8 +807,10 @@ export async function replacePediatricDrugProfiles(input: {
         },
       })
     }
-    const created = await Promise.all(replacementRules.map(rule => (
-      tx.clinicalPresetRule.create({
+    // One at a time, in order: a transaction holds one connection (pg 9 drops overlapping queries on it).
+    const created = []
+    for (const rule of replacementRules) {
+      created.push(await tx.clinicalPresetRule.create({
         data: {
           presetId: preset.id,
           ruleKey: rule.ruleKey,
@@ -816,8 +818,8 @@ export async function replacePediatricDrugProfiles(input: {
           payload: rule.payload as Prisma.InputJsonValue,
           sourceRefs: (sourceRefsByKey.get(rule.ruleKey) ?? inheritedSourceRefs) as Prisma.InputJsonValue,
         },
-      })
-    )))
+      }))
+    }
     await logAuditInTransaction(
       tx,
       input.actor.id,
