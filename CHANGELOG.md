@@ -7,6 +7,8 @@
 - **Queries inside a transaction run one at a time.** The bundled-baseline provisioners (v1, v3, v4, v5), the theatre-change message and the
   pediatric drug rule replacement sent several queries at once on the transaction's single connection, which `pg` 8 reports as deprecated
   ("Calling client.query() when the client is already executing a query") and `pg` 9 removes. The results are the same.
+- **The indicator sweep logs a fixed code only.** `INDICATOR_SWEEP_FAILED` no longer carries the error object, which can hold case data; the Hospital
+  runtime log allows nothing else.
 
 ## [10.11.0] - 2026-12-06
 
