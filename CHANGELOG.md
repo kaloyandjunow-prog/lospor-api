@@ -1,5 +1,30 @@
 # Changelog - LOSPOR API
 
+## [10.11.0] - 2026-12-06
+
+Released with Core 10.11.0, Web 10.11.0 and PWA 10.11.0. **Web and API ship together**: the demo case endpoint is gone, and the
+indicators have a new period. No migration.
+
+### Added
+
+- **Indicators for all time**, `GET /v1/indicators?period=all`, with the monthly and yearly trends.
+- **An intraosseous line is exported as one OMOP row.** The line (concept 4257889, the insertion of a needle for intraosseous infusion)
+  carries its place, side and needle in the source value, `VASCULAR_ACCESS:Venous › Intraosseous › Proximal tibia › Left 25mm`, and the
+  time of the line, or of the `IO access` marker when the line has none. The bare event row stays only for a case that has no line. No new
+  concept and no new column.
+
+### Changed
+
+- **The figures behind the indicators are worked out in the background.** Each case's summary is kept (version 4: it now carries the
+  local day) and rebuilt by the five-minute sweep of `/v1/internal/close-expired-cases`, within a budget of twenty seconds and two thousand
+  cases a round; a request reads one query of what changed instead of every case.
+- `minimatch` is pinned to 11.0.10 (advisories GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75, GHSA-3924-r96c-gp9w). Next 16.5.0 and the minor
+  updates of the AWS SDK, jose and read-excel-file.
+
+### Removed
+
+- **`GET /v1/cases/demo`**, the example case of the guided tour, which the Web no longer has.
+
 ## [10.10.0] - 2026-12-01
 
 Released with Core 10.10.0, Web 10.10.0 and PWA 10.10.0. No migration.
