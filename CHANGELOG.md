@@ -1,6 +1,8 @@
 # Changelog - LOSPOR API
 
-## [Unreleased]
+## [10.11.1] - 2026-12-06
+
+Released with Hospital 1.17.0. Core stays 10.11.0, Web 10.11.0 and PWA 10.11.1. No migration and no change to the request and response contract.
 
 ### Changed
 
