@@ -11,6 +11,7 @@ import {
 } from "@lospor/core/research"
 import type { Prisma } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
+import { RESEARCH_MAX_DISTRIBUTION_ROWS, RESEARCH_MAX_SUMMARY_CASES, ResearchQueryTooLargeError } from "./limits"
 import {
   RESEARCH_DETAIL_SELECT,
   RESEARCH_SUMMARY_SELECT,
@@ -244,6 +245,10 @@ function addBucket(
   buckets.set(normalized, existing)
 }
 
+function assertWithinLimit(rows: number): void {
+  if (rows > RESEARCH_MAX_DISTRIBUTION_ROWS) throw new ResearchQueryTooLargeError(RESEARCH_MAX_DISTRIBUTION_ROWS)
+}
+
 export async function readResearchDistribution(
   where: Prisma.CaseWhereInput,
   id: ResearchDistributionId,
@@ -256,16 +261,20 @@ export async function readResearchDistribution(
   }>()
 
   if (id === "status") {
-    const rows = await prisma.case.findMany({ where, select: { id: true, status: true } })
+    const rows = await prisma.case.findMany({ where, select: { id: true, status: true }, take: RESEARCH_MAX_DISTRIBUTION_ROWS + 1 })
+    assertWithinLimit(rows.length)
     for (const row of rows) addBucket(buckets, row.status, row.status, row.id)
   } else if (id === "clinicalMode") {
-    const rows = await prisma.case.findMany({ where, select: { id: true, clinicalMode: true } })
+    const rows = await prisma.case.findMany({ where, select: { id: true, clinicalMode: true }, take: RESEARCH_MAX_DISTRIBUTION_ROWS + 1 })
+    assertWithinLimit(rows.length)
     for (const row of rows) addBucket(buckets, row.clinicalMode, row.clinicalMode, row.id)
   } else if (id === "sex" || id === "asa") {
     const rows = await prisma.preoperativeAssessment.findMany({
       where: { case: where },
       select: { caseId: true, sex: true, asaScore: true },
+      take: RESEARCH_MAX_DISTRIBUTION_ROWS + 1,
     })
+    assertWithinLimit(rows.length)
     for (const row of rows) {
       const value = id === "sex" ? row.sex : row.asaScore
       addBucket(buckets, value, value, row.caseId)
@@ -274,13 +283,17 @@ export async function readResearchDistribution(
     const rows = await prisma.postoperativeRecord.findMany({
       where: { case: where },
       select: { caseId: true, disposition: true },
+      take: RESEARCH_MAX_DISTRIBUTION_ROWS + 1,
     })
+    assertWithinLimit(rows.length)
     for (const row of rows) addBucket(buckets, row.disposition, row.disposition, row.caseId)
   } else if (id === "procedure") {
     const rows = await prisma.preopProcedure.findMany({
       where: { preop: { case: where } },
       select: { caseId: true, code: true, sourceCode: true, group: true, description: true },
+      take: RESEARCH_MAX_DISTRIBUTION_ROWS + 1,
     })
+    assertWithinLimit(rows.length)
     for (const row of rows) {
       addBucket(
         buckets,
@@ -300,7 +313,9 @@ export async function readResearchDistribution(
         labelEn: true,
         labelBg: true,
       },
+      take: RESEARCH_MAX_DISTRIBUTION_ROWS + 1,
     })
+    assertWithinLimit(rows.length)
     for (const row of rows) {
       addBucket(buckets, row.code ?? row.sourceCode, row.labelEn ?? row.label, row.caseId, row.labelBg)
     }
@@ -308,19 +323,25 @@ export async function readResearchDistribution(
     const rows = await prisma.caseSelection.findMany({
       where: { case: where, category: "technique" },
       select: { caseId: true, value: true },
+      take: RESEARCH_MAX_DISTRIBUTION_ROWS + 1,
     })
+    assertWithinLimit(rows.length)
     for (const row of rows) addBucket(buckets, row.value, row.value, row.caseId)
   } else if (id === "airway") {
     const rows = await prisma.intraoperativeRecord.findMany({
       where: { case: where },
       select: { caseId: true, airwayDevice: true },
+      take: RESEARCH_MAX_DISTRIBUTION_ROWS + 1,
     })
+    assertWithinLimit(rows.length)
     for (const row of rows) addBucket(buckets, row.airwayDevice, row.airwayDevice, row.caseId)
   } else {
     const rows = await prisma.caseComplication.findMany({
       where: { case: where },
       select: { caseId: true, sourceCode: true, label: true },
+      take: RESEARCH_MAX_DISTRIBUTION_ROWS + 1,
     })
+    assertWithinLimit(rows.length)
     for (const row of rows) addBucket(buckets, row.sourceCode ?? row.label, row.label, row.caseId)
   }
 
@@ -342,6 +363,7 @@ export async function readAllResearchSummaries(
     })
     if (!rows.length) break
     result.push(...rows.map(mapResearchSummary))
+    if (result.length > RESEARCH_MAX_SUMMARY_CASES) throw new ResearchQueryTooLargeError(RESEARCH_MAX_SUMMARY_CASES)
     cursor = rows.at(-1)?.id
   }
   return result

@@ -1,5 +1,15 @@
 # Changelog - LOSPOR API
 
+## [10.12.3] - 2026-12-08
+
+Released with Core 10.12.2, Web 10.12.3 and PWA 10.12.3. No migration and no change to the request and response contract.
+
+### Fixed
+
+- **A benchmark naming only institutions you may not see no longer answers for a wider group.** It returns an empty result.
+- **A research read that would pull a huge number of cases into memory is stopped.** Summaries stop at 250,000 cases and distributions at 1,000,000 rows; the
+  request answers 413 `RESEARCH_QUERY_TOO_LARGE` instead of exhausting the server. Narrow the period or the institutions.
+
 ## [10.12.2] - 2026-12-07
 
 Released with Core 10.12.2, Web 10.12.2 and PWA 10.12.2. No migration and no change to the request and response contract; the version moves so the release gate and
