@@ -7,6 +7,7 @@ import {
   type ResearchContext,
 } from "./access"
 import { ResearchGrantPolicyError } from "./grant-policy"
+import { ResearchQueryTooLargeError } from "./limits"
 
 function actionForPermission(permission: keyof ResearchPermissionSet): ResearchDataAction {
   if (permission === "inspectCases") return "inspectCases"
@@ -56,6 +57,12 @@ export function researchRouteError(error: unknown): NextResponse {
     return NextResponse.json(
       { error: error.message, code: error.code },
       { status: 422 },
+    )
+  }
+  if (error instanceof ResearchQueryTooLargeError) {
+    return NextResponse.json(
+      { error: error.message, code: "RESEARCH_QUERY_TOO_LARGE" },
+      { status: 413 },
     )
   }
   console.error("[research]", error)

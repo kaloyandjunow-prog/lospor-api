@@ -361,6 +361,17 @@ export async function benchmarkResearchCohort(
     : context.scopeKind === "ALL"
       ? []
       : context.institutionIds
+  // Institutions were asked for and none of them is one this user may see. An empty list below means "no filter",
+  // which would answer with everything the user is allowed, a different question from the one asked and not
+  // marked as such. Nothing is available for what was asked, so nothing is returned.
+  if (request.institutionIds?.length && requestedInstitutions.length === 0) {
+    return {
+      metric: request.metric,
+      interval: request.interval,
+      points: [],
+      generatedAt: new Date().toISOString(),
+    }
+  }
   const where = await compileResearchWhere(normalizeResearchCohort(request.cohort), context)
   const scopedWhere: Prisma.CaseWhereInput = requestedInstitutions.length
     ? { AND: [where, { institutionId: { in: requestedInstitutions } }] }
