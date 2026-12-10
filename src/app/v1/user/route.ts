@@ -113,6 +113,12 @@ const preferencesPatchSchema = z.object({
   caseLayout: caseLayoutPatchSchema.optional(),
   timetableLayout: z.enum(["expand", "scroll"]).optional(),
   vitalsChartExpanded: z.boolean().optional(),
+  // 10.13.0: display and reminder settings that follow the account to every device.
+  theme: z.enum(["dark", "light"]).optional(),
+  uiScale: z.number().int().min(80).max(150).optional(),
+  intraopLayout: z.enum(["classic", "calm"]).optional(),
+  caseReminders: z.boolean().optional(),
+  vitalsReminderMinutes: z.union([z.literal(3), z.literal(5), z.literal(10), z.literal(15)]).optional(),
 }).passthrough()
 
 /**

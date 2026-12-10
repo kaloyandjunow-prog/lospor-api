@@ -319,6 +319,30 @@ describe("/api/user preferences", () => {
     expect(invalid.status).toBe(400)
   })
 
+  it("saves the display and reminder settings that follow the account to every device (10.13.0)", async () => {
+    findUniqueMock.mockResolvedValue({
+      preferencesRevision: 0, firstName: "Ana", lastName: "User", title: "Dr", preferences: {},
+    })
+    updateMock.mockResolvedValue({ name: "Dr Ana User", firstName: "Ana", lastName: "User", title: "Dr", institution: null, preferences: {} })
+    const { PATCH } = await import("@/app/v1/user/route")
+    const response = await PATCH(new Request("http://localhost/api/user", {
+      method: "PATCH",
+      body: JSON.stringify({ preferences: { theme: "light", uiScale: 120, intraopLayout: "calm", caseReminders: true, vitalsReminderMinutes: 10 } }),
+    }) as Parameters<typeof PATCH>[0])
+    expect(response.status).toBe(200)
+    expect(updateMock).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ preferences: expect.objectContaining({
+        theme: "light", uiScale: 120, intraopLayout: "calm", caseReminders: true, vitalsReminderMinutes: 10,
+      }) }),
+    }))
+    for (const bad of [{ uiScale: 400 }, { theme: "sepia" }, { vitalsReminderMinutes: 7 }]) {
+      const invalid = await PATCH(new Request("http://localhost/api/user", {
+        method: "PATCH", body: JSON.stringify({ preferences: bad }),
+      }) as Parameters<typeof PATCH>[0])
+      expect(invalid.status).toBe(400)
+    }
+  })
+
   it("rejects invalid preference payloads", async () => {
     const { PATCH } = await import("@/app/v1/user/route")
     const response = await PATCH(new Request("http://localhost/api/user", {
