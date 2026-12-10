@@ -1,5 +1,20 @@
 # Changelog - LOSPOR API
 
+## [10.13.0] - 2026-12-10
+
+Released with Core 10.13.0, Web 10.13.0 and PWA 10.13.0. No migration.
+
+### Added
+
+- **Settings follow the account.** `PATCH /v1/user` accepts five more preference fields, kept in the account's preferences: `theme`
+  (`dark` | `light`), `uiScale` (80–150), `intraopLayout` (`classic` | `calm`), `caseReminders` (true/false) and
+  `vitalsReminderMinutes` (3, 5, 10 or 15). Any other value is refused with 400. Web and PWA save them there, so a clinician's setup
+  shows on every device they sign in on.
+
+### Changed
+
+- Dependencies: Next 16.5.1, jose 6.3.1, AWS SDK 3.1189, read-excel-file 9.3.25.
+
 ## [10.12.3] - 2026-12-08
 
 Released with Core 10.12.2, Web 10.12.3 and PWA 10.12.3. No migration and no change to the request and response contract.
