@@ -1,5 +1,21 @@
 # Changelog - LOSPOR API
 
+## [10.14.0] - 2026-12-11
+
+Released with Core 10.14.0, Web 10.14.0 and PWA 10.14.0. **One migration**, additive only
+(`20261212120000_adult_fasting`).
+
+### Added
+
+- **Nil by mouth for adults and emergencies.** `PreoperativeAssessment` gains `adultFasting` (an adult's fasting order),
+  `fastingIntake` (an emergency's last intakes) and `fastingIntakeUnknown`. The case API reads and writes them, and only
+  the population's own order is kept. Aspiration risk is not stored: the apps read it from the record.
+- **The hospital's own fasting hours.** `PreopProfileSection` gains `hours`, validated and served in the section config.
+  The print data carries the minimums for the case's population (`fastingMinimumHours`).
+- **OMOP export.** An adult's fasting hours (`LOSPOR:ADULT_NPO_HOURS`, concept 2000000078) and the last oral intake (LOINC
+  67517-3, with the Unknown answer LA4489-6). Data dictionary 4.15.0. Central needs the 2000000078 row in its LOSPOR vocabulary
+  before a hospital exports it.
+
 ## [10.13.0] - 2026-12-10
 
 Released with Core 10.13.0, Web 10.13.0 and PWA 10.13.0. No migration.
