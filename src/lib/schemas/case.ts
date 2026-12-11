@@ -204,6 +204,20 @@ export const preopSchema = z.object({
     policyVersion: z.string().min(1),
   })).optional(),
 
+  // An adult's assignment (10.14.0), the same shape with the adult intakes.
+  adultFasting: z.array(z.object({
+    category: z.enum(["CLEAR_FLUIDS", "NON_HUMAN_MILK", "LIGHT_MEAL", "FATTY_MEAL"]),
+    hoursBefore: z.number().min(0).max(24),
+    policyId: z.string().min(1).max(60),
+    policyVersion: z.string().min(1).max(20),
+  })).max(4).optional(),
+  // An emergency's last intakes (10.14.0): when, per kind, in either population.
+  fastingIntake: z.array(z.object({
+    category: z.enum(["CLEAR_FLUIDS", "BREAST_MILK", "INFANT_FORMULA_UNDER_1_YEAR", "SOLID_FOOD_OR_COW_MILK", "NON_HUMAN_MILK", "LIGHT_MEAL", "FATTY_MEAL"]),
+    lastAt: z.string().datetime({ offset: true }),
+  })).max(7).optional(),
+  fastingIntakeUnknown: z.boolean().nullable().optional(),
+
   // Answers to the catalogue questions without their own form control. When
   // present it is the form's complete set: a question it no longer holds was
   // cleared. Baseline questions are answered through their fields above.

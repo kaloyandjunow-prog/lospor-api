@@ -13,6 +13,12 @@ import { nextId } from "../ids"
 /** UCUM day, month and year (verified in the vocabulary), for an age charted in its own unit. */
 const AGE_UNIT_CONCEPTS: Record<string, number> = { DAYS: 8512, MONTHS: 9580, YEARS: 9448 }
 
+/** LOINC 67517-3 Last oral intake [Date and time]. */
+const LAST_ORAL_INTAKE_CONCEPT_ID = 40770135
+/** LOINC answer LA4489-6 Unknown. */
+const UNKNOWN_ANSWER_CONCEPT_ID = 45877986
+/** SNOMED 371736008 At increased risk for aspiration. */
+
 /** Preoperative vitals, labs, comorbidities, diagnoses, risk scores and findings. */
 /**
  * One condition row per standard concept. OMOP decomposes some ICD-10
@@ -97,6 +103,23 @@ export function mapPreopClinicalToOmop(
   for (const row of assignments) {
     if (!row || typeof row.category !== "string" || typeof row.hoursBefore !== "number") continue
     ctx.sourceObservation(`LOSPOR:PEDIATRIC_NPO_${row.category}_HOURS`, row.hoursBefore, vitDate, row.hoursBefore)
+  }
+  // An adult's assignment (10.14.0), the same way under its own code.
+  const adult = Array.isArray(preop.adultFasting) ? preop.adultFasting as Array<{ category?: unknown; hoursBefore?: unknown }> : []
+  for (const row of adult) {
+    if (!row || typeof row.category !== "string" || typeof row.hoursBefore !== "number") continue
+    ctx.sourceObservation(`LOSPOR:ADULT_NPO_${row.category}_HOURS`, row.hoursBefore, vitDate, row.hoursBefore)
+  }
+  // An emergency's last intakes (10.14.0): LOINC 67517-3 Last oral intake, at
+  // the moment of the intake, the kind as the value; unknown as the LOINC
+  // answer Unknown (LA4489-6).
+  const intakes = Array.isArray(preop.fastingIntake) ? preop.fastingIntake as Array<{ category?: unknown; lastAt?: unknown }> : []
+  for (const row of intakes) {
+    if (!row || typeof row.category !== "string" || typeof row.lastAt !== "string" || Number.isNaN(Date.parse(row.lastAt))) continue
+    ctx.sourceObservation("LOSPOR:LAST_ORAL_INTAKE", row.category, new Date(row.lastAt), null, LAST_ORAL_INTAKE_CONCEPT_ID)
+  }
+  if (preop.fastingIntakeUnknown === true) {
+    ctx.sourceObservation("LOSPOR:LAST_ORAL_INTAKE", "UNKNOWN", vitDate, null, LAST_ORAL_INTAKE_CONCEPT_ID, UNKNOWN_ANSWER_CONCEPT_ID)
   }
   // One flag can qualify more than one reading: a blood pressure that could
   // not be obtained is neither a systolic nor a diastolic, so both rows

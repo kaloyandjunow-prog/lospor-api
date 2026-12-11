@@ -276,6 +276,9 @@ export function mapPreop(rawPreop: Record<string, unknown>): Prisma.Preoperative
     coldsAirwayDevice:            pediatric ? coldsAirwayDevice : null,
     coldsSurgery:                 pediatric ? coldsSurgery : null,
     pediatricFasting:            pediatric ? preop.pediatricFasting ?? [] : [],
+    adultFasting:                pediatric ? [] : preop.adultFasting ?? [],
+    fastingIntake:               preop.fastingIntake ?? [],
+    fastingIntakeUnknown:        preop.fastingIntakeUnknown ?? null,
     plannedAnaesthesia:          normalizePlannedAnaesthesia(preop.plannedAnaesthesia) as Prisma.InputJsonObject,
 
     stopbangObserved: preop.stopbangObserved ?? null,
@@ -321,6 +324,7 @@ export function mapPreopUpdate(
     "povocAgeAtLeast3Years", "povocStrabismusSurgery", "povocHistory",
     "coldsApplicable", "coldsScore", "coldsCurrentSymptoms", "coldsOnset",
     "coldsLungDisease", "coldsAirwayDevice", "coldsSurgery", "pediatricFasting",
+    "adultFasting", "fastingIntake", "fastingIntakeUnknown",
     "plannedAnaesthesia", "labResults",
   ] as const satisfies readonly (keyof typeof full)[]
   for (const k of DIRECT) {

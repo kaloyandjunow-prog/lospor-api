@@ -66,6 +66,7 @@ export const DICTIONARY_REGISTER: Record<string, RegisterEntry> = {
   "PreoperativeAssessment.spO2Unobtainable": described("spO2"),
   "PreoperativeAssessment.temperatureUnobtainable": described("temperature"),
   "PreoperativeAssessment.respiratoryRateUnobtainable": described("respiratoryRate"),
+  "PreoperativeAssessment.fastingIntakeUnknown": described("lastOralIntake", "an unknown last intake is the row with value UNKNOWN and the answer concept LA4489-6"),
   "PreoperativeAssessment.airwayUnobtainable": described("mallampati", "an airway that could not be assessed carries the 'unobtainable' concept"),
   "PreoperativeAssessment.procedureUndetermined": described("preop.proceduresJson", "a plan that says the operation is not yet known exports as the planned-procedure observation with the broad 'Surgical procedure' concept"),
 

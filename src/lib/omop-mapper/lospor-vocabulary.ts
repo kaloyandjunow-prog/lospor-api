@@ -126,6 +126,8 @@ export const LOSPOR_CONCEPTS: readonly LosporConcept[] = Object.freeze([
   c(2000000076, "LOSPOR:DEFIBRILLATION_ENERGY_J", "Defibrillation energy delivered", "Measurement"),
   // 10.9.0: a dose given during a cardiac arrest at a time not charted exactly; its drug_exposure spans the arrest.
   c(2000000077, "LOSPOR:DRUG_TIME_APPROXIMATE", "Drug given at an approximate time, within a cardiac arrest"),
+  // 10.14.0: an adult's nil-by-mouth assignment, as the children's.
+  c(2000000078, "LOSPOR:ADULT_NPO_HOURS", "Adult preoperative fasting time"),
 ])
 
 const BY_CODE = new Map(LOSPOR_CONCEPTS.filter(row => !row.retired).map(row => [row.code, row.conceptId]))
@@ -136,6 +138,7 @@ const BY_CODE = new Map(LOSPOR_CONCEPTS.filter(row => !row.retired).map(row => [
  */
 function codeOf(source: string): string {
   if (/^LOSPOR:PEDIATRIC_NPO_.+_HOURS$/.test(source)) return "LOSPOR:PEDIATRIC_NPO_HOURS"
+  if (/^LOSPOR:ADULT_NPO_.+_HOURS$/.test(source)) return "LOSPOR:ADULT_NPO_HOURS"
   if (/^VASCULAR_ACCESS:.+:failed$/.test(source)) return "LOSPOR:VASCULAR_ACCESS_FAILED"
   if (/^INTRAOP_EVENT:(Defibrillation|Cardioversion):energy$/.test(source)) return "LOSPOR:DEFIBRILLATION_ENERGY_J"
   return source

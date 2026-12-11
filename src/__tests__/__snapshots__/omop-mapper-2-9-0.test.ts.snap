@@ -2,6 +2,7 @@
 
 exports[`LOSPOR's own vocabulary > keeps every concept id unique, in the site range, and once given never changed 1`] = `
 {
+  "LOSPOR:ADULT_NPO_HOURS": 2000000078,
   "LOSPOR:ALDRETE_ACTIVITY": 2000000037,
   "LOSPOR:ALDRETE_CIRCULATION": 2000000039,
   "LOSPOR:ALDRETE_CONSCIOUSNESS": 2000000040,

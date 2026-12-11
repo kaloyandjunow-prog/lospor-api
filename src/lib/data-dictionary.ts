@@ -1,3 +1,10 @@
+// 4.15.0 (10.14.0) adds nil by mouth for adults and for emergencies. An
+// adult's assignment leaves as the children's does, under LOSPOR:ADULT_NPO_*
+// (concept LOSPOR:ADULT_NPO_HOURS). An emergency records the last intake of
+// each kind instead of an order: LOINC 67517-3 at the moment of the intake,
+// or the answer Unknown. The ticked aspiration-risk factors leave as SNOMED
+// 371736008, one row each. Additive: no earlier case holds any of them.
+//
 // 4.13.0 (10.6.0) changes no column. A hospital can now make the preoperative
 // blood pressure, heart rate and respiratory rate optional before theatre --
 // the whole vitals section or one reading, for adults or children separately --
@@ -97,7 +104,7 @@
 // 4.0.0 renamed every source value to NAMESPACE:CODE and added height and
 // weight, which were documented but never exported. Nothing had been exported
 // under 3.x, so no dataset needs migrating.
-export const DICTIONARY_VERSION = "4.14.0"
+export const DICTIONARY_VERSION = "4.15.0"
 
 export interface DictionaryEntry {
   name: string
@@ -3234,6 +3241,65 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
     derivationRule: "APAGBI 2023 minimum 6 h is offered as the starting assignment; the anaesthetist may assign longer or shorter",
     sourceTable: "PreoperativeAssessment", sourceColumn: "pediatricFasting",
     versionIntroduced: "4.6.0",
+  },
+  {
+    name: "adultNpoClearFluidsHours",
+    exportName: "observation.value_as_number (LOSPOR:ADULT_NPO_CLEAR_FLUIDS_HOURS)",
+    meaning: "Nil-by-mouth assignment for an adult: clear fluids stops this many hours before surgery. An instruction given at the preop visit for a planned case, not a record of the last intake",
+    unit: "h",
+    type: "float",
+    allowedValues: "0–24",
+    missingnessRule: "No row = clear fluids was not assigned",
+    derivationRule: "ASA 2017 / ESAIC 2011 minimum 2 h, or the hospital's own minimum set in Status, is offered as the starting assignment; the anaesthetist may assign longer or shorter",
+    sourceTable: "PreoperativeAssessment", sourceColumn: "adultFasting",
+    versionIntroduced: "4.15.0",
+  },
+  {
+    name: "adultNpoMilkHours",
+    exportName: "observation.value_as_number (LOSPOR:ADULT_NPO_NON_HUMAN_MILK_HOURS)",
+    meaning: "Nil-by-mouth assignment for an adult: milk (non-human) stops this many hours before surgery. An instruction given at the preop visit for a planned case, not a record of the last intake",
+    unit: "h",
+    type: "float",
+    allowedValues: "0–24",
+    missingnessRule: "No row = milk (non-human) was not assigned",
+    derivationRule: "ASA 2017 / ESAIC 2011 minimum 6 h, or the hospital's own minimum set in Status, is offered as the starting assignment; the anaesthetist may assign longer or shorter",
+    sourceTable: "PreoperativeAssessment", sourceColumn: "adultFasting",
+    versionIntroduced: "4.15.0",
+  },
+  {
+    name: "adultNpoLightMealHours",
+    exportName: "observation.value_as_number (LOSPOR:ADULT_NPO_LIGHT_MEAL_HOURS)",
+    meaning: "Nil-by-mouth assignment for an adult: a light meal stops this many hours before surgery. An instruction given at the preop visit for a planned case, not a record of the last intake",
+    unit: "h",
+    type: "float",
+    allowedValues: "0–24",
+    missingnessRule: "No row = a light meal was not assigned",
+    derivationRule: "ASA 2017 / ESAIC 2011 minimum 6 h, or the hospital's own minimum set in Status, is offered as the starting assignment; the anaesthetist may assign longer or shorter",
+    sourceTable: "PreoperativeAssessment", sourceColumn: "adultFasting",
+    versionIntroduced: "4.15.0",
+  },
+  {
+    name: "adultNpoFattyMealHours",
+    exportName: "observation.value_as_number (LOSPOR:ADULT_NPO_FATTY_MEAL_HOURS)",
+    meaning: "Nil-by-mouth assignment for an adult: fried or fatty food stops this many hours before surgery. An instruction given at the preop visit for a planned case, not a record of the last intake",
+    unit: "h",
+    type: "float",
+    allowedValues: "0–24",
+    missingnessRule: "No row = fried or fatty food was not assigned",
+    derivationRule: "ASA 2017 / ESAIC 2011 minimum 8 h, or the hospital's own minimum set in Status, is offered as the starting assignment; the anaesthetist may assign longer or shorter",
+    sourceTable: "PreoperativeAssessment", sourceColumn: "adultFasting",
+    versionIntroduced: "4.15.0",
+  },
+  {
+    name: "lastOralIntake",
+    exportName: "observation.observation_datetime (LOSPOR:LAST_ORAL_INTAKE, concept LOINC 67517-3 Last oral intake; value_as_string = the kind)",
+    meaning: "An emergency's last intake of each kind (clear fluids, milk, food...), either population, recorded instead of a fasting order. A value of UNKNOWN with the answer concept LA4489-6 Unknown means nobody knew",
+    type: "datetime",
+    allowedValues: "CLEAR_FLUIDS, BREAST_MILK, INFANT_FORMULA_UNDER_1_YEAR, SOLID_FOOD_OR_COW_MILK, NON_HUMAN_MILK, LIGHT_MEAL, FATTY_MEAL, UNKNOWN",
+    missingnessRule: "No row = not an emergency, or that kind of intake was not recorded",
+    derivationRule: "Entered as a clock time and stored as the latest such moment not after the entry",
+    sourceTable: "PreoperativeAssessment", sourceColumn: "fastingIntake",
+    versionIntroduced: "4.15.0",
   },
 
   {

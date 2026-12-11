@@ -79,5 +79,7 @@ export async function GET(
     deletedEvents: await deletedCaseLog(prisma, id),
     preopDocuments: await preopDocuments(prisma),
     preopQuestionnaire: preopQuestionnaire(record.preop, assessmentAnswers, profile, record.clinicalMode),
+    // The hospital's own fasting minimums (10.14.0), so an emergency prints from when it counts as fasted by them.
+    fastingMinimumHours: profile.sectionConfigs?.[record.clinicalMode]?.fastingMinimumHours ?? {},
   })
 }

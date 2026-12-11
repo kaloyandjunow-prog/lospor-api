@@ -171,6 +171,7 @@ export type PreoperativeAssessmentMinAggregateOutputType = {
   coldsLungDisease: string | null
   coldsAirwayDevice: string | null
   coldsSurgery: string | null
+  fastingIntakeUnknown: boolean | null
   aiOptIn: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -270,6 +271,7 @@ export type PreoperativeAssessmentMaxAggregateOutputType = {
   coldsLungDisease: string | null
   coldsAirwayDevice: string | null
   coldsSurgery: string | null
+  fastingIntakeUnknown: boolean | null
   aiOptIn: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -374,6 +376,9 @@ export type PreoperativeAssessmentCountAggregateOutputType = {
   coldsAirwayDevice: number
   coldsSurgery: number
   pediatricFasting: number
+  adultFasting: number
+  fastingIntake: number
+  fastingIntakeUnknown: number
   plannedAnaesthesia: number
   labResults: number
   aiOptIn: number
@@ -529,6 +534,7 @@ export type PreoperativeAssessmentMinAggregateInputType = {
   coldsLungDisease?: true
   coldsAirwayDevice?: true
   coldsSurgery?: true
+  fastingIntakeUnknown?: true
   aiOptIn?: true
   createdAt?: true
   updatedAt?: true
@@ -628,6 +634,7 @@ export type PreoperativeAssessmentMaxAggregateInputType = {
   coldsLungDisease?: true
   coldsAirwayDevice?: true
   coldsSurgery?: true
+  fastingIntakeUnknown?: true
   aiOptIn?: true
   createdAt?: true
   updatedAt?: true
@@ -732,6 +739,9 @@ export type PreoperativeAssessmentCountAggregateInputType = {
   coldsAirwayDevice?: true
   coldsSurgery?: true
   pediatricFasting?: true
+  adultFasting?: true
+  fastingIntake?: true
+  fastingIntakeUnknown?: true
   plannedAnaesthesia?: true
   labResults?: true
   aiOptIn?: true
@@ -925,6 +935,9 @@ export type PreoperativeAssessmentGroupByOutputType = {
   coldsAirwayDevice: string | null
   coldsSurgery: string | null
   pediatricFasting: runtime.JsonValue
+  adultFasting: runtime.JsonValue
+  fastingIntake: runtime.JsonValue
+  fastingIntakeUnknown: boolean | null
   plannedAnaesthesia: runtime.JsonValue
   labResults: runtime.JsonValue
   aiOptIn: boolean
@@ -1054,6 +1067,9 @@ export type PreoperativeAssessmentWhereInput = {
   coldsAirwayDevice?: Prisma.StringNullableFilter<"PreoperativeAssessment"> | string | null
   coldsSurgery?: Prisma.StringNullableFilter<"PreoperativeAssessment"> | string | null
   pediatricFasting?: Prisma.JsonFilter<"PreoperativeAssessment">
+  adultFasting?: Prisma.JsonFilter<"PreoperativeAssessment">
+  fastingIntake?: Prisma.JsonFilter<"PreoperativeAssessment">
+  fastingIntakeUnknown?: Prisma.BoolNullableFilter<"PreoperativeAssessment"> | boolean | null
   plannedAnaesthesia?: Prisma.JsonFilter<"PreoperativeAssessment">
   labResults?: Prisma.JsonFilter<"PreoperativeAssessment">
   aiOptIn?: Prisma.BoolFilter<"PreoperativeAssessment"> | boolean
@@ -1171,6 +1187,9 @@ export type PreoperativeAssessmentOrderByWithRelationInput = {
   coldsAirwayDevice?: Prisma.SortOrderInput | Prisma.SortOrder
   coldsSurgery?: Prisma.SortOrderInput | Prisma.SortOrder
   pediatricFasting?: Prisma.SortOrder
+  adultFasting?: Prisma.SortOrder
+  fastingIntake?: Prisma.SortOrder
+  fastingIntakeUnknown?: Prisma.SortOrderInput | Prisma.SortOrder
   plannedAnaesthesia?: Prisma.SortOrder
   labResults?: Prisma.SortOrder
   aiOptIn?: Prisma.SortOrder
@@ -1291,6 +1310,9 @@ export type PreoperativeAssessmentWhereUniqueInput = Prisma.AtLeast<{
   coldsAirwayDevice?: Prisma.StringNullableFilter<"PreoperativeAssessment"> | string | null
   coldsSurgery?: Prisma.StringNullableFilter<"PreoperativeAssessment"> | string | null
   pediatricFasting?: Prisma.JsonFilter<"PreoperativeAssessment">
+  adultFasting?: Prisma.JsonFilter<"PreoperativeAssessment">
+  fastingIntake?: Prisma.JsonFilter<"PreoperativeAssessment">
+  fastingIntakeUnknown?: Prisma.BoolNullableFilter<"PreoperativeAssessment"> | boolean | null
   plannedAnaesthesia?: Prisma.JsonFilter<"PreoperativeAssessment">
   labResults?: Prisma.JsonFilter<"PreoperativeAssessment">
   aiOptIn?: Prisma.BoolFilter<"PreoperativeAssessment"> | boolean
@@ -1408,6 +1430,9 @@ export type PreoperativeAssessmentOrderByWithAggregationInput = {
   coldsAirwayDevice?: Prisma.SortOrderInput | Prisma.SortOrder
   coldsSurgery?: Prisma.SortOrderInput | Prisma.SortOrder
   pediatricFasting?: Prisma.SortOrder
+  adultFasting?: Prisma.SortOrder
+  fastingIntake?: Prisma.SortOrder
+  fastingIntakeUnknown?: Prisma.SortOrderInput | Prisma.SortOrder
   plannedAnaesthesia?: Prisma.SortOrder
   labResults?: Prisma.SortOrder
   aiOptIn?: Prisma.SortOrder
@@ -1522,6 +1547,9 @@ export type PreoperativeAssessmentScalarWhereWithAggregatesInput = {
   coldsAirwayDevice?: Prisma.StringNullableWithAggregatesFilter<"PreoperativeAssessment"> | string | null
   coldsSurgery?: Prisma.StringNullableWithAggregatesFilter<"PreoperativeAssessment"> | string | null
   pediatricFasting?: Prisma.JsonWithAggregatesFilter<"PreoperativeAssessment">
+  adultFasting?: Prisma.JsonWithAggregatesFilter<"PreoperativeAssessment">
+  fastingIntake?: Prisma.JsonWithAggregatesFilter<"PreoperativeAssessment">
+  fastingIntakeUnknown?: Prisma.BoolNullableWithAggregatesFilter<"PreoperativeAssessment"> | boolean | null
   plannedAnaesthesia?: Prisma.JsonWithAggregatesFilter<"PreoperativeAssessment">
   labResults?: Prisma.JsonWithAggregatesFilter<"PreoperativeAssessment">
   aiOptIn?: Prisma.BoolWithAggregatesFilter<"PreoperativeAssessment"> | boolean
@@ -1627,6 +1655,9 @@ export type PreoperativeAssessmentCreateInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -1744,6 +1775,9 @@ export type PreoperativeAssessmentUncheckedCreateInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -1859,6 +1893,9 @@ export type PreoperativeAssessmentUpdateInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1976,6 +2013,9 @@ export type PreoperativeAssessmentUncheckedUpdateInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2092,6 +2132,9 @@ export type PreoperativeAssessmentCreateManyInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -2197,6 +2240,9 @@ export type PreoperativeAssessmentUpdateManyMutationInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2303,6 +2349,9 @@ export type PreoperativeAssessmentUncheckedUpdateManyInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2422,6 +2471,9 @@ export type PreoperativeAssessmentCountOrderByAggregateInput = {
   coldsAirwayDevice?: Prisma.SortOrder
   coldsSurgery?: Prisma.SortOrder
   pediatricFasting?: Prisma.SortOrder
+  adultFasting?: Prisma.SortOrder
+  fastingIntake?: Prisma.SortOrder
+  fastingIntakeUnknown?: Prisma.SortOrder
   plannedAnaesthesia?: Prisma.SortOrder
   labResults?: Prisma.SortOrder
   aiOptIn?: Prisma.SortOrder
@@ -2549,6 +2601,7 @@ export type PreoperativeAssessmentMaxOrderByAggregateInput = {
   coldsLungDisease?: Prisma.SortOrder
   coldsAirwayDevice?: Prisma.SortOrder
   coldsSurgery?: Prisma.SortOrder
+  fastingIntakeUnknown?: Prisma.SortOrder
   aiOptIn?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -2648,6 +2701,7 @@ export type PreoperativeAssessmentMinOrderByAggregateInput = {
   coldsLungDisease?: Prisma.SortOrder
   coldsAirwayDevice?: Prisma.SortOrder
   coldsSurgery?: Prisma.SortOrder
+  fastingIntakeUnknown?: Prisma.SortOrder
   aiOptIn?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -3005,6 +3059,9 @@ export type PreoperativeAssessmentCreateWithoutCaseInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -3120,6 +3177,9 @@ export type PreoperativeAssessmentUncheckedCreateWithoutCaseInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -3251,6 +3311,9 @@ export type PreoperativeAssessmentUpdateWithoutCaseInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3366,6 +3429,9 @@ export type PreoperativeAssessmentUncheckedUpdateWithoutCaseInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3481,6 +3547,9 @@ export type PreoperativeAssessmentCreateWithoutWardOrdersInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -3597,6 +3666,9 @@ export type PreoperativeAssessmentUncheckedCreateWithoutWardOrdersInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -3727,6 +3799,9 @@ export type PreoperativeAssessmentUpdateWithoutWardOrdersInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3843,6 +3918,9 @@ export type PreoperativeAssessmentUncheckedUpdateWithoutWardOrdersInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3957,6 +4035,9 @@ export type PreoperativeAssessmentCreateWithoutMedicationInstructionsInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -4073,6 +4154,9 @@ export type PreoperativeAssessmentUncheckedCreateWithoutMedicationInstructionsIn
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -4203,6 +4287,9 @@ export type PreoperativeAssessmentUpdateWithoutMedicationInstructionsInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4319,6 +4406,9 @@ export type PreoperativeAssessmentUncheckedUpdateWithoutMedicationInstructionsIn
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4433,6 +4523,9 @@ export type PreoperativeAssessmentCreateWithoutPremedicationOrdersInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -4549,6 +4642,9 @@ export type PreoperativeAssessmentUncheckedCreateWithoutPremedicationOrdersInput
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -4679,6 +4775,9 @@ export type PreoperativeAssessmentUpdateWithoutPremedicationOrdersInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4795,6 +4894,9 @@ export type PreoperativeAssessmentUncheckedUpdateWithoutPremedicationOrdersInput
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4909,6 +5011,9 @@ export type PreoperativeAssessmentCreateWithoutAssessmentAnswersInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -5025,6 +5130,9 @@ export type PreoperativeAssessmentUncheckedCreateWithoutAssessmentAnswersInput =
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -5155,6 +5263,9 @@ export type PreoperativeAssessmentUpdateWithoutAssessmentAnswersInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5271,6 +5382,9 @@ export type PreoperativeAssessmentUncheckedUpdateWithoutAssessmentAnswersInput =
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5385,6 +5499,9 @@ export type PreoperativeAssessmentCreateWithoutAssessmentSuggestionsInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -5501,6 +5618,9 @@ export type PreoperativeAssessmentUncheckedCreateWithoutAssessmentSuggestionsInp
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -5631,6 +5751,9 @@ export type PreoperativeAssessmentUpdateWithoutAssessmentSuggestionsInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5747,6 +5870,9 @@ export type PreoperativeAssessmentUncheckedUpdateWithoutAssessmentSuggestionsInp
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5861,6 +5987,9 @@ export type PreoperativeAssessmentCreateWithoutDiagnosesInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -5977,6 +6106,9 @@ export type PreoperativeAssessmentUncheckedCreateWithoutDiagnosesInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -6107,6 +6239,9 @@ export type PreoperativeAssessmentUpdateWithoutDiagnosesInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -6223,6 +6358,9 @@ export type PreoperativeAssessmentUncheckedUpdateWithoutDiagnosesInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -6337,6 +6475,9 @@ export type PreoperativeAssessmentCreateWithoutProcedureRowsInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -6453,6 +6594,9 @@ export type PreoperativeAssessmentUncheckedCreateWithoutProcedureRowsInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -6583,6 +6727,9 @@ export type PreoperativeAssessmentUpdateWithoutProcedureRowsInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -6699,6 +6846,9 @@ export type PreoperativeAssessmentUncheckedUpdateWithoutProcedureRowsInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -6813,6 +6963,9 @@ export type PreoperativeAssessmentCreateWithoutComorbidityRowsInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -6929,6 +7082,9 @@ export type PreoperativeAssessmentUncheckedCreateWithoutComorbidityRowsInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -7059,6 +7215,9 @@ export type PreoperativeAssessmentUpdateWithoutComorbidityRowsInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -7175,6 +7334,9 @@ export type PreoperativeAssessmentUncheckedUpdateWithoutComorbidityRowsInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -7289,6 +7451,9 @@ export type PreoperativeAssessmentCreateWithoutLabRowsInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -7405,6 +7570,9 @@ export type PreoperativeAssessmentUncheckedCreateWithoutLabRowsInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -7535,6 +7703,9 @@ export type PreoperativeAssessmentUpdateWithoutLabRowsInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -7651,6 +7822,9 @@ export type PreoperativeAssessmentUncheckedUpdateWithoutLabRowsInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -7765,6 +7939,9 @@ export type PreoperativeAssessmentCreateWithoutMedicationsInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -7881,6 +8058,9 @@ export type PreoperativeAssessmentUncheckedCreateWithoutMedicationsInput = {
   coldsAirwayDevice?: string | null
   coldsSurgery?: string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: boolean
@@ -8011,6 +8191,9 @@ export type PreoperativeAssessmentUpdateWithoutMedicationsInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -8127,6 +8310,9 @@ export type PreoperativeAssessmentUncheckedUpdateWithoutMedicationsInput = {
   coldsAirwayDevice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coldsSurgery?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pediatricFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  adultFasting?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntake?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  fastingIntakeUnknown?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   plannedAnaesthesia?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   labResults?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   aiOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -8354,6 +8540,9 @@ export type PreoperativeAssessmentSelect<ExtArgs extends runtime.Types.Extension
   coldsAirwayDevice?: boolean
   coldsSurgery?: boolean
   pediatricFasting?: boolean
+  adultFasting?: boolean
+  fastingIntake?: boolean
+  fastingIntakeUnknown?: boolean
   plannedAnaesthesia?: boolean
   labResults?: boolean
   aiOptIn?: boolean
@@ -8472,6 +8661,9 @@ export type PreoperativeAssessmentSelectCreateManyAndReturn<ExtArgs extends runt
   coldsAirwayDevice?: boolean
   coldsSurgery?: boolean
   pediatricFasting?: boolean
+  adultFasting?: boolean
+  fastingIntake?: boolean
+  fastingIntakeUnknown?: boolean
   plannedAnaesthesia?: boolean
   labResults?: boolean
   aiOptIn?: boolean
@@ -8579,6 +8771,9 @@ export type PreoperativeAssessmentSelectUpdateManyAndReturn<ExtArgs extends runt
   coldsAirwayDevice?: boolean
   coldsSurgery?: boolean
   pediatricFasting?: boolean
+  adultFasting?: boolean
+  fastingIntake?: boolean
+  fastingIntakeUnknown?: boolean
   plannedAnaesthesia?: boolean
   labResults?: boolean
   aiOptIn?: boolean
@@ -8686,6 +8881,9 @@ export type PreoperativeAssessmentSelectScalar = {
   coldsAirwayDevice?: boolean
   coldsSurgery?: boolean
   pediatricFasting?: boolean
+  adultFasting?: boolean
+  fastingIntake?: boolean
+  fastingIntakeUnknown?: boolean
   plannedAnaesthesia?: boolean
   labResults?: boolean
   aiOptIn?: boolean
@@ -8694,7 +8892,7 @@ export type PreoperativeAssessmentSelectScalar = {
   syncRevision?: boolean
 }
 
-export type PreoperativeAssessmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "caseId" | "ageYears" | "ageValue" | "ageApproxDays" | "ageUnit" | "sex" | "heightCm" | "weightKg" | "bmi" | "bodySurfaceAreaM2" | "bloodType" | "rhFactor" | "diagnosis" | "diagnosesJson" | "plannedProcedure" | "proceduresJson" | "procedureUndetermined" | "icdCode" | "teamNotes" | "physicalExamReport" | "notes" | "comorbidities" | "allergies" | "allergyDetails" | "latexAllergy" | "currentMedications" | "familyAnesthesiaProblems" | "familyAnesthesiaDetails" | "unexplainedAnaesthesiaComplications" | "malignantHyperthermiaHistory" | "anticipatedDifficultAirway" | "dentalProsthetics" | "looseTeeth" | "smoking" | "substanceAbuse" | "bpSystolic" | "bpDiastolic" | "heartRate" | "heartArrhythmia" | "spO2" | "temperature" | "respiratoryRate" | "bpUnobtainable" | "heartRateUnobtainable" | "spO2Unobtainable" | "temperatureUnobtainable" | "respiratoryRateUnobtainable" | "mallampati" | "mouthOpeningCm" | "thyromental" | "neckMobility" | "upperLipBiteTest" | "retrognathia" | "prominentIncisors" | "facialHair" | "difficultAirwayHistory" | "difficultAirwayNotes" | "cormackLehane" | "airwayUnobtainable" | "asaScore" | "asaSuggestedScore" | "asaSuggestionReasons" | "asaSuggestionRulesVersion" | "elective" | "emergencySurgery" | "highRiskSurgery" | "rcriIschemicHeart" | "rcriCHF" | "rcriCVD" | "rcriInsulinDM" | "rcriCreatinine" | "rcriScore" | "gutaScore" | "apfelScore" | "stopBangScore" | "apfelPONVHistory" | "apfelPostopOpioids" | "stopbangSnoring" | "stopbangTired" | "stopbangObserved" | "stopbangBP" | "stopbangNeck" | "povocScore" | "povocRiskPercent" | "povocSurgeryAtLeast30Minutes" | "povocAgeAtLeast3Years" | "povocStrabismusSurgery" | "povocHistory" | "coldsApplicable" | "coldsScore" | "coldsCurrentSymptoms" | "coldsOnset" | "coldsLungDisease" | "coldsAirwayDevice" | "coldsSurgery" | "pediatricFasting" | "plannedAnaesthesia" | "labResults" | "aiOptIn" | "createdAt" | "updatedAt" | "syncRevision", ExtArgs["result"]["preoperativeAssessment"]>
+export type PreoperativeAssessmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "caseId" | "ageYears" | "ageValue" | "ageApproxDays" | "ageUnit" | "sex" | "heightCm" | "weightKg" | "bmi" | "bodySurfaceAreaM2" | "bloodType" | "rhFactor" | "diagnosis" | "diagnosesJson" | "plannedProcedure" | "proceduresJson" | "procedureUndetermined" | "icdCode" | "teamNotes" | "physicalExamReport" | "notes" | "comorbidities" | "allergies" | "allergyDetails" | "latexAllergy" | "currentMedications" | "familyAnesthesiaProblems" | "familyAnesthesiaDetails" | "unexplainedAnaesthesiaComplications" | "malignantHyperthermiaHistory" | "anticipatedDifficultAirway" | "dentalProsthetics" | "looseTeeth" | "smoking" | "substanceAbuse" | "bpSystolic" | "bpDiastolic" | "heartRate" | "heartArrhythmia" | "spO2" | "temperature" | "respiratoryRate" | "bpUnobtainable" | "heartRateUnobtainable" | "spO2Unobtainable" | "temperatureUnobtainable" | "respiratoryRateUnobtainable" | "mallampati" | "mouthOpeningCm" | "thyromental" | "neckMobility" | "upperLipBiteTest" | "retrognathia" | "prominentIncisors" | "facialHair" | "difficultAirwayHistory" | "difficultAirwayNotes" | "cormackLehane" | "airwayUnobtainable" | "asaScore" | "asaSuggestedScore" | "asaSuggestionReasons" | "asaSuggestionRulesVersion" | "elective" | "emergencySurgery" | "highRiskSurgery" | "rcriIschemicHeart" | "rcriCHF" | "rcriCVD" | "rcriInsulinDM" | "rcriCreatinine" | "rcriScore" | "gutaScore" | "apfelScore" | "stopBangScore" | "apfelPONVHistory" | "apfelPostopOpioids" | "stopbangSnoring" | "stopbangTired" | "stopbangObserved" | "stopbangBP" | "stopbangNeck" | "povocScore" | "povocRiskPercent" | "povocSurgeryAtLeast30Minutes" | "povocAgeAtLeast3Years" | "povocStrabismusSurgery" | "povocHistory" | "coldsApplicable" | "coldsScore" | "coldsCurrentSymptoms" | "coldsOnset" | "coldsLungDisease" | "coldsAirwayDevice" | "coldsSurgery" | "pediatricFasting" | "adultFasting" | "fastingIntake" | "fastingIntakeUnknown" | "plannedAnaesthesia" | "labResults" | "aiOptIn" | "createdAt" | "updatedAt" | "syncRevision", ExtArgs["result"]["preoperativeAssessment"]>
 export type PreoperativeAssessmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   case?: boolean | Prisma.CaseDefaultArgs<ExtArgs>
   diagnoses?: boolean | Prisma.PreoperativeAssessment$diagnosesArgs<ExtArgs>
@@ -8839,6 +9037,19 @@ export type $PreoperativeAssessmentPayload<ExtArgs extends runtime.Types.Extensi
     coldsSurgery: string | null
     pediatricFasting: runtime.JsonValue
     /**
+     * An adult's nil-by-mouth assignment (10.14.0): Core fasting FastingAssignment[].
+     */
+    adultFasting: runtime.JsonValue
+    /**
+     * An emergency's last intakes (10.14.0), either population: Core fasting FastingIntake[].
+     */
+    fastingIntake: runtime.JsonValue
+    /**
+     * An emergency whose last intake nobody knows (10.14.0).
+     */
+    fastingIntakeUnknown: boolean | null
+    /**
+     * The ticked aspiration-risk factors (10.14.0): Core fasting AspirationRiskFactor keys.
      * The anaesthesia planned at the preop visit (optional): Core PlannedAnaesthesia
      * (techniques, airway devices and instruments, lines, postop ventilation).
      */
@@ -9379,6 +9590,9 @@ export interface PreoperativeAssessmentFieldRefs {
   readonly coldsAirwayDevice: Prisma.FieldRef<"PreoperativeAssessment", 'String'>
   readonly coldsSurgery: Prisma.FieldRef<"PreoperativeAssessment", 'String'>
   readonly pediatricFasting: Prisma.FieldRef<"PreoperativeAssessment", 'Json'>
+  readonly adultFasting: Prisma.FieldRef<"PreoperativeAssessment", 'Json'>
+  readonly fastingIntake: Prisma.FieldRef<"PreoperativeAssessment", 'Json'>
+  readonly fastingIntakeUnknown: Prisma.FieldRef<"PreoperativeAssessment", 'Boolean'>
   readonly plannedAnaesthesia: Prisma.FieldRef<"PreoperativeAssessment", 'Json'>
   readonly labResults: Prisma.FieldRef<"PreoperativeAssessment", 'Json'>
   readonly aiOptIn: Prisma.FieldRef<"PreoperativeAssessment", 'Boolean'>
