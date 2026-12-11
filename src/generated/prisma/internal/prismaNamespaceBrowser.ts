@@ -55,6 +55,10 @@ export const ModelName = {
   EmailVerificationToken: 'EmailVerificationToken',
   PasswordResetToken: 'PasswordResetToken',
   AuthSession: 'AuthSession',
+  QuickLoginPolicy: 'QuickLoginPolicy',
+  QuickLoginTablet: 'QuickLoginTablet',
+  QuickLoginTabletUser: 'QuickLoginTabletUser',
+  QuickLoginPin: 'QuickLoginPin',
   MfaLoginChallenge: 'MfaLoginChallenge',
   MfaRecoveryCode: 'MfaRecoveryCode',
   TechnicalPrincipal: 'TechnicalPrincipal',
@@ -229,10 +233,64 @@ export const AuthSessionScalarFieldEnum = {
   lastSeenAt: 'lastSeenAt',
   expiresAt: 'expiresAt',
   revokedAt: 'revokedAt',
-  revokedReason: 'revokedReason'
+  revokedReason: 'revokedReason',
+  quickLoginTabletId: 'quickLoginTabletId'
 } as const
 
 export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
+
+
+export const QuickLoginPolicyScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  pinLength: 'pinLength',
+  maxAttempts: 'maxAttempts',
+  passwordEveryDays: 'passwordEveryDays',
+  recentDays: 'recentDays',
+  idleLogoutMinutes: 'idleLogoutMinutes',
+  changedAt: 'changedAt',
+  changedById: 'changedById'
+} as const
+
+export type QuickLoginPolicyScalarFieldEnum = (typeof QuickLoginPolicyScalarFieldEnum)[keyof typeof QuickLoginPolicyScalarFieldEnum]
+
+
+export const QuickLoginTabletScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  secretDigest: 'secretDigest',
+  pairingCodeDigest: 'pairingCodeDigest',
+  pairingExpiresAt: 'pairingExpiresAt',
+  pairedAt: 'pairedAt',
+  lastUsedAt: 'lastUsedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  createdById: 'createdById'
+} as const
+
+export type QuickLoginTabletScalarFieldEnum = (typeof QuickLoginTabletScalarFieldEnum)[keyof typeof QuickLoginTabletScalarFieldEnum]
+
+
+export const QuickLoginTabletUserScalarFieldEnum = {
+  tabletId: 'tabletId',
+  userId: 'userId',
+  lastLoginAt: 'lastLoginAt'
+} as const
+
+export type QuickLoginTabletUserScalarFieldEnum = (typeof QuickLoginTabletUserScalarFieldEnum)[keyof typeof QuickLoginTabletUserScalarFieldEnum]
+
+
+export const QuickLoginPinScalarFieldEnum = {
+  userId: 'userId',
+  pinHash: 'pinHash',
+  failedAttempts: 'failedAttempts',
+  lockedAt: 'lockedAt',
+  passwordVerifiedAt: 'passwordVerifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuickLoginPinScalarFieldEnum = (typeof QuickLoginPinScalarFieldEnum)[keyof typeof QuickLoginPinScalarFieldEnum]
 
 
 export const MfaLoginChallengeScalarFieldEnum = {

@@ -89,8 +89,9 @@ export default async function proxy(req: NextRequest) {
     // handler ignores Authorization during login. A caller must not be able to
     // add a bogus Bearer header to bypass Origin checks and force session
     // swapping or logout. Native clients use /auth/token and /auth/logout.
+    // Quick login (2026-12-11) sets the same cookie, so it is held to the same rule.
     const result = validateCookieWriteOrigin(req, {
-      allowBearerBypass: req.nextUrl.pathname !== "/v1/auth/session",
+      allowBearerBypass: req.nextUrl.pathname !== "/v1/auth/session" && req.nextUrl.pathname !== "/v1/auth/quick-login",
     })
     if (result === "fail") {
       return applyApiHeaders(

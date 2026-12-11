@@ -203,6 +203,35 @@ export const schemas = {
     challengeToken: { type: "string", minLength: 32, maxLength: 256 },
     code: { type: "string", minLength: 6, maxLength: 64 },
   }, ["challengeToken", "code"]),
+  QuickLoginTabletView: object({
+    available: { type: "boolean" },
+    tabletName: { type: ["string", "null"] },
+    pinLength: { type: "integer", enum: [4, 6] },
+    idleLogoutMinutes: { type: ["integer", "null"], enum: [15, 30, 60, null] },
+    people: { type: "array", maxItems: 12, items: object({ id: { type: "string" }, name: { type: "string" } }, ["id", "name"]) },
+  }, ["available", "tabletName", "pinLength", "idleLogoutMinutes", "people"]),
+  QuickLoginRequest: object({
+    userId: { type: "string", minLength: 1, maxLength: 64 },
+    pin: { type: "string", minLength: 1, maxLength: 12 },
+  }, ["userId", "pin"]),
+  QuickLoginFailure: object({
+    error: { type: "string" },
+    code: { type: "string", enum: ["UNAVAILABLE", "WRONG_PIN", "LOCKED", "PASSWORD_DUE", "NO_PIN", "NOT_ALLOWED"] },
+    attemptsLeft: { type: "integer", minimum: 0 },
+  }, ["error", "code"]),
+  QuickLoginPairRequest: object({ code: { type: "string", minLength: 1, maxLength: 20 } }, ["code"]),
+  QuickLoginPairResponse: object({ tabletSecret: { type: "string" }, tabletName: { type: "string" } }, ["tabletSecret", "tabletName"]),
+  QuickLoginPinState: object({
+    available: { type: "boolean" },
+    pinLength: { type: "integer", enum: [4, 6] },
+    hasPin: { type: "boolean" },
+    locked: { type: "boolean" },
+    passwordDue: { type: "boolean" },
+  }, ["available", "pinLength", "hasPin", "locked", "passwordDue"]),
+  QuickLoginPinRequest: object({
+    pin: { type: "string", minLength: 1, maxLength: 12 },
+    currentPassword: { type: "string", minLength: 1 },
+  }, ["pin", "currentPassword"]),
   PasswordChangeRequest: object({
     currentPassword: { type: "string", minLength: 1 },
     newPassword: { type: "string", minLength: 8 },
@@ -1117,6 +1146,20 @@ add("POST", "/v1/auth/session", "Create a browser session", {
   },
 })
 add("DELETE", "/v1/auth/session", "End the current browser session", { result: ref("Message"), errors: [401, 503] })
+const tabletHeader = header("X-Lospor-Tablet", { type: "string" }, false, "The registered tablet's own secret (quick login)")
+add("GET", "/v1/auth/quick-login", "Quick login on a registered tablet: whether it is available and the names to offer", { public: true, parameters: [tabletHeader], result: ref("QuickLoginTabletView") })
+add("POST", "/v1/auth/quick-login", "Sign in on a registered tablet with name and PIN", {
+  public: true,
+  parameters: [tabletHeader],
+  requestBody: body(ref("QuickLoginRequest")),
+  result: ref("SessionResponse"),
+  errors: [400, 429],
+  additionalResponses: {
+    401: response("Wrong PIN, locked, password due, no PIN or account not allowed", ref("QuickLoginFailure")),
+    403: response("Quick login unavailable on this tablet", ref("QuickLoginFailure")),
+  },
+})
+add("POST", "/v1/auth/quick-login/pair", "Register this tablet with a one-time code from Status", { public: true, requestBody: body(ref("QuickLoginPairRequest")), result: ref("QuickLoginPairResponse"), errors: [400, 429] })
 add("POST", "/v1/auth/logout", "Revoke the current bearer or browser session", { result: ref("Message"), errors: [401, 503] })
 add("POST", "/v1/auth/token", "Create a mobile bearer token", {
   public: true,
@@ -1289,6 +1332,9 @@ add("POST", "/v1/clinical/rules/workbench", "Copy, edit, publish, select, or cle
 add("GET", "/v1/user", "Read the current account", { result: ref("AccountResponse") })
 add("PATCH", "/v1/user", "Update account and clinical preferences", { requestBody: body(ref("JsonObject")), result: ref("AccountPatchResponse") })
 add("POST", "/v1/user/change-password", "Change the current password and revoke every session", { requestBody: body(ref("PasswordChangeRequest")), result: ref("PasswordChangeResponse"), errors: [400, 401, 409] })
+add("GET", "/v1/user/quick-login-pin", "Read the current account's quick-login PIN state", { result: ref("QuickLoginPinState") })
+add("PUT", "/v1/user/quick-login-pin", "Set or change the quick-login PIN (current password required)", { requestBody: body(ref("QuickLoginPinRequest")), result: ref("QuickLoginPinState"), errors: [400, 401, 403, 429] })
+add("DELETE", "/v1/user/quick-login-pin", "Remove the quick-login PIN", { result: ref("QuickLoginPinState") })
 add("GET", "/v1/user/sessions", "List active sessions for the current account", { result: ref("AuthSessionList") })
 add("DELETE", "/v1/user/sessions", "Revoke every other active session", { result: ref("SessionRevocationResponse") })
 add("DELETE", "/v1/user/sessions/{id}", "Revoke one other active session", { parameters: [id], result: ref("Message"), errors: [401, 404, 409] })
