@@ -980,7 +980,6 @@ export const PreoperativeAssessmentScalarFieldEnum = {
   adultFasting: 'adultFasting',
   fastingIntake: 'fastingIntake',
   fastingIntakeUnknown: 'fastingIntakeUnknown',
-  aspirationRiskFactors: 'aspirationRiskFactors',
   plannedAnaesthesia: 'plannedAnaesthesia',
   labResults: 'labResults',
   aiOptIn: 'aiOptIn',

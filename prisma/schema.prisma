@@ -1388,7 +1388,6 @@ model PreoperativeAssessment {
   /// An emergency whose last intake nobody knows (10.14.0).
   fastingIntakeUnknown Boolean?
   /// The ticked aspiration-risk factors (10.14.0): Core fasting AspirationRiskFactor keys.
-  aspirationRiskFactors Json @default("[]")
   /// The anaesthesia planned at the preop visit (optional): Core PlannedAnaesthesia
   /// (techniques, airway devices and instruments, lines, postop ventilation).
   plannedAnaesthesia Json @default("{}")

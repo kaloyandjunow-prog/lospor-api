@@ -217,7 +217,6 @@ export const preopSchema = z.object({
     lastAt: z.string().datetime({ offset: true }),
   })).max(7).optional(),
   fastingIntakeUnknown: z.boolean().nullable().optional(),
-  aspirationRiskFactors: z.array(z.string().max(40)).max(10).optional(),
 
   // Answers to the catalogue questions without their own form control. When
   // present it is the form's complete set: a question it no longer holds was

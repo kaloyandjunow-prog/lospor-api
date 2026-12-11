@@ -469,7 +469,6 @@ export type CaseRow = {
     adultFasting?: unknown
     fastingIntake?: unknown
     fastingIntakeUnknown?: boolean | null
-    aspirationRiskFactors?: unknown
     sex: string
     heightCm: number | null
     weightKg: number | null

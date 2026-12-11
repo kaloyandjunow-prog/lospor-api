@@ -18,7 +18,6 @@ const LAST_ORAL_INTAKE_CONCEPT_ID = 40770135
 /** LOINC answer LA4489-6 Unknown. */
 const UNKNOWN_ANSWER_CONCEPT_ID = 45877986
 /** SNOMED 371736008 At increased risk for aspiration. */
-const ASPIRATION_RISK_CONCEPT_ID = 4160501
 
 /** Preoperative vitals, labs, comorbidities, diagnoses, risk scores and findings. */
 /**
@@ -121,12 +120,6 @@ export function mapPreopClinicalToOmop(
   }
   if (preop.fastingIntakeUnknown === true) {
     ctx.sourceObservation("LOSPOR:LAST_ORAL_INTAKE", "UNKNOWN", vitDate, null, LAST_ORAL_INTAKE_CONCEPT_ID, UNKNOWN_ANSWER_CONCEPT_ID)
-  }
-  // The ticked aspiration-risk factors (10.14.0): SNOMED 371736008 At increased
-  // risk for aspiration, one row per factor, the factor as the value.
-  const risks = Array.isArray(preop.aspirationRiskFactors) ? preop.aspirationRiskFactors : []
-  for (const factor of risks) {
-    if (typeof factor === "string" && factor) ctx.sourceObservation("LOSPOR:ASPIRATION_RISK", factor, vitDate, null, ASPIRATION_RISK_CONCEPT_ID)
   }
   // One flag can qualify more than one reading: a blood pressure that could
   // not be obtained is neither a systolic nor a diastolic, so both rows

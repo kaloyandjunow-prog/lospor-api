@@ -723,7 +723,7 @@ export async function syncCaseRelational(db: Db, caseId: string): Promise<void> 
       povocScore: true, povocRiskPercent: true, coldsApplicable: true, coldsScore: true,
       coldsCurrentSymptoms: true, coldsOnset: true, coldsLungDisease: true,
       coldsAirwayDevice: true, coldsSurgery: true, pediatricFasting: true,
-      adultFasting: true, fastingIntake: true, fastingIntakeUnknown: true, aspirationRiskFactors: true,
+      adultFasting: true, fastingIntake: true, fastingIntakeUnknown: true,
       teamNotes: true, physicalExamReport: true, notes: true, aiOptIn: true,
     },
   })
@@ -832,7 +832,6 @@ export async function syncCaseRelational(db: Db, caseId: string): Promise<void> 
       fieldStatus(caseId, "preop", "pediatricFasting", p.pediatricFasting),
       fieldStatus(caseId, "preop", "adultFasting", p.adultFasting),
       fieldStatus(caseId, "preop", "fastingIntake", p.fastingIntakeUnknown ? "UNKNOWN" : p.fastingIntake),
-      fieldStatus(caseId, "preop", "aspirationRiskFactors", p.aspirationRiskFactors),
       fieldStatus(caseId, "preop", "teamNotes", p.teamNotes),
       fieldStatus(caseId, "preop", "physicalExamReport", p.physicalExamReport),
       fieldStatus(caseId, "preop", "notes", p.notes),

@@ -3301,17 +3301,6 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
     sourceTable: "PreoperativeAssessment", sourceColumn: "fastingIntake",
     versionIntroduced: "4.15.0",
   },
-  {
-    name: "aspirationRiskFactor",
-    exportName: "observation.value_as_string (LOSPOR:ASPIRATION_RISK, concept SNOMED 371736008 At increased risk for aspiration)",
-    meaning: "A reason, ticked at the preop visit, to treat the patient as having a full stomach",
-    type: "string",
-    allowedValues: "GLP1_AGONIST, DIABETIC_GASTROPARESIS, GERD_HIATAL_HERNIA, BOWEL_OBSTRUCTION, PREGNANCY, OPIOIDS",
-    missingnessRule: "No row = no factor ticked (not a recorded absence of risk)",
-    derivationRule: "The form suggests factors from the medications, diagnoses and the pregnancy answer; only the clinician's ticks are stored. Emergency surgery is exported as its own field",
-    sourceTable: "PreoperativeAssessment", sourceColumn: "aspirationRiskFactors",
-    versionIntroduced: "4.15.0",
-  },
 
   {
     name: "clinicalRulesVersion",
