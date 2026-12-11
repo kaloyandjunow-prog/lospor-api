@@ -81,7 +81,7 @@ function accountCanSignIn(user: {
 export async function quickLoginTabletView(secret: string | null, now: Date = new Date()): Promise<QuickLoginTabletView> {
   const policy = await readQuickLoginPolicy()
   const closed: QuickLoginTabletView = {
-    available: false, tabletName: null, pinLength: policy.pinLength, idleLogoutMinutes: null, people: [],
+    enabled: policy.enabled, available: false, tabletName: null, pinLength: policy.pinLength, idleLogoutMinutes: null, people: [],
   }
   if (!policy.enabled) return closed
   const tablet = await findQuickLoginTablet(secret)
@@ -104,7 +104,7 @@ export async function quickLoginTabletView(secret: string | null, now: Date = ne
     .filter(accountCanSignIn)
     .slice(0, QUICK_LOGIN_MAX_PEOPLE)
     .map(user => ({ id: user.id, name: buildDisplayName(user) || "—" }))
-  return { available: true, tabletName: tablet.name, pinLength: policy.pinLength, idleLogoutMinutes: policy.idleLogoutMinutes, people }
+  return { enabled: true, available: true, tabletName: tablet.name, pinLength: policy.pinLength, idleLogoutMinutes: policy.idleLogoutMinutes, people }
 }
 
 /**

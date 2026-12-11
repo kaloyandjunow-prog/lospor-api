@@ -76,7 +76,7 @@ describe.skipIf(!runPostgres)("quick login, PostgreSQL", () => {
   })
 
   it("is unavailable while switched off, even to a paired tablet", async () => {
-    expect((await ql.quickLoginTabletView(null)).available).toBe(false)
+    expect(await ql.quickLoginTabletView(null)).toMatchObject({ enabled: false, available: false })
     await expect(ql.setQuickLoginPin({ userId: doctorId, role: "MEMBER", pin: "2580" })).rejects.toMatchObject({ code: "UNAVAILABLE" })
     expect(await ql.pairQuickLoginTablet({ code: "ABCD2345" })).toBeNull()
   })
@@ -96,7 +96,7 @@ describe.skipIf(!runPostgres)("quick login, PostgreSQL", () => {
     expect(stored.pairingCodeDigest).toBeNull()
     expect(JSON.stringify(stored)).not.toContain(secret)
     const view = await ql.quickLoginTabletView(secret)
-    expect(view).toMatchObject({ available: true, tabletName: "Операционна 3", pinLength: 4, idleLogoutMinutes: 30, people: [] })
+    expect(view).toMatchObject({ enabled: true, available: true, tabletName: "Операционна 3", pinLength: 4, idleLogoutMinutes: 30, people: [] })
   })
 
   it("offers a person on the tablet after a password sign-in there, once they have a PIN", async () => {

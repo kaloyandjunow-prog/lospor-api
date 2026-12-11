@@ -15895,6 +15895,9 @@
       "QuickLoginTabletView": {
         "type": "object",
         "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
           "available": {
             "type": "boolean"
           },
@@ -15945,6 +15948,7 @@
           }
         },
         "required": [
+          "enabled",
           "available",
           "tabletName",
           "pinLength",

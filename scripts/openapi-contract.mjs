@@ -204,12 +204,13 @@ export const schemas = {
     code: { type: "string", minLength: 6, maxLength: 64 },
   }, ["challengeToken", "code"]),
   QuickLoginTabletView: object({
+    enabled: { type: "boolean" },
     available: { type: "boolean" },
     tabletName: { type: ["string", "null"] },
     pinLength: { type: "integer", enum: [4, 6] },
     idleLogoutMinutes: { type: ["integer", "null"], enum: [15, 30, 60, null] },
     people: { type: "array", maxItems: 12, items: object({ id: { type: "string" }, name: { type: "string" } }, ["id", "name"]) },
-  }, ["available", "tabletName", "pinLength", "idleLogoutMinutes", "people"]),
+  }, ["enabled", "available", "tabletName", "pinLength", "idleLogoutMinutes", "people"]),
   QuickLoginRequest: object({
     userId: { type: "string", minLength: 1, maxLength: 64 },
     pin: { type: "string", minLength: 1, maxLength: 12 },
