@@ -9,6 +9,7 @@ import {
   calculatePovoc,
   normalizePediatricAge,
 } from "@lospor/core/pediatric"
+import { aspirationRiskTicksOf } from "@lospor/core/fasting"
 import { calculateMostellerBsa } from "@lospor/core/pediatric-calculators"
 import {
   copyKey,
@@ -276,6 +277,10 @@ export function mapPreop(rawPreop: Record<string, unknown>): Prisma.Preoperative
     coldsAirwayDevice:            pediatric ? coldsAirwayDevice : null,
     coldsSurgery:                 pediatric ? coldsSurgery : null,
     pediatricFasting:            pediatric ? preop.pediatricFasting ?? [] : [],
+    adultFasting:                pediatric ? [] : preop.adultFasting ?? [],
+    fastingIntake:               preop.fastingIntake ?? [],
+    fastingIntakeUnknown:        preop.fastingIntakeUnknown ?? null,
+    aspirationRiskFactors:       aspirationRiskTicksOf(Array.isArray(preop.aspirationRiskFactors) ? preop.aspirationRiskFactors : []),
     plannedAnaesthesia:          normalizePlannedAnaesthesia(preop.plannedAnaesthesia) as Prisma.InputJsonObject,
 
     stopbangObserved: preop.stopbangObserved ?? null,
@@ -321,6 +326,7 @@ export function mapPreopUpdate(
     "povocAgeAtLeast3Years", "povocStrabismusSurgery", "povocHistory",
     "coldsApplicable", "coldsScore", "coldsCurrentSymptoms", "coldsOnset",
     "coldsLungDisease", "coldsAirwayDevice", "coldsSurgery", "pediatricFasting",
+    "adultFasting", "fastingIntake", "fastingIntakeUnknown", "aspirationRiskFactors",
     "plannedAnaesthesia", "labResults",
   ] as const satisfies readonly (keyof typeof full)[]
   for (const k of DIRECT) {

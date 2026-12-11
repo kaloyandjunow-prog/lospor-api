@@ -248,10 +248,13 @@ describe("an operator's change", () => {
     const db = {
       preopAssessmentProfile: { findUniqueOrThrow: vi.fn(async () => structuredClone(profile)) },
       preopProfileSection: {
-        upsert: vi.fn(async ({ where, create, update }: { where: { profileId_sectionKey: { sectionKey: string } }; create: { enabled: boolean }; update: { enabled: boolean } }) => {
-          const row = profile.sections.find(item => item.sectionKey === where.profileId_sectionKey.sectionKey)
-          if (row) row.enabled = update.enabled
-          else profile.sections.push({ sectionKey: where.profileId_sectionKey.sectionKey, enabled: create.enabled } as never)
+        upsert: vi.fn(async ({ where, create, update }: { where: { profileId_sectionKey: { sectionKey: string } }; create: { enabled: boolean; hours?: number }; update: { enabled: boolean; hours?: number } }) => {
+          const row = profile.sections.find(item => item.sectionKey === where.profileId_sectionKey.sectionKey) as { enabled: boolean; hours?: number } | undefined
+          if (row) Object.assign(row, update)
+          else profile.sections.push({ sectionKey: where.profileId_sectionKey.sectionKey, ...create } as never)
+        }),
+        deleteMany: vi.fn(async ({ where }: { where: { sectionKey: string } }) => {
+          profile.sections = profile.sections.filter(row => row.sectionKey !== where.sectionKey)
         }),
       },
       preopProfileOrderOption: {
@@ -287,6 +290,19 @@ describe("an operator's change", () => {
     expect(kept.diagnosesFreeText).toBe(true)
     expect(kept.medicationsFreeText).toBe(false)
     await expect(updateSectionRows(db, "p1", ClinicalMode.ADULT, { ...base, diagnosesFreeText: "yes" as never })).rejects.toMatchObject({ code: "INVALID_DIAGNOSES_FREE_TEXT" })
+  })
+
+  it("keeps the hospital's own fasting hours per population, and goes back to the guideline (10.14.0)", async () => {
+    const { db } = profileDb()
+    const base = { sections: {}, orderOptions: bundledList(), consultSpecialtyKeys: ["1004"] }
+    expect((await updateSectionRows(db, "p1", ClinicalMode.ADULT, base)).after.fastingMinimumHours).toEqual({})
+    const set = (await updateSectionRows(db, "p1", ClinicalMode.ADULT, { ...base, fastingMinimumHours: { CLEAR_FLUIDS: 1, FATTY_MEAL: 8 } })).after
+    expect(set.fastingMinimumHours).toEqual({ CLEAR_FLUIDS: 1, FATTY_MEAL: 8 })
+    const back = (await updateSectionRows(db, "p1", ClinicalMode.ADULT, { ...base, fastingMinimumHours: { CLEAR_FLUIDS: null } })).after
+    expect(back.fastingMinimumHours).toEqual({ FATTY_MEAL: 8 })
+    // A child's intake is not an adult's, and hours are 0 to 24 in halves.
+    await expect(updateSectionRows(db, "p1", ClinicalMode.ADULT, { ...base, fastingMinimumHours: { BREAST_MILK: 3 } })).rejects.toMatchObject({ code: "INVALID_FASTING_HOURS" })
+    await expect(updateSectionRows(db, "p1", ClinicalMode.ADULT, { ...base, fastingMinimumHours: { LIGHT_MEAL: 6.3 } })).rejects.toMatchObject({ code: "INVALID_FASTING_HOURS" })
   })
 
   it("switches sections and rows, adds and removes a hospital row, and sets the specialties", async () => {

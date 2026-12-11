@@ -1381,6 +1381,14 @@ model PreoperativeAssessment {
   coldsSurgery         String?
 
   pediatricFasting   Json @default("[]")
+  /// An adult's nil-by-mouth assignment (10.14.0): Core fasting FastingAssignment[].
+  adultFasting       Json @default("[]")
+  /// An emergency's last intakes (10.14.0), either population: Core fasting FastingIntake[].
+  fastingIntake      Json @default("[]")
+  /// An emergency whose last intake nobody knows (10.14.0).
+  fastingIntakeUnknown Boolean?
+  /// The ticked aspiration-risk factors (10.14.0): Core fasting AspirationRiskFactor keys.
+  aspirationRiskFactors Json @default("[]")
   /// The anaesthesia planned at the preop visit (optional): Core PlannedAnaesthesia
   /// (techniques, airway devices and instruments, lines, postop ventilation).
   plannedAnaesthesia Json @default("{}")
@@ -1552,6 +1560,8 @@ model PreopProfileSection {
   profile    PreopAssessmentProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
   sectionKey String
   enabled    Boolean                @default(true)
+  /// A number the row carries: a hospital's minimum fasting hours (10.14.0, rows FASTING_HOURS_*).
+  hours      Float?
 
   @@id([profileId, sectionKey])
 }

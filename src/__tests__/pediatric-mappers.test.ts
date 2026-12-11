@@ -97,3 +97,16 @@ describe("pediatric preop persistence", () => {
     })
   })
 })
+
+describe("nil by mouth for adults and emergencies (10.14.0)", () => {
+  const adultRow = { category: "LIGHT_MEAL", hoursBefore: 6, policyId: "ASA_ESAIC_ADULT_FASTING", policyVersion: "2017" }
+  it("stores an adult's assignment for an adult only, the emergency record for both, and only known risk ticks", () => {
+    const adult = mapPreop({ clinicalMode: "ADULT", ageYears: 50, adultFasting: [adultRow], fastingIntake: [{ category: "CLEAR_FLUIDS", lastAt: "2026-12-11T20:30:00Z" }], fastingIntakeUnknown: false, aspirationRiskFactors: ["OPIOIDS", "EMERGENCY", "nonsense"] })
+    expect(adult.adultFasting).toEqual([adultRow])
+    expect(adult.fastingIntake).toEqual([{ category: "CLEAR_FLUIDS", lastAt: "2026-12-11T20:30:00Z" }])
+    expect(adult.aspirationRiskFactors).toEqual(["OPIOIDS"])
+    const child = mapPreop({ clinicalMode: "PEDIATRIC", ageValue: 4, ageUnit: "YEARS", adultFasting: [adultRow], fastingIntakeUnknown: true })
+    expect(child.adultFasting).toEqual([])
+    expect(child.fastingIntakeUnknown).toBe(true)
+  })
+})

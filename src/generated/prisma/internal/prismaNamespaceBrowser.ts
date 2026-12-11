@@ -977,6 +977,10 @@ export const PreoperativeAssessmentScalarFieldEnum = {
   coldsAirwayDevice: 'coldsAirwayDevice',
   coldsSurgery: 'coldsSurgery',
   pediatricFasting: 'pediatricFasting',
+  adultFasting: 'adultFasting',
+  fastingIntake: 'fastingIntake',
+  fastingIntakeUnknown: 'fastingIntakeUnknown',
+  aspirationRiskFactors: 'aspirationRiskFactors',
   plannedAnaesthesia: 'plannedAnaesthesia',
   labResults: 'labResults',
   aiOptIn: 'aiOptIn',
@@ -1100,7 +1104,8 @@ export type PreopProfileQuestionScalarFieldEnum = (typeof PreopProfileQuestionSc
 export const PreopProfileSectionScalarFieldEnum = {
   profileId: 'profileId',
   sectionKey: 'sectionKey',
-  enabled: 'enabled'
+  enabled: 'enabled',
+  hours: 'hours'
 } as const
 
 export type PreopProfileSectionScalarFieldEnum = (typeof PreopProfileSectionScalarFieldEnum)[keyof typeof PreopProfileSectionScalarFieldEnum]

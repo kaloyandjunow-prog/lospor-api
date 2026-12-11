@@ -1,10 +1,12 @@
 import { ClinicalMode, PreopOrderStatus, PreopProfileStatus, Prisma } from "@/generated/prisma/client"
 import type { PreopVitalsRequirement } from "@lospor/core/clinical-validation"
+import { fastingCategoriesFor, isFastingHours } from "@lospor/core/fasting"
 import { DEFAULT_CONSULT_SPECIALTY_KEYS, NHIS_SPECIALTIES, NHIS_SPECIALTY_BY_KEY } from "@lospor/core/nhis-specialties"
 import {
   BUNDLED_PREOP_ORDER_OPTIONS,
   CUSTOM_ORDER_KEY_PREFIX,
   DEFAULT_PREOP_VITALS_SETTINGS,
+  fastingHoursRow,
   PREOP_DIAGNOSES_FREE_TEXT_ROW,
   PREOP_MEDICATIONS_FREE_TEXT_ROW,
   PREOP_VITALS_SETTING_ROWS,
@@ -60,7 +62,7 @@ export class PreopSectionsError extends Error {
 // ── Profile rows ──────────────────────────────────────────────────────────
 
 export type ProfileSectionRows = {
-  sections?: { sectionKey: string; enabled: boolean }[]
+  sections?: { sectionKey: string; enabled: boolean; hours?: number | null }[]
   orderOptions?: {
     key: string
     list: string
@@ -186,6 +188,7 @@ export function sectionConfigOf(profile: ProfileSectionRows, population: Clinica
       medicationsFreeText: stored.get(PREOP_MEDICATIONS_FREE_TEXT_ROW) === true,
       // The same for a diagnosis or comorbidity (10.9.0).
       diagnosesFreeText: stored.get(PREOP_DIAGNOSES_FREE_TEXT_ROW) === true,
+      fastingMinimumHours: fastingHoursOf(profile, population),
     },
   }, population)
 }
@@ -219,6 +222,16 @@ export async function preopVitalsRequirement(
  * No row is the default -- required -- so a profile from before 10.6.0
  * changes nothing until an operator chooses.
  */
+/** The hospital's own minimum fasting hours (10.14.0): one row per intake, the hours in its number. */
+function fastingHoursOf(profile: ProfileSectionRows, population: ClinicalMode): Partial<Record<string, number>> {
+  const out: Partial<Record<string, number>> = {}
+  for (const category of fastingCategoriesFor(population)) {
+    const row = profile.sections?.find(item => item.sectionKey === fastingHoursRow(category))
+    if (row?.enabled && isFastingHours(row.hours)) out[category] = row.hours
+  }
+  return out
+}
+
 function vitalsSettingsOf(stored: Map<string, boolean>): PreopVitalsSettings {
   const settings = { ...DEFAULT_PREOP_VITALS_SETTINGS }
   for (const key of Object.keys(PREOP_VITALS_SETTING_ROWS) as PreopVitalsSettingKey[]) {
@@ -249,6 +262,11 @@ export type SectionConfigInput = {
   medicationsFreeText?: boolean
   /** Whether a diagnosis or comorbidity may be typed as written (10.9.0). Left out, it stays as it is. */
   diagnosesFreeText?: boolean
+  /**
+   * The hospital's own minimum fasting hours per intake (10.14.0). A null goes
+   * back to the guideline; an intake left out stays as it is.
+   */
+  fastingMinimumHours?: Partial<Record<string, number | null>>
 }
 
 const MAX_LABEL = 200
@@ -318,6 +336,15 @@ export async function updateSectionRows(
   if (input.diagnosesFreeText !== undefined && typeof input.diagnosesFreeText !== "boolean") {
     throw new PreopSectionsError("INVALID_DIAGNOSES_FREE_TEXT")
   }
+  const fastingCategories = new Set<string>(fastingCategoriesFor(population))
+  const fastingInput: [string, number | null][] = []
+  for (const [category, hours] of Object.entries(input.fastingMinimumHours ?? {})) {
+    if (hours === undefined) continue
+    if (!fastingCategories.has(category) || (hours !== null && !isFastingHours(hours))) {
+      throw new PreopSectionsError("INVALID_FASTING_HOURS", { category, population })
+    }
+    fastingInput.push([category, hours])
+  }
 
   for (const [sectionKey, enabled] of Object.entries(sectionInput)) {
     await db.preopProfileSection.upsert({
@@ -349,6 +376,19 @@ export async function updateSectionRows(
       where: { profileId_sectionKey: { profileId, sectionKey: PREOP_DIAGNOSES_FREE_TEXT_ROW } },
       create: { profileId, sectionKey: PREOP_DIAGNOSES_FREE_TEXT_ROW, enabled: input.diagnosesFreeText },
       update: { enabled: input.diagnosesFreeText },
+    })
+  }
+
+  for (const [category, hours] of fastingInput) {
+    const sectionKey = fastingHoursRow(category)
+    if (hours === null) {
+      await db.preopProfileSection.deleteMany({ where: { profileId, sectionKey } })
+      continue
+    }
+    await db.preopProfileSection.upsert({
+      where: { profileId_sectionKey: { profileId, sectionKey } },
+      create: { profileId, sectionKey, enabled: true, hours },
+      update: { enabled: true, hours },
     })
   }
 

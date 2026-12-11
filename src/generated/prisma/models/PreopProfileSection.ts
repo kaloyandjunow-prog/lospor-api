@@ -21,46 +21,70 @@ export type PreopProfileSectionModel = runtime.Types.Result.DefaultSelection<Pri
 
 export type AggregatePreopProfileSection = {
   _count: PreopProfileSectionCountAggregateOutputType | null
+  _avg: PreopProfileSectionAvgAggregateOutputType | null
+  _sum: PreopProfileSectionSumAggregateOutputType | null
   _min: PreopProfileSectionMinAggregateOutputType | null
   _max: PreopProfileSectionMaxAggregateOutputType | null
+}
+
+export type PreopProfileSectionAvgAggregateOutputType = {
+  hours: number | null
+}
+
+export type PreopProfileSectionSumAggregateOutputType = {
+  hours: number | null
 }
 
 export type PreopProfileSectionMinAggregateOutputType = {
   profileId: string | null
   sectionKey: string | null
   enabled: boolean | null
+  hours: number | null
 }
 
 export type PreopProfileSectionMaxAggregateOutputType = {
   profileId: string | null
   sectionKey: string | null
   enabled: boolean | null
+  hours: number | null
 }
 
 export type PreopProfileSectionCountAggregateOutputType = {
   profileId: number
   sectionKey: number
   enabled: number
+  hours: number
   _all: number
 }
 
+
+export type PreopProfileSectionAvgAggregateInputType = {
+  hours?: true
+}
+
+export type PreopProfileSectionSumAggregateInputType = {
+  hours?: true
+}
 
 export type PreopProfileSectionMinAggregateInputType = {
   profileId?: true
   sectionKey?: true
   enabled?: true
+  hours?: true
 }
 
 export type PreopProfileSectionMaxAggregateInputType = {
   profileId?: true
   sectionKey?: true
   enabled?: true
+  hours?: true
 }
 
 export type PreopProfileSectionCountAggregateInputType = {
   profileId?: true
   sectionKey?: true
   enabled?: true
+  hours?: true
   _all?: true
 }
 
@@ -102,6 +126,18 @@ export type PreopProfileSectionAggregateArgs<ExtArgs extends runtime.Types.Exten
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: PreopProfileSectionAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: PreopProfileSectionSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: PreopProfileSectionMinAggregateInputType
@@ -132,6 +168,8 @@ export type PreopProfileSectionGroupByArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   _count?: PreopProfileSectionCountAggregateInputType | true
+  _avg?: PreopProfileSectionAvgAggregateInputType
+  _sum?: PreopProfileSectionSumAggregateInputType
   _min?: PreopProfileSectionMinAggregateInputType
   _max?: PreopProfileSectionMaxAggregateInputType
 }
@@ -140,7 +178,10 @@ export type PreopProfileSectionGroupByOutputType = {
   profileId: string
   sectionKey: string
   enabled: boolean
+  hours: number | null
   _count: PreopProfileSectionCountAggregateOutputType | null
+  _avg: PreopProfileSectionAvgAggregateOutputType | null
+  _sum: PreopProfileSectionSumAggregateOutputType | null
   _min: PreopProfileSectionMinAggregateOutputType | null
   _max: PreopProfileSectionMaxAggregateOutputType | null
 }
@@ -167,6 +208,7 @@ export type PreopProfileSectionWhereInput = {
   profileId?: Prisma.StringFilter<"PreopProfileSection"> | string
   sectionKey?: Prisma.StringFilter<"PreopProfileSection"> | string
   enabled?: Prisma.BoolFilter<"PreopProfileSection"> | boolean
+  hours?: Prisma.FloatNullableFilter<"PreopProfileSection"> | number | null
   profile?: Prisma.XOR<Prisma.PreopAssessmentProfileScalarRelationFilter, Prisma.PreopAssessmentProfileWhereInput>
 }
 
@@ -174,6 +216,7 @@ export type PreopProfileSectionOrderByWithRelationInput = {
   profileId?: Prisma.SortOrder
   sectionKey?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
+  hours?: Prisma.SortOrderInput | Prisma.SortOrder
   profile?: Prisma.PreopAssessmentProfileOrderByWithRelationInput
 }
 
@@ -185,6 +228,7 @@ export type PreopProfileSectionWhereUniqueInput = Prisma.AtLeast<{
   profileId?: Prisma.StringFilter<"PreopProfileSection"> | string
   sectionKey?: Prisma.StringFilter<"PreopProfileSection"> | string
   enabled?: Prisma.BoolFilter<"PreopProfileSection"> | boolean
+  hours?: Prisma.FloatNullableFilter<"PreopProfileSection"> | number | null
   profile?: Prisma.XOR<Prisma.PreopAssessmentProfileScalarRelationFilter, Prisma.PreopAssessmentProfileWhereInput>
 }, "profileId_sectionKey">
 
@@ -192,9 +236,12 @@ export type PreopProfileSectionOrderByWithAggregationInput = {
   profileId?: Prisma.SortOrder
   sectionKey?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
+  hours?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PreopProfileSectionCountOrderByAggregateInput
+  _avg?: Prisma.PreopProfileSectionAvgOrderByAggregateInput
   _max?: Prisma.PreopProfileSectionMaxOrderByAggregateInput
   _min?: Prisma.PreopProfileSectionMinOrderByAggregateInput
+  _sum?: Prisma.PreopProfileSectionSumOrderByAggregateInput
 }
 
 export type PreopProfileSectionScalarWhereWithAggregatesInput = {
@@ -204,11 +251,13 @@ export type PreopProfileSectionScalarWhereWithAggregatesInput = {
   profileId?: Prisma.StringWithAggregatesFilter<"PreopProfileSection"> | string
   sectionKey?: Prisma.StringWithAggregatesFilter<"PreopProfileSection"> | string
   enabled?: Prisma.BoolWithAggregatesFilter<"PreopProfileSection"> | boolean
+  hours?: Prisma.FloatNullableWithAggregatesFilter<"PreopProfileSection"> | number | null
 }
 
 export type PreopProfileSectionCreateInput = {
   sectionKey: string
   enabled?: boolean
+  hours?: number | null
   profile: Prisma.PreopAssessmentProfileCreateNestedOneWithoutSectionsInput
 }
 
@@ -216,11 +265,13 @@ export type PreopProfileSectionUncheckedCreateInput = {
   profileId: string
   sectionKey: string
   enabled?: boolean
+  hours?: number | null
 }
 
 export type PreopProfileSectionUpdateInput = {
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   profile?: Prisma.PreopAssessmentProfileUpdateOneRequiredWithoutSectionsNestedInput
 }
 
@@ -228,23 +279,27 @@ export type PreopProfileSectionUncheckedUpdateInput = {
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type PreopProfileSectionCreateManyInput = {
   profileId: string
   sectionKey: string
   enabled?: boolean
+  hours?: number | null
 }
 
 export type PreopProfileSectionUpdateManyMutationInput = {
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type PreopProfileSectionUncheckedUpdateManyInput = {
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type PreopProfileSectionListRelationFilter = {
@@ -266,18 +321,29 @@ export type PreopProfileSectionCountOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   sectionKey?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
+  hours?: Prisma.SortOrder
+}
+
+export type PreopProfileSectionAvgOrderByAggregateInput = {
+  hours?: Prisma.SortOrder
 }
 
 export type PreopProfileSectionMaxOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   sectionKey?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
+  hours?: Prisma.SortOrder
 }
 
 export type PreopProfileSectionMinOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   sectionKey?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
+  hours?: Prisma.SortOrder
+}
+
+export type PreopProfileSectionSumOrderByAggregateInput = {
+  hours?: Prisma.SortOrder
 }
 
 export type PreopProfileSectionCreateNestedManyWithoutProfileInput = {
@@ -325,11 +391,13 @@ export type PreopProfileSectionUncheckedUpdateManyWithoutProfileNestedInput = {
 export type PreopProfileSectionCreateWithoutProfileInput = {
   sectionKey: string
   enabled?: boolean
+  hours?: number | null
 }
 
 export type PreopProfileSectionUncheckedCreateWithoutProfileInput = {
   sectionKey: string
   enabled?: boolean
+  hours?: number | null
 }
 
 export type PreopProfileSectionCreateOrConnectWithoutProfileInput = {
@@ -365,26 +433,31 @@ export type PreopProfileSectionScalarWhereInput = {
   profileId?: Prisma.StringFilter<"PreopProfileSection"> | string
   sectionKey?: Prisma.StringFilter<"PreopProfileSection"> | string
   enabled?: Prisma.BoolFilter<"PreopProfileSection"> | boolean
+  hours?: Prisma.FloatNullableFilter<"PreopProfileSection"> | number | null
 }
 
 export type PreopProfileSectionCreateManyProfileInput = {
   sectionKey: string
   enabled?: boolean
+  hours?: number | null
 }
 
 export type PreopProfileSectionUpdateWithoutProfileInput = {
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type PreopProfileSectionUncheckedUpdateWithoutProfileInput = {
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 export type PreopProfileSectionUncheckedUpdateManyWithoutProfileInput = {
   sectionKey?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
 }
 
 
@@ -393,6 +466,7 @@ export type PreopProfileSectionSelect<ExtArgs extends runtime.Types.Extensions.I
   profileId?: boolean
   sectionKey?: boolean
   enabled?: boolean
+  hours?: boolean
   profile?: boolean | Prisma.PreopAssessmentProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["preopProfileSection"]>
 
@@ -400,6 +474,7 @@ export type PreopProfileSectionSelectCreateManyAndReturn<ExtArgs extends runtime
   profileId?: boolean
   sectionKey?: boolean
   enabled?: boolean
+  hours?: boolean
   profile?: boolean | Prisma.PreopAssessmentProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["preopProfileSection"]>
 
@@ -407,6 +482,7 @@ export type PreopProfileSectionSelectUpdateManyAndReturn<ExtArgs extends runtime
   profileId?: boolean
   sectionKey?: boolean
   enabled?: boolean
+  hours?: boolean
   profile?: boolean | Prisma.PreopAssessmentProfileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["preopProfileSection"]>
 
@@ -414,9 +490,10 @@ export type PreopProfileSectionSelectScalar = {
   profileId?: boolean
   sectionKey?: boolean
   enabled?: boolean
+  hours?: boolean
 }
 
-export type PreopProfileSectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"profileId" | "sectionKey" | "enabled", ExtArgs["result"]["preopProfileSection"]>
+export type PreopProfileSectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"profileId" | "sectionKey" | "enabled" | "hours", ExtArgs["result"]["preopProfileSection"]>
 export type PreopProfileSectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.PreopAssessmentProfileDefaultArgs<ExtArgs>
 }
@@ -436,6 +513,10 @@ export type $PreopProfileSectionPayload<ExtArgs extends runtime.Types.Extensions
     profileId: string
     sectionKey: string
     enabled: boolean
+    /**
+     * A number the row carries: a hospital's minimum fasting hours (10.14.0, rows FASTING_HOURS_*).
+     */
+    hours: number | null
   }, ExtArgs["result"]["preopProfileSection"]>
   composites: {}
 }
@@ -863,6 +944,7 @@ export interface PreopProfileSectionFieldRefs {
   readonly profileId: Prisma.FieldRef<"PreopProfileSection", 'String'>
   readonly sectionKey: Prisma.FieldRef<"PreopProfileSection", 'String'>
   readonly enabled: Prisma.FieldRef<"PreopProfileSection", 'Boolean'>
+  readonly hours: Prisma.FieldRef<"PreopProfileSection", 'Float'>
 }
     
 
