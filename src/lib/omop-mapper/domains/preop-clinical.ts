@@ -17,7 +17,6 @@ const AGE_UNIT_CONCEPTS: Record<string, number> = { DAYS: 8512, MONTHS: 9580, YE
 const LAST_ORAL_INTAKE_CONCEPT_ID = 40770135
 /** LOINC answer LA4489-6 Unknown. */
 const UNKNOWN_ANSWER_CONCEPT_ID = 45877986
-/** SNOMED 371736008 At increased risk for aspiration. */
 
 /** Preoperative vitals, labs, comorbidities, diagnoses, risk scores and findings. */
 /**

@@ -212,6 +212,25 @@ export async function attemptQuickLogin(input: { tabletSecret: string | null; us
   return { ok: true, user, tabletId: tablet.id }
 }
 
+/**
+ * The address a request came from, for rate limiting: the last hop of x-forwarded-for, the one the nearest proxy added.
+ * Anything before it is whatever the caller wrote, so it cannot be used to start a fresh bucket for every request.
+ */
+export function quickLoginClientAddress(headers: Headers): string {
+  const hops = (headers.get("x-forwarded-for") ?? "").split(",").map(hop => hop.trim()).filter(Boolean)
+  return hops[hops.length - 1] ?? "unknown"
+}
+
+/** Whether this person is on this tablet's list now (signed in there with their password recently, and has a PIN). */
+export async function quickLoginPersonListed(tabletId: string, userId: string, now: Date = new Date()): Promise<boolean> {
+  const policy = await readQuickLoginPolicy()
+  const row = await prisma.quickLoginTabletUser.findFirst({
+    where: { tabletId, userId, lastLoginAt: { gte: new Date(now.getTime() - policy.recentDays * DAY_MS) }, user: { quickLoginPin: { isNot: null } } },
+    select: { userId: true },
+  })
+  return !!row
+}
+
 /** The bookkeeping of a quick login that succeeded, inside the transaction that opens its session. */
 export async function recordQuickLogin(
   tx: Prisma.TransactionClient,

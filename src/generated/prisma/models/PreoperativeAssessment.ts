@@ -9049,7 +9049,6 @@ export type $PreoperativeAssessmentPayload<ExtArgs extends runtime.Types.Extensi
      */
     fastingIntakeUnknown: boolean | null
     /**
-     * The ticked aspiration-risk factors (10.14.0): Core fasting AspirationRiskFactor keys.
      * The anaesthesia planned at the preop visit (optional): Core PlannedAnaesthesia
      * (techniques, airway devices and instruments, lines, postop ventilation).
      */
