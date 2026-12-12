@@ -507,6 +507,8 @@ model CasePresence {
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   deviceId String
   seenAt   DateTime
+  /// Where in the case this screen is ("preop:airway"), while editing cues are on (10.15.0).
+  section  String?
 
   @@id([caseId, userId, deviceId])
   @@index([caseId, seenAt])
@@ -534,6 +536,14 @@ model TheatreNurseShift {
 model IndicatorPolicy {
   id        String   @id @default("local")
   config    Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Who is editing what (10.15.0): switched on in Status. One row; absent means
+/// off, which is the cloud version, where a case has one editor at a time.
+model CaseActivityPolicy {
+  id        String   @id @default("local")
+  enabled   Boolean  @default(false)
   updatedAt DateTime @updatedAt
 }
 

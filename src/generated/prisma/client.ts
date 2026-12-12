@@ -159,6 +159,12 @@ export type TheatreNurseShift = Prisma.TheatreNurseShiftModel
  */
 export type IndicatorPolicy = Prisma.IndicatorPolicyModel
 /**
+ * Model CaseActivityPolicy
+ * Who is editing what (10.15.0): switched on in Status. One row; absent means
+ * off, which is the cloud version, where a case has one editor at a time.
+ */
+export type CaseActivityPolicy = Prisma.CaseActivityPolicyModel
+/**
  * Model IntraopAutomationPolicy
  * Intraoperative automation (10.1.0): what the hospital has switched on in
  * Status. One row; absent means everything off.

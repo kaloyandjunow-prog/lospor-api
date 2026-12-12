@@ -58,6 +58,7 @@ export const AUDIT_ACTION_REGISTRY = defineAuditActions([
   { code: "QUICK_LOGIN_LOCKED", category: "AUTHENTICATION", labels: { bg: "Бързият вход е спрян след грешни ПИН кодове", en: "Quick login locked after wrong PINs" } },
   { code: "QUICK_LOGIN_PIN_SET", category: "AUTHENTICATION", labels: { bg: "Зададен ПИН за бърз вход", en: "Quick-login PIN set" } },
   { code: "QUICK_LOGIN_PIN_REMOVE", category: "AUTHENTICATION", labels: { bg: "Премахнат ПИН за бърз вход", en: "Quick-login PIN removed" } },
+  { code: "CASE_ACTIVITY_POLICY_UPDATE", category: "CLINICAL_RULES", labels: { bg: "Променена настройка „Кой какво редактира“", en: "Editing cues setting changed" } },
   { code: "QUICK_LOGIN_POLICY_UPDATE", category: "SECURITY", labels: { bg: "Променени настройки на бързия вход", en: "Quick-login settings changed" } },
   { code: "QUICK_LOGIN_TABLET_ADD", category: "SECURITY", labels: { bg: "Добавен таблет за бърз вход", en: "Quick-login tablet added" } },
   { code: "QUICK_LOGIN_TABLET_PAIR", category: "SECURITY", labels: { bg: "Регистриран таблет за бърз вход", en: "Quick-login tablet registered" } },

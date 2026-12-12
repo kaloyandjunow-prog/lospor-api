@@ -451,10 +451,45 @@ export const schemas = {
     holderName: nullable({ type: "string" }),
   }, ["acquired", "locked"]),
   ReleaseResponse: object({ released: { type: "boolean" }, forced: { type: "boolean" } }, ["released"]),
+  CasePresenceRequest: object({
+    deviceId: { type: "string", minLength: 1, maxLength: 256 },
+    section: nullable({ type: "string", maxLength: 48, pattern: "^(preop|postop|intraop)(:[A-Za-z]{1,32})?$" }),
+  }, ["deviceId"]),
   CasePresence: object({
-    people: { type: "array", items: object({ name: { type: "string" }, you: { type: "boolean" } }, ["name", "you"]) },
+    people: { type: "array", items: object({
+      name: { type: "string" },
+      you: { type: "boolean" },
+      userId: { type: "string" },
+      section: nullable({ type: "string" }),
+    }, ["name", "you"]) },
     screens: { type: "integer", minimum: 0 },
+    activity: { type: "boolean" },
   }, ["people", "screens"]),
+  CaseActivity: {
+    type: "object",
+    description: "Who entered and last changed each intraoperative entry and preop/postop section (10.15.0). { enabled: false } while the hospital has editing cues off; { enabled: true, unchanged: true, latestAt } when nothing is newer than ?since.",
+    required: ["enabled"],
+    properties: {
+      enabled: { type: "boolean" },
+      unchanged: { type: "boolean" },
+      you: { type: "string" },
+      names: { type: "object", additionalProperties: { type: "string" } },
+      entries: { type: "object", additionalProperties: object({
+        addedBy: nullable({ type: "string" }),
+        addedAt: { type: "string", format: "date-time" },
+        changedBy: nullable({ type: "string" }),
+        changedAt: nullable({ type: "string", format: "date-time" }),
+      }, ["addedBy", "addedAt", "changedBy", "changedAt"]) },
+      sections: { type: "object", additionalProperties: object({
+        by: { type: "string" },
+        at: { type: "string", format: "date-time" },
+        fields: { type: "array", items: { type: "string" } },
+      }, ["by", "at", "fields"]) },
+      fields: { type: "object", additionalProperties: object({ by: { type: "string" }, at: { type: "string", format: "date-time" } }, ["by", "at"]) },
+      latestAt: nullable({ type: "string", format: "date-time" }),
+    },
+    additionalProperties: false,
+  },
   CasePresenceLeft: object({ left: { type: "boolean" } }, ["left"]),
   Event: {
     type: "object",
@@ -1249,7 +1284,8 @@ add("POST", "/v1/cases/{id}/unfinalize", "Resume editing a finalized case", { pa
 
 add("POST", "/v1/cases/{id}/lock", "Acquire a case editing lease", { parameters: [id], requestBody: body(ref("LockRequest")), result: ref("LockResponse") })
 add("PATCH", "/v1/cases/{id}/lock", "Refresh or reclaim a case editing lease", { parameters: [id], requestBody: body(ref("LockRequest")), result: ref("LockResponse") })
-add("POST", "/v1/cases/{id}/presence", "Report that this screen has the case open and learn who else does (a notice, nothing is locked)", { parameters: [id], requestBody: body(ref("LockRequest")), result: ref("CasePresence") })
+add("POST", "/v1/cases/{id}/presence", "Report that this screen has the case open and learn who else does (a notice, nothing is locked)", { parameters: [id], requestBody: body(ref("CasePresenceRequest")), result: ref("CasePresence") })
+add("GET", "/v1/cases/{id}/activity", "Who entered and last changed each entry and section of the case, while the hospital has editing cues on", { parameters: [id, query("since", { type: "string", format: "date-time" }, false, "latestAt of the previous answer")], result: ref("CaseActivity") })
 add("DELETE", "/v1/cases/{id}/presence", "This screen no longer has the case open", { parameters: [id], requestBody: body(ref("LockRequest")), result: ref("CasePresenceLeft") })
 add("DELETE", "/v1/cases/{id}/lock", "Release or force-release a case editing lease", { parameters: [id], requestBody: body(ref("LockReleaseRequest")), result: ref("ReleaseResponse") })
 

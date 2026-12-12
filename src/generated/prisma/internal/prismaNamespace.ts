@@ -417,6 +417,7 @@ export const ModelName = {
   CasePresence: 'CasePresence',
   TheatreNurseShift: 'TheatreNurseShift',
   IndicatorPolicy: 'IndicatorPolicy',
+  CaseActivityPolicy: 'CaseActivityPolicy',
   IntraopAutomationPolicy: 'IntraopAutomationPolicy',
   VitalStatTally: 'VitalStatTally',
   VitalStatTallyScope: 'VitalStatTallyScope',
@@ -508,7 +509,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "emailVerificationToken" | "passwordResetToken" | "authSession" | "quickLoginPolicy" | "quickLoginTablet" | "quickLoginTabletUser" | "quickLoginPin" | "mfaLoginChallenge" | "mfaRecoveryCode" | "technicalPrincipal" | "legalAcceptance" | "institution" | "case" | "operatingTheatre" | "caseStaffLog" | "caseNurse" | "casePresence" | "theatreNurseShift" | "indicatorPolicy" | "intraopAutomationPolicy" | "vitalStatTally" | "vitalStatTallyScope" | "vitalStatTallyCase" | "caseIndicatorSummary" | "operatingTheatrePolicy" | "caseLock" | "caseCodeSequence" | "caseTransfer" | "roleRequest" | "institutionChangeRequest" | "icd10Code" | "icd10Synonym" | "labLoinc" | "atc" | "drug" | "optionLibrary" | "drugColor" | "conceptMap" | "omopVocabulary" | "omopDomain" | "omopConcept" | "omopConceptRelationship" | "omopConceptAncestor" | "omopConceptSynonym" | "omopVocabularyImport" | "clinicalFieldStatus" | "caseFieldChange" | "caseFinalization" | "revokedToken" | "rateLimit" | "caseEvent" | "auditLog" | "customTerm" | "preoperativeAssessment" | "preopQuestionDefinition" | "preopAnswerOption" | "preopAssessmentProfile" | "preopDocumentPolicy" | "consentTemplateVersion" | "caseConsentPrint" | "preopProfileQuestion" | "preopProfileSection" | "preopProfileOrderOption" | "preopProfileConsultSpecialty" | "preopWardOrder" | "preopMedicationInstruction" | "preopPremedicationOrder" | "preopAssessmentAnswer" | "preopAssessmentSuggestion" | "preopAssessmentAuditEvent" | "intraoperativeRecord" | "postoperativeRecord" | "caseClinicalCalculation" | "clinicalRuleReview" | "clinicalPreset" | "clinicalRulesetPublicationEvidence" | "platformClinicalPresetSelection" | "institutionClinicalPresetSelection" | "userClinicalPresetSelection" | "clinicalPresetRule" | "institutionClinicalRuleOverride" | "preopDiagnosis" | "performedProcedure" | "preopProcedure" | "comorbidity" | "labResult" | "medication" | "vascularAccess" | "premedicationAdministration" | "caseComplication" | "caseSelection" | "researchAccessGrant" | "researchSelfAuthorization" | "researchCohort" | "researchExport"
+    modelProps: "user" | "emailVerificationToken" | "passwordResetToken" | "authSession" | "quickLoginPolicy" | "quickLoginTablet" | "quickLoginTabletUser" | "quickLoginPin" | "mfaLoginChallenge" | "mfaRecoveryCode" | "technicalPrincipal" | "legalAcceptance" | "institution" | "case" | "operatingTheatre" | "caseStaffLog" | "caseNurse" | "casePresence" | "theatreNurseShift" | "indicatorPolicy" | "caseActivityPolicy" | "intraopAutomationPolicy" | "vitalStatTally" | "vitalStatTallyScope" | "vitalStatTallyCase" | "caseIndicatorSummary" | "operatingTheatrePolicy" | "caseLock" | "caseCodeSequence" | "caseTransfer" | "roleRequest" | "institutionChangeRequest" | "icd10Code" | "icd10Synonym" | "labLoinc" | "atc" | "drug" | "optionLibrary" | "drugColor" | "conceptMap" | "omopVocabulary" | "omopDomain" | "omopConcept" | "omopConceptRelationship" | "omopConceptAncestor" | "omopConceptSynonym" | "omopVocabularyImport" | "clinicalFieldStatus" | "caseFieldChange" | "caseFinalization" | "revokedToken" | "rateLimit" | "caseEvent" | "auditLog" | "customTerm" | "preoperativeAssessment" | "preopQuestionDefinition" | "preopAnswerOption" | "preopAssessmentProfile" | "preopDocumentPolicy" | "consentTemplateVersion" | "caseConsentPrint" | "preopProfileQuestion" | "preopProfileSection" | "preopProfileOrderOption" | "preopProfileConsultSpecialty" | "preopWardOrder" | "preopMedicationInstruction" | "preopPremedicationOrder" | "preopAssessmentAnswer" | "preopAssessmentSuggestion" | "preopAssessmentAuditEvent" | "intraoperativeRecord" | "postoperativeRecord" | "caseClinicalCalculation" | "clinicalRuleReview" | "clinicalPreset" | "clinicalRulesetPublicationEvidence" | "platformClinicalPresetSelection" | "institutionClinicalPresetSelection" | "userClinicalPresetSelection" | "clinicalPresetRule" | "institutionClinicalRuleOverride" | "preopDiagnosis" | "performedProcedure" | "preopProcedure" | "comorbidity" | "labResult" | "medication" | "vascularAccess" | "premedicationAdministration" | "caseComplication" | "caseSelection" | "researchAccessGrant" | "researchSelfAuthorization" | "researchCohort" | "researchExport"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1989,6 +1990,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.IndicatorPolicyCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.IndicatorPolicyCountAggregateOutputType> | number
+        }
+      }
+    }
+    CaseActivityPolicy: {
+      payload: Prisma.$CaseActivityPolicyPayload<ExtArgs>
+      fields: Prisma.CaseActivityPolicyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CaseActivityPolicyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CaseActivityPolicyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        findFirst: {
+          args: Prisma.CaseActivityPolicyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CaseActivityPolicyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        findMany: {
+          args: Prisma.CaseActivityPolicyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>[]
+        }
+        create: {
+          args: Prisma.CaseActivityPolicyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        createMany: {
+          args: Prisma.CaseActivityPolicyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CaseActivityPolicyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>[]
+        }
+        delete: {
+          args: Prisma.CaseActivityPolicyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        update: {
+          args: Prisma.CaseActivityPolicyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        deleteMany: {
+          args: Prisma.CaseActivityPolicyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CaseActivityPolicyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CaseActivityPolicyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>[]
+        }
+        upsert: {
+          args: Prisma.CaseActivityPolicyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        aggregate: {
+          args: Prisma.CaseActivityPolicyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCaseActivityPolicy>
+        }
+        groupBy: {
+          args: Prisma.CaseActivityPolicyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaseActivityPolicyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CaseActivityPolicyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaseActivityPolicyCountAggregateOutputType> | number
         }
       }
     }
@@ -7921,7 +7996,8 @@ export const CasePresenceScalarFieldEnum = {
   caseId: 'caseId',
   userId: 'userId',
   deviceId: 'deviceId',
-  seenAt: 'seenAt'
+  seenAt: 'seenAt',
+  section: 'section'
 } as const
 
 export type CasePresenceScalarFieldEnum = (typeof CasePresenceScalarFieldEnum)[keyof typeof CasePresenceScalarFieldEnum]
@@ -7946,6 +8022,15 @@ export const IndicatorPolicyScalarFieldEnum = {
 } as const
 
 export type IndicatorPolicyScalarFieldEnum = (typeof IndicatorPolicyScalarFieldEnum)[keyof typeof IndicatorPolicyScalarFieldEnum]
+
+
+export const CaseActivityPolicyScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CaseActivityPolicyScalarFieldEnum = (typeof CaseActivityPolicyScalarFieldEnum)[keyof typeof CaseActivityPolicyScalarFieldEnum]
 
 
 export const IntraopAutomationPolicyScalarFieldEnum = {
@@ -10304,6 +10389,7 @@ export type GlobalOmitConfig = {
   casePresence?: Prisma.CasePresenceOmit
   theatreNurseShift?: Prisma.TheatreNurseShiftOmit
   indicatorPolicy?: Prisma.IndicatorPolicyOmit
+  caseActivityPolicy?: Prisma.CaseActivityPolicyOmit
   intraopAutomationPolicy?: Prisma.IntraopAutomationPolicyOmit
   vitalStatTally?: Prisma.VitalStatTallyOmit
   vitalStatTallyScope?: Prisma.VitalStatTallyScopeOmit

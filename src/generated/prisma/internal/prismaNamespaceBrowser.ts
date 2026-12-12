@@ -71,6 +71,7 @@ export const ModelName = {
   CasePresence: 'CasePresence',
   TheatreNurseShift: 'TheatreNurseShift',
   IndicatorPolicy: 'IndicatorPolicy',
+  CaseActivityPolicy: 'CaseActivityPolicy',
   IntraopAutomationPolicy: 'IntraopAutomationPolicy',
   VitalStatTally: 'VitalStatTally',
   VitalStatTallyScope: 'VitalStatTallyScope',
@@ -431,7 +432,8 @@ export const CasePresenceScalarFieldEnum = {
   caseId: 'caseId',
   userId: 'userId',
   deviceId: 'deviceId',
-  seenAt: 'seenAt'
+  seenAt: 'seenAt',
+  section: 'section'
 } as const
 
 export type CasePresenceScalarFieldEnum = (typeof CasePresenceScalarFieldEnum)[keyof typeof CasePresenceScalarFieldEnum]
@@ -456,6 +458,15 @@ export const IndicatorPolicyScalarFieldEnum = {
 } as const
 
 export type IndicatorPolicyScalarFieldEnum = (typeof IndicatorPolicyScalarFieldEnum)[keyof typeof IndicatorPolicyScalarFieldEnum]
+
+
+export const CaseActivityPolicyScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CaseActivityPolicyScalarFieldEnum = (typeof CaseActivityPolicyScalarFieldEnum)[keyof typeof CaseActivityPolicyScalarFieldEnum]
 
 
 export const IntraopAutomationPolicyScalarFieldEnum = {
