@@ -11,8 +11,13 @@ const schema = z.object({ code: z.string().min(1).max(20) }).strict()
  */
 export async function POST(req: NextRequest) {
   const ip = quickLoginClientAddress(req.headers)
-  const limit = await rateLimit(`quick-login-pair:${ip}`, 10, 15 * 60 * 1000)
-  if (!limit.allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429 })
+  // Behind the appliance proxy every request from outside the LAN can share one address, so a ward registering its
+  // tablets must not meet a tiny per-address limit: a generous one, and a cap on the whole hospital as well.
+  const [limit, overall] = await Promise.all([
+    rateLimit(`quick-login-pair:${ip}`, 30, 15 * 60 * 1000),
+    rateLimit("quick-login-pair:all", 120, 15 * 60 * 1000),
+  ])
+  if (!limit.allowed || !overall.allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429 })
   const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 })
   const paired = await pairQuickLoginTablet({ code: parsed.data.code })

@@ -92,6 +92,20 @@ describe.skipIf(!runPostgres)("editing cues, PostgreSQL", () => {
     expect(await activity.readCaseActivity(caseId, doctorId, answer.latestAt)).toEqual({ enabled: true, unchanged: true, latestAt: answer.latestAt })
   })
 
+  it("notices a row stamped before the last answer that only became visible after it", async () => {
+    const first = await activity.readCaseActivity(caseId, doctorId) as CaseActivity
+    expect(first.revision).toBeTruthy()
+    expect(await activity.readCaseActivity(caseId, doctorId, null, undefined, first.revision)).toMatchObject({ unchanged: true })
+    // A change stamped an hour earlier than everything seen so far: the time alone calls it unchanged, the revision does not.
+    await prisma.caseFieldChange.create({
+      data: { caseId, section: "preop", field: "asaScore", oldValue: null, newValue: "2", userId: nurseId, at: new Date(Date.parse(first.latestAt!) - 3600_000) },
+    })
+    expect(await activity.readCaseActivity(caseId, doctorId, first.latestAt)).toMatchObject({ unchanged: true })
+    const second = await activity.readCaseActivity(caseId, doctorId, first.latestAt, undefined, first.revision) as CaseActivity
+    expect("unchanged" in second).toBe(false)
+    expect(second.fields["preop.asaScore"]?.by).toBe(nurseId)
+  })
+
   it("switched off again, forgets where everyone was and tells nothing", async () => {
     await activity.writeCaseActivityPolicy({ enabled: false }, doctorId)
     expect(await prisma.casePresence.count({ where: { caseId, section: { not: null } } })).toBe(0)

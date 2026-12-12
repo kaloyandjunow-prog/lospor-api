@@ -50,54 +50,66 @@ export const CASE_ACTIVITY_USER_SELECT = { id: true, name: true, username: true,
 const iso = (date: Date | null | undefined) => (date ? date.toISOString() : null)
 
 /** The newest intraoperative or preop/postop change in the case. */
-async function latestChange(db: Db, caseId: string): Promise<Date | null> {
+async function latestChange(db: Db, caseId: string): Promise<{ at: Date | null; revision: string }> {
   const [event, field] = await Promise.all([
-    db.caseEvent.aggregate({ where: { caseId }, _max: { createdAt: true } }),
-    db.caseFieldChange.aggregate({ where: { caseId }, _max: { at: true } }),
+    db.caseEvent.aggregate({ where: { caseId }, _max: { createdAt: true }, _count: { _all: true } }),
+    db.caseFieldChange.aggregate({ where: { caseId, section: { in: ["preop", "postop"] } }, _max: { at: true }, _count: { _all: true } }),
   ])
   const times = [event._max.createdAt, field._max.at].filter((value): value is Date => !!value)
-  return times.length ? new Date(Math.max(...times.map(time => time.getTime()))) : null
+  const at = times.length ? new Date(Math.max(...times.map(time => time.getTime()))) : null
+  // The rows are only ever added, so their number changes whenever anything does -- also for a row stamped earlier
+  // than the newest one that became visible later (a long transaction, an entry queued offline).
+  return { at, revision: `${at ? at.toISOString() : ""}|${event._count._all}|${field._count._all}` }
 }
 
 /**
  * Who entered and last changed each entry, and who last changed each preop/postop section. With `since` (the
  * `latestAt` of the previous answer) and nothing newer, answers "unchanged" without reading the rows.
  */
-export async function readCaseActivity(caseId: string, readerId: string, since?: string | null, db: Db = prisma): Promise<CaseActivityAnswer> {
+export async function readCaseActivity(caseId: string, readerId: string, since?: string | null, db: Db = prisma, revision?: string | null): Promise<CaseActivityAnswer> {
   const policy = await readCaseActivityPolicy(db)
   if (!policy.enabled) return { enabled: false }
 
   const latest = await latestChange(db, caseId)
-  const latestAt = iso(latest)
-  if (since && latestAt && Date.parse(since) >= Date.parse(latestAt)) return { enabled: true, unchanged: true, latestAt }
-  if (since && !latestAt) return { enabled: true, unchanged: true, latestAt: null }
+  const latestAt = iso(latest.at)
+  // A client that sends the revision is answered "unchanged" only when it is equal; the time alone is for older clients.
+  if (revision) {
+    if (revision === latest.revision) return { enabled: true, unchanged: true, latestAt, revision: latest.revision }
+  } else {
+    if (since && latestAt && Date.parse(since) >= Date.parse(latestAt)) return { enabled: true, unchanged: true, latestAt }
+    if (since && !latestAt) return { enabled: true, unchanged: true, latestAt: null }
+  }
 
-  const [versions, changes] = await Promise.all([
-    db.caseEvent.findMany({
-      where: { caseId },
-      select: { logicalId: true, version: true, userId: true, createdAt: true },
-      orderBy: [{ logicalId: "asc" }, { version: "asc" }],
-    }),
-    db.caseFieldChange.findMany({
-      where: { caseId, section: { in: ["preop", "postop"] } },
-      select: { section: true, field: true, userId: true, at: true },
-      orderBy: { at: "asc" },
-    }),
+  // Only what the answer needs, aggregated in the database: the first version of each entry (who entered it), the
+  // newest later version (who changed it), and the newest change of each field. A long case has thousands of rows and
+  // every open screen asks every few seconds, so the history itself is never read.
+  const [firsts, lasts, latestFields] = await Promise.all([
+    db.$queryRaw<{ logicalId: string; userId: string | null; createdAt: Date }[]>`
+      SELECT DISTINCT ON ("logicalId") "logicalId", "userId", "createdAt"
+      FROM "CaseEvent" WHERE "caseId" = ${caseId} AND "logicalId" <> ''
+      ORDER BY "logicalId", "version" ASC`,
+    db.$queryRaw<{ logicalId: string; userId: string | null; createdAt: Date }[]>`
+      SELECT DISTINCT ON ("logicalId") "logicalId", "userId", "createdAt"
+      FROM "CaseEvent" WHERE "caseId" = ${caseId} AND "logicalId" <> '' AND "version" > 1
+      ORDER BY "logicalId", "version" DESC`,
+    db.$queryRaw<{ section: string; field: string; userId: string; at: Date }[]>`
+      SELECT DISTINCT ON ("section", "field") "section", "field", "userId", "at"
+      FROM "CaseFieldChange" WHERE "caseId" = ${caseId} AND "section" IN ('preop', 'postop')
+      ORDER BY "section", "field", "at" DESC`,
   ])
 
   const entries: Record<string, CaseActivityEntryAuthor> = {}
   const userIds = new Set<string>()
-  for (const row of versions) {
-    if (!row.logicalId) continue
+  for (const row of firsts) {
     // When the server received it: an entry queued offline still counts as news when it arrives.
-    const at = row.createdAt.toISOString()
+    entries[row.logicalId] = { addedBy: row.userId, addedAt: row.createdAt.toISOString(), changedBy: null, changedAt: null }
+    if (row.userId) userIds.add(row.userId)
+  }
+  for (const row of lasts) {
     const known = entries[row.logicalId]
-    if (!known) {
-      entries[row.logicalId] = { addedBy: row.userId, addedAt: at, changedBy: null, changedAt: null }
-    } else if (row.version > 1) {
-      known.changedBy = row.userId
-      known.changedAt = at
-    }
+    if (!known) continue
+    known.changedBy = row.userId
+    known.changedAt = row.createdAt.toISOString()
     if (row.userId) userIds.add(row.userId)
   }
   // A later version by the person who entered it, straight after, is still their entry: no "changed by" line.
@@ -109,7 +121,7 @@ export async function readCaseActivity(caseId: string, readerId: string, since?:
   }
 
   const fields: Record<string, { by: string; at: string }> = {}
-  for (const change of changes) {
+  for (const change of latestFields) {
     fields[caseActivityFieldKey(change.section as "preop" | "postop", change.field)] = { by: change.userId, at: change.at.toISOString() }
     userIds.add(change.userId)
   }
@@ -128,6 +140,7 @@ export async function readCaseActivity(caseId: string, readerId: string, since?:
     sections: caseActivitySections(fields),
     fields,
     latestAt,
+    revision: latest.revision,
   }
   return answer
 }

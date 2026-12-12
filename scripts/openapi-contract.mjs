@@ -468,7 +468,7 @@ export const schemas = {
   }, ["people", "screens"]),
   CaseActivity: {
     type: "object",
-    description: "Who entered and last changed each intraoperative entry and preop/postop section (10.15.0). { enabled: false } while the hospital has editing cues off; { enabled: true, unchanged: true, latestAt } when nothing is newer than ?since.",
+    description: "Who entered and last changed each intraoperative entry and preop/postop section (10.15.0). { enabled: false } while the hospital has editing cues off; { enabled: true, unchanged: true, latestAt } when nothing differs from ?rev (or is newer than ?since, for older clients).",
     required: ["enabled"],
     properties: {
       enabled: { type: "boolean" },
@@ -488,6 +488,7 @@ export const schemas = {
       }, ["by", "at", "fields"]) },
       fields: { type: "object", additionalProperties: object({ by: { type: "string" }, at: { type: "string", format: "date-time" } }, ["by", "at"]) },
       latestAt: nullable({ type: "string", format: "date-time" }),
+      revision: { type: "string", description: "What this answer was made from; send it back as ?rev." },
     },
     additionalProperties: false,
   },
@@ -1286,7 +1287,7 @@ add("POST", "/v1/cases/{id}/unfinalize", "Resume editing a finalized case", { pa
 add("POST", "/v1/cases/{id}/lock", "Acquire a case editing lease", { parameters: [id], requestBody: body(ref("LockRequest")), result: ref("LockResponse") })
 add("PATCH", "/v1/cases/{id}/lock", "Refresh or reclaim a case editing lease", { parameters: [id], requestBody: body(ref("LockRequest")), result: ref("LockResponse") })
 add("POST", "/v1/cases/{id}/presence", "Report that this screen has the case open and learn who else does (a notice, nothing is locked)", { parameters: [id], requestBody: body(ref("CasePresenceRequest")), result: ref("CasePresence") })
-add("GET", "/v1/cases/{id}/activity", "Who entered and last changed each entry and section of the case, while the hospital has editing cues on", { parameters: [id, query("since", { type: "string", format: "date-time" }, false, "latestAt of the previous answer")], result: ref("CaseActivity") })
+add("GET", "/v1/cases/{id}/activity", "Who entered and last changed each entry and section of the case, while the hospital has editing cues on", { parameters: [id, query("rev", { type: "string" }, false, "revision of the previous answer"), query("since", { type: "string", format: "date-time" }, false, "latestAt of the previous answer (older clients)")], result: ref("CaseActivity") })
 add("DELETE", "/v1/cases/{id}/presence", "This screen no longer has the case open", { parameters: [id], requestBody: body(ref("LockRequest")), result: ref("CasePresenceLeft") })
 add("DELETE", "/v1/cases/{id}/lock", "Release or force-release a case editing lease", { parameters: [id], requestBody: body(ref("LockReleaseRequest")), result: ref("ReleaseResponse") })
 

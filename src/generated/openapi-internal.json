@@ -3777,6 +3777,15 @@
             }
           },
           {
+            "name": "rev",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "revision of the previous answer"
+          },
+          {
             "name": "since",
             "in": "query",
             "required": false,
@@ -3784,7 +3793,7 @@
               "type": "string",
               "format": "date-time"
             },
-            "description": "latestAt of the previous answer"
+            "description": "latestAt of the previous answer (older clients)"
           }
         ],
         "responses": {
@@ -17383,7 +17392,7 @@
       },
       "CaseActivity": {
         "type": "object",
-        "description": "Who entered and last changed each intraoperative entry and preop/postop section (10.15.0). { enabled: false } while the hospital has editing cues off; { enabled: true, unchanged: true, latestAt } when nothing is newer than ?since.",
+        "description": "Who entered and last changed each intraoperative entry and preop/postop section (10.15.0). { enabled: false } while the hospital has editing cues off; { enabled: true, unchanged: true, latestAt } when nothing differs from ?rev (or is newer than ?since, for older clients).",
         "required": [
           "enabled"
         ],
@@ -17510,6 +17519,10 @@
                 "type": "null"
               }
             ]
+          },
+          "revision": {
+            "type": "string",
+            "description": "What this answer was made from; send it back as ?rev."
           }
         },
         "additionalProperties": false

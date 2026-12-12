@@ -192,13 +192,18 @@ export async function attemptQuickLogin(input: { tabletSecret: string | null; us
   if (pin.lockedAt) return { ok: false, failure: "LOCKED" }
   if (quickLoginPasswordDue(pin.passwordVerifiedAt, policy, now)) return { ok: false, failure: "PASSWORD_DUE" }
 
+  // Every try, right or wrong, is counted first, in one statement that also refuses once the limit is reached or
+  // the PIN is locked. Parallel guesses therefore cannot all get past a check made before any of them was counted,
+  // and a correct guess in a burst cannot succeed after the lock. A good sign-in resets the count.
+  const reserved = await prisma.quickLoginPin.updateMany({
+    where: { userId: user.id, lockedAt: null, failedAttempts: { lt: policy.maxAttempts } },
+    data: { failedAttempts: { increment: 1 } },
+  })
+  if (reserved.count === 0) return { ok: false, failure: "LOCKED" }
+
   if (!pinMatches) {
     return prisma.$transaction(async tx => {
-      const counted = await tx.quickLoginPin.update({
-        where: { userId: user.id },
-        data: { failedAttempts: { increment: 1 } },
-        select: { failedAttempts: true },
-      })
+      const counted = await tx.quickLoginPin.findUniqueOrThrow({ where: { userId: user.id }, select: { failedAttempts: true } })
       const attemptsLeft = Math.max(0, policy.maxAttempts - counted.failedAttempts)
       if (attemptsLeft === 0) {
         await tx.quickLoginPin.update({ where: { userId: user.id }, data: { lockedAt: now } })
@@ -325,13 +330,18 @@ export async function writeQuickLoginPolicy(input: unknown, actorId: string, now
   const policy = normalizeQuickLoginPolicy(input)
   return prisma.$transaction(async tx => {
     const data = { ...policy, changedAt: now, changedById: actorId }
+    // A PIN is stored only as a hash, so its length cannot be checked later: PINs made under another length would
+    // be refused at every try and count towards the lock. They are removed instead; people choose a new one in
+    // Settings after their next password sign-in (and the tablet no longer lists them until then).
+    const previous = await tx.quickLoginPolicy.findUnique({ where: { id: POLICY_ID }, select: { pinLength: true } })
+    const pinsRemoved = previous && previous.pinLength !== policy.pinLength ? (await tx.quickLoginPin.deleteMany({})).count : 0
     await tx.quickLoginPolicy.upsert({ where: { id: POLICY_ID }, create: { id: POLICY_ID, ...data }, update: data })
     if (!policy.enabled) {
       // Switching it off ends the sessions opened through it at once; password sessions stay.
       const tablets = await tx.quickLoginTablet.findMany({ where: { revokedAt: null }, select: { id: true } })
       for (const tablet of tablets) await endTabletSessions(tx, tablet.id, now, "QUICK_LOGIN_SWITCHED_OFF")
     }
-    await logAuditInTransaction(tx, actorId, "QUICK_LOGIN_POLICY_UPDATE", POLICY_ID, policy)
+    await logAuditInTransaction(tx, actorId, "QUICK_LOGIN_POLICY_UPDATE", POLICY_ID, { ...policy, pinsRemoved })
     return policy
   })
 }

@@ -204,6 +204,16 @@ describe.skipIf(!runPostgres)("quick login, PostgreSQL", () => {
     expect((await quickLogin(nurseId, "7391")).status).toBe(200)
   })
 
+  it("counts parallel guesses before any of them can succeed", async () => {
+    const results = await Promise.all(Array.from({ length: 8 }, (_, i) => quickLogin(nurseId, `00${i}9`)))
+    expect(results.every(r => r.status === 401)).toBe(true)
+    const row = await prisma.quickLoginPin.findUniqueOrThrow({ where: { userId: nurseId } })
+    expect(row.failedAttempts).toBeLessThanOrEqual(3) // the hospital's limit, not the rate limiter's
+    expect(row.lockedAt).not.toBeNull()
+    expect((await quickLogin(nurseId, "7391")).body.code).toBe("LOCKED")
+    await passwordLogin(nurseId, "MEMBER", null)
+  })
+
   it("asks for the full password again once it is older than the hospital allows", async () => {
     await prisma.quickLoginPin.update({ where: { userId: doctorId }, data: { passwordVerifiedAt: new Date(Date.now() - 31 * 86_400_000) } })
     expect((await quickLogin(doctorId, "2580")).body.code).toBe("PASSWORD_DUE")
@@ -231,5 +241,16 @@ describe.skipIf(!runPostgres)("quick login, PostgreSQL", () => {
     expect(await prisma.authSession.count({ where: { quickLoginTabletId: again.id, revokedAt: null } })).toBe(0)
     expect(await prisma.authSession.count({ where: { jti: password, revokedAt: null } })).toBe(1)
     expect((await ql.quickLoginTabletView(secret)).available).toBe(false)
+  })
+
+  it("removes everyone's PIN when the hospital changes the PIN length", async () => {
+    await ql.writeQuickLoginPolicy({ enabled: true, pinLength: 4, maxAttempts: 3, passwordEveryDays: 30, recentDays: 14, idleLogoutMinutes: null }, operatorId)
+    await prisma.quickLoginPin.upsert({ where: { userId: doctorId }, update: {}, create: { userId: doctorId, pinHash: await bcrypt.hash("2580", 4), passwordVerifiedAt: new Date() } })
+    await ql.writeQuickLoginPolicy({ enabled: true, pinLength: 4, maxAttempts: 4, passwordEveryDays: 30, recentDays: 14, idleLogoutMinutes: null }, operatorId)
+    expect(await prisma.quickLoginPin.count({ where: { userId: doctorId } })).toBe(1) // same length: kept
+    await ql.writeQuickLoginPolicy({ enabled: true, pinLength: 6, maxAttempts: 4, passwordEveryDays: 30, recentDays: 14, idleLogoutMinutes: null }, operatorId)
+    expect(await prisma.quickLoginPin.count({ where: { userId: doctorId } })).toBe(0)
+    const audit = await prisma.auditLog.findFirst({ where: { action: "QUICK_LOGIN_POLICY_UPDATE", userId: operatorId }, orderBy: { createdAt: "desc" } })
+    expect(JSON.stringify(audit?.detail)).toContain("pinsRemoved")
   })
 })
