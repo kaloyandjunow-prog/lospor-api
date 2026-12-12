@@ -206,8 +206,9 @@ export async function attemptQuickLogin(input: { tabletSecret: string | null; us
       const counted = await tx.quickLoginPin.findUniqueOrThrow({ where: { userId: user.id }, select: { failedAttempts: true } })
       const attemptsLeft = Math.max(0, policy.maxAttempts - counted.failedAttempts)
       if (attemptsLeft === 0) {
-        await tx.quickLoginPin.update({ where: { userId: user.id }, data: { lockedAt: now } })
-        await logAuditInTransaction(tx, user.id, "QUICK_LOGIN_LOCKED", tablet.id, { tablet: tablet.name, attempts: counted.failedAttempts })
+        // Parallel tries can all see the limit reached: the lock, and its audit row, are made once.
+        const locked = await tx.quickLoginPin.updateMany({ where: { userId: user.id, lockedAt: null }, data: { lockedAt: now } })
+        if (locked.count > 0) await logAuditInTransaction(tx, user.id, "QUICK_LOGIN_LOCKED", tablet.id, { tablet: tablet.name, attempts: counted.failedAttempts })
         return { ok: false as const, failure: "LOCKED" as const }
       }
       await logAuditInTransaction(tx, user.id, "QUICK_LOGIN_FAILED", tablet.id, { tablet: tablet.name, attemptsLeft })

@@ -210,6 +210,7 @@ describe.skipIf(!runPostgres)("quick login, PostgreSQL", () => {
     const row = await prisma.quickLoginPin.findUniqueOrThrow({ where: { userId: nurseId } })
     expect(row.failedAttempts).toBeLessThanOrEqual(3) // the hospital's limit, not the rate limiter's
     expect(row.lockedAt).not.toBeNull()
+    expect(await prisma.auditLog.count({ where: { userId: nurseId, action: "QUICK_LOGIN_LOCKED" } })).toBe(2) // the earlier lock, and this one only once
     expect((await quickLogin(nurseId, "7391")).body.code).toBe("LOCKED")
     await passwordLogin(nurseId, "MEMBER", null)
   })
