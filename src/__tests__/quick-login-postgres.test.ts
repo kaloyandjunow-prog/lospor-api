@@ -154,6 +154,42 @@ describe.skipIf(!runPostgres)("quick login, PostgreSQL", () => {
     await prisma.$transaction(tx => ql.dropQuickLoginPinOnPasswordChange(tx, strangerId)) // none left: nothing to do
   })
 
+  it("saves a PIN chosen on the set-password page with the new password", async () => {
+    const { hashAuthToken } = await import("@/lib/auth-email-tokens")
+    const confirm = await import("@/app/v1/auth/password-reset/confirm/route")
+    const issue = async (userId: string, label: string) => {
+      const token = `${label}-${suffix}-${"x".repeat(24)}`
+      await prisma.passwordResetToken.create({ data: { userId, tokenHash: hashAuthToken(token), expiresAt: new Date(Date.now() + 3600_000) } })
+      return token
+    }
+    let n = 0
+    const post = async (token: string, pin?: string) => {
+      const response = await confirm.POST(new Request("http://localhost/v1/auth/password-reset/confirm", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token, password: `Brand-new-pass${++n}!`, ...(pin ? { pin } : {}) }),
+      }) as never)
+      return { status: response.status, body: await response.json() as Record<string, unknown> }
+    }
+    // A PIN that is not allowed (all one digit) refuses the whole page and leaves the link unspent.
+    const first = await issue(strangerId, "a")
+    expect(await post(first, "1111")).toMatchObject({ status: 400, body: { code: "SAME_DIGIT" } })
+    expect((await prisma.passwordResetToken.findFirstOrThrow({ where: { tokenHash: hashAuthToken(first) } })).usedAt).toBeNull()
+    // A good one is stored with the password; a PIN from before the reset is replaced.
+    expect(await post(first, "2580")).toMatchObject({ status: 200, body: { ok: true, pinSaved: true } })
+    const stored = await prisma.quickLoginPin.findUniqueOrThrow({ where: { userId: strangerId } })
+    expect(await bcrypt.compare("2580", stored.pinHash)).toBe(true)
+    expect(stored.passwordVerifiedAt.getTime()).toBeGreaterThan(Date.now() - 60_000)
+    // No PIN chosen: the old one is dropped with the old password.
+    const second = await issue(strangerId, "b")
+    expect(await post(second)).toMatchObject({ status: 200, body: { pinSaved: false } })
+    expect(await prisma.quickLoginPin.count({ where: { userId: strangerId } })).toBe(0)
+    // A role that never gets a PIN: the password is set, nothing is saved, no error.
+    const third = await issue(adminId, "c")
+    expect(await post(third, "2580")).toMatchObject({ status: 200, body: { pinSaved: false } })
+    expect(await prisma.quickLoginPin.count({ where: { userId: adminId } })).toBe(0)
+  })
+
   it("refuses an unknown tablet the same way it refuses a switched-off one", async () => {
     expect((await quickLogin(doctorId, "2580", "x".repeat(64))).body.code).toBe("UNAVAILABLE")
   })

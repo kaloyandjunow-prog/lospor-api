@@ -246,23 +246,34 @@ export class QuickLoginPinError extends Error {
   }
 }
 
-/** Set or replace a PIN. The caller has just checked the current password, which also counts as a password sign-in. */
-export async function setQuickLoginPin(input: { userId: string; role: string; pin: string; now?: Date }): Promise<void> {
-  const now = input.now ?? new Date()
+/** Check a PIN against the policy and the person's role, and hash it; throws QuickLoginPinError. Nothing is stored. */
+export async function prepareQuickLoginPin(input: { role: string; pin: string }): Promise<{ pinHash: string; pinLength: number }> {
   const policy = await readQuickLoginPolicy()
   if (!policy.enabled) throw new QuickLoginPinError("UNAVAILABLE")
   if (!quickLoginAllowedForRole(input.role)) throw new QuickLoginPinError("NOT_ALLOWED")
   const problem = quickLoginPinProblem(input.pin, policy.pinLength)
   if (problem) throw new QuickLoginPinError(problem)
-  const pinHash = await bcrypt.hash(input.pin, PIN_BCRYPT_ROUNDS)
-  await prisma.$transaction(async tx => {
-    await tx.quickLoginPin.upsert({
-      where: { userId: input.userId },
-      create: { userId: input.userId, pinHash, passwordVerifiedAt: now },
-      update: { pinHash, passwordVerifiedAt: now, failedAttempts: 0, lockedAt: null },
-    })
-    await logAuditInTransaction(tx, input.userId, "QUICK_LOGIN_PIN_SET", input.userId, { pinLength: policy.pinLength })
+  return { pinHash: await bcrypt.hash(input.pin, PIN_BCRYPT_ROUNDS), pinLength: policy.pinLength }
+}
+
+/** Store a prepared PIN inside the caller's transaction. The password was verified or set just now. */
+export async function storeQuickLoginPin(
+  tx: Prisma.TransactionClient,
+  input: { userId: string; pinHash: string; pinLength: number; now: Date },
+): Promise<void> {
+  await tx.quickLoginPin.upsert({
+    where: { userId: input.userId },
+    create: { userId: input.userId, pinHash: input.pinHash, passwordVerifiedAt: input.now },
+    update: { pinHash: input.pinHash, passwordVerifiedAt: input.now, failedAttempts: 0, lockedAt: null },
   })
+  await logAuditInTransaction(tx, input.userId, "QUICK_LOGIN_PIN_SET", input.userId, { pinLength: input.pinLength })
+}
+
+/** Set or replace a PIN. The caller has just checked the current password, which also counts as a password sign-in. */
+export async function setQuickLoginPin(input: { userId: string; role: string; pin: string; now?: Date }): Promise<void> {
+  const now = input.now ?? new Date()
+  const prepared = await prepareQuickLoginPin(input)
+  await prisma.$transaction(tx => storeQuickLoginPin(tx, { userId: input.userId, now, ...prepared }))
 }
 
 /**

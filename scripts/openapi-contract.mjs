@@ -315,6 +315,7 @@ export const schemas = {
   PasswordResetConfirmRequest: object({
     token: { type: "string", minLength: 1 },
     password: { type: "string", minLength: 8 },
+    pin: { type: "string", minLength: 1, maxLength: 12, description: "Optional quick-login PIN (hospital tablets), saved with the new password. Ignored for roles that never get one." },
   }, ["token", "password"]),
   TokenResponse: object({
     access_token: { type: "string" },

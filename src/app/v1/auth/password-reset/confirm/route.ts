@@ -8,11 +8,19 @@ import { passwordSchema } from "@/lib/password-policy"
 import { revokeAllSessionsInTransaction } from "@/lib/auth-sessions"
 import { logAuditInTransaction } from "@/lib/audit"
 import { publicEmailAuthenticationRefusal } from "@/lib/deployment-capabilities"
-import { dropQuickLoginPinOnPasswordChange } from "@/lib/quick-login"
+
+import {
+  QuickLoginPinError,
+  dropQuickLoginPinOnPasswordChange,
+  prepareQuickLoginPin,
+  storeQuickLoginPin,
+} from "@/lib/quick-login"
 
 const schema = z.object({
   token: z.string().min(20),
   password: passwordSchema,
+  // Quick login (2026-12-11): a PIN chosen on the same page, saved with the new password. Optional.
+  pin: z.string().min(1).max(12).optional(),
 })
 
 class ResetClaimFailed extends Error {}
@@ -50,6 +58,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "New password must be different" }, { status: 409 })
   }
   const passwordHash = await bcrypt.hash(data.password, 12)
+  // A PIN that cannot be used is refused before anything changes, so the link is not spent on a half-done page.
+  // Someone whose role never gets one (an administrator) simply has none saved: pinSaved says so.
+  let pin: { pinHash: string; pinLength: number } | null = null
+  if (data.pin) {
+    try {
+      pin = await prepareQuickLoginPin({ role: resetToken.user.role, pin: data.pin })
+    } catch (error) {
+      if (!(error instanceof QuickLoginPinError)) throw error
+      if (error.code !== "NOT_ALLOWED" && error.code !== "UNAVAILABLE") {
+        return NextResponse.json({ error: "Invalid PIN", code: error.code }, { status: 400 })
+      }
+    }
+  }
   try {
     await prisma.$transaction(async transaction => {
       // Conditional claim is the concurrency boundary: at most one request can
@@ -76,6 +97,7 @@ export async function POST(req: NextRequest) {
       })
       // The PIN went with the old password (quick login, 2026-12-11): it is set again after signing in with the new one.
       await dropQuickLoginPinOnPasswordChange(transaction, resetToken.userId)
+      if (pin) await storeQuickLoginPin(transaction, { userId: resetToken.userId, now, ...pin })
       const revokedCount = await revokeAllSessionsInTransaction(
         transaction,
         resetToken.userId,
@@ -101,5 +123,5 @@ export async function POST(req: NextRequest) {
   // stale legacy-account cache within its one-minute TTL.
   notePasswordChanged(resetToken.userId, now)
 
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, pinSaved: !!pin })
 }
