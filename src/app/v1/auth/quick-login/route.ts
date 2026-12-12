@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma"
 import { rateLimit } from "@/lib/rate-limit"
 import {
   attemptQuickLogin,
+  findQuickLoginTablet,
   quickLoginDigest,
   quickLoginTabletSecret,
   quickLoginTabletView,
@@ -38,12 +39,19 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 })
   const secret = quickLoginTabletSecret(req.headers)
   const ip = req.headers.get("x-forwarded-for") ?? "unknown"
-  const [byTablet, byPerson, byIp] = await Promise.all([
-    rateLimit(`quick-login-tablet:${secret ? quickLoginDigest(secret) : "none"}`, 30, 15 * 60 * 1000),
+  // Its own, larger bucket per address: a ward's tablets share one, and shift change must not use up password sign-in's.
+  const byIp = await rateLimit(`quick-login-ip:${ip}`, 300, 15 * 60 * 1000)
+  if (!byIp.allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429 })
+  // Attempts are counted against a person only on a tablet that is really registered: anyone who merely knows a
+  // user id cannot use up that person's tries and block their quick login.
+  if (!(await findQuickLoginTablet(secret))) {
+    return NextResponse.json({ error: QUICK_LOGIN_FAILURE_TEXT.UNAVAILABLE.en, code: "UNAVAILABLE" }, { status: 403 })
+  }
+  const [byTablet, byPerson] = await Promise.all([
+    rateLimit(`quick-login-tablet:${secret ? quickLoginDigest(secret) : "none"}`, 60, 15 * 60 * 1000),
     rateLimit(`quick-login-user:${parsed.data.userId}`, 15, 15 * 60 * 1000),
-    rateLimit(`login-ip:${ip}`, 50, 15 * 60 * 1000),
   ])
-  if (!byTablet.allowed || !byPerson.allowed || !byIp.allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429 })
+  if (!byTablet.allowed || !byPerson.allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429 })
 
   const attempt = await attemptQuickLogin({ tabletSecret: secret, userId: parsed.data.userId, pin: parsed.data.pin })
   if (!attempt.ok) {

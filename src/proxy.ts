@@ -11,6 +11,8 @@ const CSRF_EXEMPT = [
   "/v1/auth/password-reset/request",
   "/v1/auth/password-reset/confirm",
   "/v1/auth/verify-email/resend",
+  // A tablet redeeming its one-time code: no cookie, no session, the code is the proof (quick login, 2026-12-11).
+  "/v1/auth/quick-login/pair",
 ]
 
 function applyApiHeaders(
@@ -81,9 +83,14 @@ export default async function proxy(req: NextRequest) {
     }
   }
 
+  // The native app has no Origin to send. Its quick login answers with a token and sets no cookie, so there is
+  // nothing for a cross-site page to ride on (a browser sending this header is preflighted and still gets no cookie).
+  const nativeQuickLogin = req.nextUrl.pathname === "/v1/auth/quick-login"
+    && req.headers.get("x-lospor-client")?.trim().toLowerCase() === "native"
   if (
     req.nextUrl.pathname.startsWith("/v1/") &&
-    !CSRF_EXEMPT.includes(req.nextUrl.pathname)
+    !CSRF_EXEMPT.includes(req.nextUrl.pathname) &&
+    !nativeQuickLogin
   ) {
     // /auth/session establishes or clears an HttpOnly browser cookie and its
     // handler ignores Authorization during login. A caller must not be able to

@@ -26,7 +26,8 @@ describe.skipIf(!runPostgres)("quick login, PostgreSQL", () => {
   const nurseId = `ql-nurse-${suffix}`
   const adminId = `ql-admin-${suffix}`
   const operatorId = `ql-operator-${suffix}`
-  const people = [doctorId, nurseId, adminId, operatorId]
+  const strangerId = `ql-stranger-${suffix}`
+  const people = [doctorId, nurseId, adminId, operatorId, strangerId]
   let previousPolicy: Awaited<ReturnType<typeof prisma.quickLoginPolicy.findUnique>> = null
   let tabletId = ""
   let secret = ""
@@ -57,7 +58,7 @@ describe.skipIf(!runPostgres)("quick login, PostgreSQL", () => {
     previousPolicy = await prisma.quickLoginPolicy.findUnique({ where: { id: "local" } })
     await prisma.quickLoginPolicy.deleteMany({ where: { id: "local" } })
     const hash = await bcrypt.hash("not-used", 4)
-    for (const [id, role, firstName] of [[doctorId, "MEMBER", "Иван"], [nurseId, "MEMBER", "Мария"], [adminId, "ADMIN", "Админ"], [operatorId, "ADMIN", "Оператор"]] as const) {
+    for (const [id, role, firstName] of [[doctorId, "MEMBER", "Иван"], [nurseId, "MEMBER", "Мария"], [adminId, "ADMIN", "Админ"], [operatorId, "ADMIN", "Оператор"], [strangerId, "MEMBER", "Непознат"]] as const) {
       await prisma.user.create({
         data: { id, email: `${id}@example.test`, username: id, usernameCanonical: id.toLowerCase(), name: firstName, firstName, lastName: "Тест", passwordHash: hash, role, activatedAt: new Date() },
       })
@@ -113,7 +114,23 @@ describe.skipIf(!runPostgres)("quick login, PostgreSQL", () => {
     await expect(ql.setQuickLoginPin({ userId: adminId, role: "ADMIN", pin: "2580" })).rejects.toMatchObject({ code: "NOT_ALLOWED" })
     await prisma.quickLoginPin.create({ data: { userId: adminId, pinHash: await bcrypt.hash("2580", 4), passwordVerifiedAt: new Date() } })
     expect((await ql.quickLoginTabletView(secret)).people.map(p => p.id)).not.toContain(adminId)
-    expect((await quickLogin(adminId, "2580")).body.code).toBe("NOT_ALLOWED")
+    const refused = await quickLogin(adminId, "2580")
+    expect(refused).toMatchObject({ status: 401, body: { code: "WRONG_PIN" } }) // not told apart from any other refusal
+  })
+
+  it("answers someone this tablet does not list as a wrong PIN, uncounted, never as an error", async () => {
+    // A PIN set elsewhere, never signed in on this tablet: even the right PIN is refused, and nothing is counted.
+    await prisma.quickLoginPin.create({ data: { userId: strangerId, pinHash: await bcrypt.hash("2580", 4), passwordVerifiedAt: new Date() } })
+    expect(await quickLogin(strangerId, "2580")).toMatchObject({ status: 401, body: { code: "WRONG_PIN" } })
+    expect(await quickLogin(`nobody-${suffix}`, "2580")).toMatchObject({ status: 401, body: { code: "WRONG_PIN" } })
+    expect((await prisma.quickLoginPin.findUniqueOrThrow({ where: { userId: strangerId } })).failedAttempts).toBe(0)
+    // Listed, but not signed in here within the hospital's days: the tablet no longer offers the name, nor accepts it.
+    await prisma.quickLoginTabletUser.update({
+      where: { tabletId_userId: { tabletId, userId: doctorId } },
+      data: { lastLoginAt: new Date(Date.now() - 15 * 86_400_000) },
+    })
+    expect((await quickLogin(doctorId, "2580")).body.code).toBe("WRONG_PIN")
+    await passwordLogin(doctorId, "MEMBER", secret) // signing in there again brings the name back
   })
 
   it("signs in with name + PIN, and the next person signs the one before out", async () => {
@@ -128,6 +145,13 @@ describe.skipIf(!runPostgres)("quick login, PostgreSQL", () => {
     expect((await quickLogin(doctorId, "2580")).status).toBe(200)
     expect(await openSessions(nurseId)).toBe(0)
     expect(await prisma.auditLog.count({ where: { userId: doctorId, action: "QUICK_LOGIN", entityId: tabletId } })).toBe(2)
+  })
+
+  it("drops a PIN when the password is changed or reset", async () => {
+    await prisma.$transaction(tx => ql.dropQuickLoginPinOnPasswordChange(tx, strangerId))
+    expect(await prisma.quickLoginPin.count({ where: { userId: strangerId } })).toBe(0)
+    expect(await prisma.auditLog.count({ where: { userId: strangerId, action: "QUICK_LOGIN_PIN_REMOVE" } })).toBe(1)
+    await prisma.$transaction(tx => ql.dropQuickLoginPinOnPasswordChange(tx, strangerId)) // none left: nothing to do
   })
 
   it("refuses an unknown tablet the same way it refuses a switched-off one", async () => {

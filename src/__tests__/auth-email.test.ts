@@ -146,6 +146,7 @@ describe("account email auth flows", () => {
             updateMany: mocks.passwordResetUpdateMany,
           },
           authSession: { updateMany: mocks.authSessionUpdateMany },
+          quickLoginPin: { deleteMany: vi.fn(async () => ({ count: 0 })) },
           emailVerificationToken: {
             create: mocks.emailVerificationCreate,
             update: mocks.emailVerificationUpdate,

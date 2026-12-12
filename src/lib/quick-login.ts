@@ -164,8 +164,11 @@ export type QuickLoginAttempt =
   | { ok: false; failure: QuickLoginFailure; attemptsLeft?: number }
 
 /**
- * Check a name + PIN on a tablet. Every refusal answers the same way whether the person exists or not, and a wrong
- * PIN is counted with an atomic increment, so two guesses at once cannot both slip under the limit.
+ * Check a name + PIN on a tablet. Someone this tablet does not list (unknown, no PIN, not signed in here within the
+ * hospital's number of days, or an account that cannot sign in) is answered as a wrong PIN, uncounted, so a tablet's
+ * secret cannot be used to find out who has a PIN. For someone it does list, a lock or an overdue password is told,
+ * as the tablet lists that person anyway. A wrong PIN is counted with an atomic increment, so two guesses at once
+ * cannot both slip under the limit.
  */
 export async function attemptQuickLogin(input: { tabletSecret: string | null; userId: string; pin: string; now?: Date }): Promise<QuickLoginAttempt> {
   const now = input.now ?? new Date()
@@ -176,10 +179,16 @@ export async function attemptQuickLogin(input: { tabletSecret: string | null; us
 
   const user = await loadQuickLoginUser(input.userId)
   const pin = user?.quickLoginPin ?? null
+  const remembered = user
+    ? await prisma.quickLoginTabletUser.findUnique({
+      where: { tabletId_userId: { tabletId: tablet.id, userId: user.id } },
+      select: { lastLoginAt: true },
+    })
+    : null
+  const listed = !!remembered && remembered.lastLoginAt.getTime() >= now.getTime() - policy.recentDays * DAY_MS
   // Compare even when there is nothing to compare against, so a missing person or PIN takes the same time.
   const pinMatches = await bcrypt.compare(input.pin, pin?.pinHash ?? dummyPin())
-  if (!user || !accountCanSignIn(user)) return { ok: false, failure: "NOT_ALLOWED" }
-  if (!pin) return { ok: false, failure: "NO_PIN" }
+  if (!user || !pin || !listed || !accountCanSignIn(user)) return { ok: false, failure: "WRONG_PIN" }
   if (pin.lockedAt) return { ok: false, failure: "LOCKED" }
   if (quickLoginPasswordDue(pin.passwordVerifiedAt, policy, now)) return { ok: false, failure: "PASSWORD_DUE" }
 
@@ -254,6 +263,15 @@ export async function setQuickLoginPin(input: { userId: string; role: string; pi
     })
     await logAuditInTransaction(tx, input.userId, "QUICK_LOGIN_PIN_SET", input.userId, { pinLength: policy.pinLength })
   })
+}
+
+/**
+ * A password was changed or reset: the PIN that went with the old one stops working, and the person sets a new one
+ * after signing in with the new password. Called inside the transaction that changes the password.
+ */
+export async function dropQuickLoginPinOnPasswordChange(tx: Prisma.TransactionClient, userId: string): Promise<void> {
+  const removed = await tx.quickLoginPin.deleteMany({ where: { userId } })
+  if (removed.count > 0) await logAuditInTransaction(tx, userId, "QUICK_LOGIN_PIN_REMOVE", userId, { reason: "password changed" })
 }
 
 export async function removeQuickLoginPin(userId: string): Promise<boolean> {

@@ -8,6 +8,7 @@ import { passwordSchema } from "@/lib/password-policy"
 import { revokeAllSessionsInTransaction } from "@/lib/auth-sessions"
 import { logAuditInTransaction } from "@/lib/audit"
 import { publicEmailAuthenticationRefusal } from "@/lib/deployment-capabilities"
+import { dropQuickLoginPinOnPasswordChange } from "@/lib/quick-login"
 
 const schema = z.object({
   token: z.string().min(20),
@@ -73,6 +74,8 @@ export async function POST(req: NextRequest) {
         where: { userId: resetToken.userId, usedAt: null },
         data: { usedAt: now },
       })
+      // The PIN went with the old password (quick login, 2026-12-11): it is set again after signing in with the new one.
+      await dropQuickLoginPinOnPasswordChange(transaction, resetToken.userId)
       const revokedCount = await revokeAllSessionsInTransaction(
         transaction,
         resetToken.userId,
