@@ -307,7 +307,7 @@ export async function setQuickLoginPin(input: { userId: string; role: string; pi
  */
 export async function dropQuickLoginPinOnPasswordChange(tx: Prisma.TransactionClient, userId: string): Promise<void> {
   const removed = await tx.quickLoginPin.deleteMany({ where: { userId } })
-  if (removed.count > 0) await logAuditInTransaction(tx, userId, "QUICK_LOGIN_PIN_REMOVE", userId, { reason: "password changed" })
+  if (removed.count > 0) await logAuditInTransaction(tx, userId, "QUICK_LOGIN_PIN_REMOVE", userId, { cause: "password changed" })
 }
 
 export async function removeQuickLoginPin(userId: string): Promise<boolean> {

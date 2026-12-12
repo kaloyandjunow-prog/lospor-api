@@ -1,5 +1,15 @@
 # Changelog - LOSPOR API
 
+## [10.15.1] - 2026-12-13
+
+A patch of the API only. Core stays at 10.15.0.
+
+### Fixed
+
+- **A hospital appliance could not change or reset the password of someone who has a quick-login PIN.** The note written
+  when the PIN goes with the old password used a key the hospital's audit refuses, and a refused audit row stops the
+  password change. The key is renamed; the cloud was not affected.
+
 ## [10.15.0] - 2026-12-12
 
 Released with Core 10.15.0, Web 10.15.0 and PWA 10.15.0. **Two migrations**, additive only
