@@ -19,6 +19,14 @@ Released with Core 10.15.0, Web 10.15.0 and PWA 10.15.0. **Two migrations**, add
 
 ### Changed
 
+- **Changing the PIN length removes everyone's PIN** (a PIN is stored only as a hash, so one made under another length could
+  never match). People choose a new one in Settings after their next password sign-in; the audit row says how many went.
+- Quick-login tries are counted before they can succeed, so a burst of guesses cannot get past the limit or a lock.
+  A tablet's pairing has a wider limit per address (30 per 15 minutes) and a cap for the whole hospital (120), because
+  traffic through the tunnel shares one address.
+- The activity answer is read in the database instead of in memory, and carries a `revision`. Clients send it back as
+  `?rev=`, so a change that only became visible late is not missed; older clients keep using `?since=`.
+- Changing the editing-cues policy is filed under Security in the audit log.
 - A password change or reset removes the PIN that went with the old password.
 - Presence ends at once when a screen is hidden or put to sleep, instead of after its heartbeat lapses.
 
