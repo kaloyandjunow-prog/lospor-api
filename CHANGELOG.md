@@ -1,5 +1,27 @@
 # Changelog - LOSPOR API
 
+## [10.15.0] - 2026-12-12
+
+Released with Core 10.15.0, Web 10.15.0 and PWA 10.15.0. **Two migrations**, additive only
+(`20261213120000_quick_login`, `20261214120000_case_activity`).
+
+### Added
+
+- **Quick login on registered tablets.** A hospital switches it on (it is off, and absent in the cloud). A tablet is
+  registered with a one-time code (30 minutes), keeps a secret only it holds, and people who signed in there with their
+  password sign in again with name and PIN. Wrong PINs lock the PIN until the full password; the PIN expires with the
+  password (30 days by default); removing a tablet or switching the feature off signs everyone out of it. New routes
+  `/v1/auth/quick-login` (names and sign-in), `/v1/auth/quick-login/pair` and `/v1/user/quick-login-pin`, all audited.
+- **A PIN can be chosen with the new password** on the set-password page (`pin` on password-reset confirm); a refused PIN
+  leaves the link unspent.
+- **Editing cues.** The presence and activity routes tell a screen who is in the case, where, and who entered or changed
+  what and when, only while the hospital has the cues on.
+
+### Changed
+
+- A password change or reset removes the PIN that went with the old password.
+- Presence ends at once when a screen is hidden or put to sleep, instead of after its heartbeat lapses.
+
 ## [10.14.0] - 2026-12-11
 
 Released with Core 10.14.0, Web 10.14.0 and PWA 10.14.0. **One migration**, additive only
