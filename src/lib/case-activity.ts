@@ -83,7 +83,7 @@ export async function readCaseActivity(caseId: string, readerId: string, since?:
   // Only what the answer needs, aggregated in the database: the first version of each entry (who entered it), the
   // newest later version (who changed it), and the newest change of each field. A long case has thousands of rows and
   // every open screen asks every few seconds, so the history itself is never read.
-  const [firsts, lasts, latestFields] = await Promise.all([
+  const [firsts, lasts, others, latestFields] = await Promise.all([
     db.$queryRaw<{ logicalId: string; userId: string | null; createdAt: Date }[]>`
       SELECT DISTINCT ON ("logicalId") "logicalId", "userId", "createdAt"
       FROM "CaseEvent" WHERE "caseId" = ${caseId} AND "logicalId" <> ''
@@ -92,6 +92,17 @@ export async function readCaseActivity(caseId: string, readerId: string, since?:
       SELECT DISTINCT ON ("logicalId") "logicalId", "userId", "createdAt"
       FROM "CaseEvent" WHERE "caseId" = ${caseId} AND "logicalId" <> '' AND "version" > 1
       ORDER BY "logicalId", "version" DESC`,
+    // The newest version by someone other than the person who entered the entry: their change is the news, even if
+    // the creator touched the entry again afterwards.
+    db.$queryRaw<{ logicalId: string; userId: string | null; createdAt: Date }[]>`
+      SELECT DISTINCT ON (e."logicalId") e."logicalId", e."userId", e."createdAt"
+      FROM "CaseEvent" e
+      JOIN (
+        SELECT DISTINCT ON ("logicalId") "logicalId", "userId" FROM "CaseEvent"
+        WHERE "caseId" = ${caseId} AND "logicalId" <> '' ORDER BY "logicalId", "version" ASC
+      ) f ON f."logicalId" = e."logicalId"
+      WHERE e."caseId" = ${caseId} AND e."version" > 1 AND e."userId" IS DISTINCT FROM f."userId"
+      ORDER BY e."logicalId", e."version" DESC`,
     db.$queryRaw<{ section: string; field: string; userId: string; at: Date }[]>`
       SELECT DISTINCT ON ("section", "field") "section", "field", "userId", "at"
       FROM "CaseFieldChange" WHERE "caseId" = ${caseId} AND "section" IN ('preop', 'postop')
@@ -105,12 +116,14 @@ export async function readCaseActivity(caseId: string, readerId: string, since?:
     entries[row.logicalId] = { addedBy: row.userId, addedAt: row.createdAt.toISOString(), changedBy: null, changedAt: null }
     if (row.userId) userIds.add(row.userId)
   }
+  const byOthers = new Map(others.map(row => [row.logicalId, row]))
   for (const row of lasts) {
     const known = entries[row.logicalId]
     if (!known) continue
-    known.changedBy = row.userId
-    known.changedAt = row.createdAt.toISOString()
-    if (row.userId) userIds.add(row.userId)
+    const shown = byOthers.get(row.logicalId) ?? row
+    known.changedBy = shown.userId
+    known.changedAt = shown.createdAt.toISOString()
+    if (shown.userId) userIds.add(shown.userId)
   }
   // A later version by the person who entered it, straight after, is still their entry: no "changed by" line.
   for (const entry of Object.values(entries)) {

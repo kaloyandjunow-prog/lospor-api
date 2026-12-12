@@ -106,6 +106,15 @@ describe.skipIf(!runPostgres)("editing cues, PostgreSQL", () => {
     expect(second.fields["preop.asaScore"]?.by).toBe(nurseId)
   })
 
+  it("keeps a colleague's change as the news when the person who entered the entry touches it again", async () => {
+    const mine = { id: `own-${suffix}`, ts: "2026-12-12T08:20:00.000Z", type: "drug" as const, name: "Fentanyl", dose: "100", unit: "mcg" }
+    await prisma.$transaction(tx => events.addEvent(tx, caseId, doctorId, mine, "test"))
+    await prisma.$transaction(tx => events.addEvent(tx, caseId, nurseId, { ...mine, dose: "50" }, "test"))
+    await prisma.$transaction(tx => events.addEvent(tx, caseId, doctorId, { ...mine, dose: "75" }, "test"))
+    const answer = await activity.readCaseActivity(caseId, doctorId) as CaseActivity
+    expect(answer.entries[mine.id]).toMatchObject({ addedBy: doctorId, changedBy: nurseId })
+  })
+
   it("switched off again, forgets where everyone was and tells nothing", async () => {
     await activity.writeCaseActivityPolicy({ enabled: false }, doctorId)
     expect(await prisma.casePresence.count({ where: { caseId, section: { not: null } } })).toBe(0)
