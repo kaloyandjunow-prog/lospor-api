@@ -1,6 +1,6 @@
 import { CORS_REQUEST_HEADERS_VALUE } from "@lospor/core/sync"
 
-const API_REQUEST_HEADERS = `${CORS_REQUEST_HEADERS_VALUE}, X-Lospor-Client, X-Lospor-Client-Version`
+const API_REQUEST_HEADERS = `${CORS_REQUEST_HEADERS_VALUE}, X-Lospor-Client, X-Lospor-Client-Version, X-Lospor-Tablet`
 
 function allowlist(): string[] {
   const list = process.env.CORS_ALLOW_ORIGINS?.split(",").map(origin => origin.trim()).filter(Boolean) ?? []

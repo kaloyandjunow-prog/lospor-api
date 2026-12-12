@@ -2,8 +2,9 @@
 // adult's assignment leaves as the children's does, under LOSPOR:ADULT_NPO_*
 // (concept LOSPOR:ADULT_NPO_HOURS). An emergency records the last intake of
 // each kind instead of an order: LOINC 67517-3 at the moment of the intake,
-// or the answer Unknown. The ticked aspiration-risk factors leave as SNOMED
-// 371736008, one row each. Additive: no earlier case holds any of them.
+// or the answer Unknown. The aspiration-risk factors are read from the record
+// (medications, diagnoses, pregnancy) and are not stored or exported. Additive:
+// no earlier case holds any of them.
 //
 // 4.13.0 (10.6.0) changes no column. A hospital can now make the preoperative
 // blood pressure, heart rate and respiratory rate optional before theatre --

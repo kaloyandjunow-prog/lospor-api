@@ -59,6 +59,8 @@ model User {
   clinicalOverridesProposed     InstitutionClinicalRuleOverride[]    @relation("ClinicalRuleProposer")
   passwordResetTokens           PasswordResetToken[]
   authSessions                  AuthSession[]
+  quickLoginPin                 QuickLoginPin?
+  quickLoginTablets             QuickLoginTabletUser[]
   mfaLoginChallenges            MfaLoginChallenge[]
   mfaRecoveryCodes              MfaRecoveryCode[]
   legalAcceptances              LegalAcceptance[]
@@ -145,9 +147,71 @@ model AuthSession {
   expiresAt     DateTime
   revokedAt     DateTime?
   revokedReason String?
+  /// The registered tablet this session was opened on (quick login, 2026-12-11): the next person who signs in
+  /// there ends it, and removing the tablet ends it.
+  quickLoginTabletId String?
+  quickLoginTablet   QuickLoginTablet? @relation(fields: [quickLoginTabletId], references: [id], onDelete: SetNull)
 
   @@index([userId, revokedAt, expiresAt])
   @@index([expiresAt])
+  @@index([quickLoginTabletId, revokedAt])
+}
+
+/// Quick login on registered tablets (2026-12-11). One row, id "local"; absent = off. Set by the hospital Status.
+model QuickLoginPolicy {
+  id                String   @id
+  enabled           Boolean  @default(false)
+  pinLength         Int      @default(4)
+  maxAttempts       Int      @default(5)
+  passwordEveryDays Int      @default(30)
+  recentDays        Int      @default(14)
+  idleLogoutMinutes Int?
+  changedAt         DateTime @default(now())
+  changedById       String?
+}
+
+/// A tablet the hospital registered for quick login. Only SHA-256 digests of its secret and of its one-time
+/// pairing code are kept.
+model QuickLoginTablet {
+  id                String                 @id @default(cuid())
+  name              String
+  secretDigest      String?                @unique
+  pairingCodeDigest String?                @unique
+  pairingExpiresAt  DateTime?
+  pairedAt          DateTime?
+  lastUsedAt        DateTime?
+  revokedAt         DateTime?
+  createdAt         DateTime               @default(now())
+  createdById       String?
+  users             QuickLoginTabletUser[]
+  sessions          AuthSession[]
+
+  @@index([revokedAt])
+}
+
+/// Who signed in on a tablet with their password, and when last: the names the tablet offers.
+model QuickLoginTabletUser {
+  tabletId    String
+  tablet      QuickLoginTablet @relation(fields: [tabletId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastLoginAt DateTime
+
+  @@id([tabletId, userId])
+  @@index([tabletId, lastLoginAt])
+  @@index([userId])
+}
+
+/// A person's quick-login PIN (bcrypt), the wrong tries in a row, and when they last used their full password.
+model QuickLoginPin {
+  userId             String    @id
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pinHash            String
+  failedAttempts     Int       @default(0)
+  lockedAt           DateTime?
+  passwordVerifiedAt DateTime
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 }
 
 /// Short-lived, one-use second-factor continuation created only after a
@@ -443,6 +507,8 @@ model CasePresence {
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   deviceId String
   seenAt   DateTime
+  /// Where in the case this screen is ("preop:airway"), while editing cues are on (10.15.0).
+  section  String?
 
   @@id([caseId, userId, deviceId])
   @@index([caseId, seenAt])
@@ -470,6 +536,14 @@ model TheatreNurseShift {
 model IndicatorPolicy {
   id        String   @id @default("local")
   config    Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Who is editing what (10.15.0): switched on in Status. One row; absent means
+/// off, which is the cloud version, where a case has one editor at a time.
+model CaseActivityPolicy {
+  id        String   @id @default("local")
+  enabled   Boolean  @default(false)
   updatedAt DateTime @updatedAt
 }
 
@@ -1387,7 +1461,6 @@ model PreoperativeAssessment {
   fastingIntake      Json @default("[]")
   /// An emergency whose last intake nobody knows (10.14.0).
   fastingIntakeUnknown Boolean?
-  /// The ticked aspiration-risk factors (10.14.0): Core fasting AspirationRiskFactor keys.
   /// The anaesthesia planned at the preop visit (optional): Core PlannedAnaesthesia
   /// (techniques, airway devices and instruments, lines, postop ventilation).
   plannedAnaesthesia Json @default("{}")

@@ -37,6 +37,7 @@ export type AuthSessionMinAggregateOutputType = {
   expiresAt: Date | null
   revokedAt: Date | null
   revokedReason: string | null
+  quickLoginTabletId: string | null
 }
 
 export type AuthSessionMaxAggregateOutputType = {
@@ -49,6 +50,7 @@ export type AuthSessionMaxAggregateOutputType = {
   expiresAt: Date | null
   revokedAt: Date | null
   revokedReason: string | null
+  quickLoginTabletId: string | null
 }
 
 export type AuthSessionCountAggregateOutputType = {
@@ -61,6 +63,7 @@ export type AuthSessionCountAggregateOutputType = {
   expiresAt: number
   revokedAt: number
   revokedReason: number
+  quickLoginTabletId: number
   _all: number
 }
 
@@ -75,6 +78,7 @@ export type AuthSessionMinAggregateInputType = {
   expiresAt?: true
   revokedAt?: true
   revokedReason?: true
+  quickLoginTabletId?: true
 }
 
 export type AuthSessionMaxAggregateInputType = {
@@ -87,6 +91,7 @@ export type AuthSessionMaxAggregateInputType = {
   expiresAt?: true
   revokedAt?: true
   revokedReason?: true
+  quickLoginTabletId?: true
 }
 
 export type AuthSessionCountAggregateInputType = {
@@ -99,6 +104,7 @@ export type AuthSessionCountAggregateInputType = {
   expiresAt?: true
   revokedAt?: true
   revokedReason?: true
+  quickLoginTabletId?: true
   _all?: true
 }
 
@@ -184,6 +190,7 @@ export type AuthSessionGroupByOutputType = {
   expiresAt: Date
   revokedAt: Date | null
   revokedReason: string | null
+  quickLoginTabletId: string | null
   _count: AuthSessionCountAggregateOutputType | null
   _min: AuthSessionMinAggregateOutputType | null
   _max: AuthSessionMaxAggregateOutputType | null
@@ -217,7 +224,9 @@ export type AuthSessionWhereInput = {
   expiresAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"AuthSession"> | Date | string | null
   revokedReason?: Prisma.StringNullableFilter<"AuthSession"> | string | null
+  quickLoginTabletId?: Prisma.StringNullableFilter<"AuthSession"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  quickLoginTablet?: Prisma.XOR<Prisma.QuickLoginTabletNullableScalarRelationFilter, Prisma.QuickLoginTabletWhereInput> | null
 }
 
 export type AuthSessionOrderByWithRelationInput = {
@@ -230,7 +239,9 @@ export type AuthSessionOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   revokedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  quickLoginTabletId?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  quickLoginTablet?: Prisma.QuickLoginTabletOrderByWithRelationInput
 }
 
 export type AuthSessionWhereUniqueInput = Prisma.AtLeast<{
@@ -246,7 +257,9 @@ export type AuthSessionWhereUniqueInput = Prisma.AtLeast<{
   expiresAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"AuthSession"> | Date | string | null
   revokedReason?: Prisma.StringNullableFilter<"AuthSession"> | string | null
+  quickLoginTabletId?: Prisma.StringNullableFilter<"AuthSession"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  quickLoginTablet?: Prisma.XOR<Prisma.QuickLoginTabletNullableScalarRelationFilter, Prisma.QuickLoginTabletWhereInput> | null
 }, "jti">
 
 export type AuthSessionOrderByWithAggregationInput = {
@@ -259,6 +272,7 @@ export type AuthSessionOrderByWithAggregationInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   revokedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  quickLoginTabletId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AuthSessionCountOrderByAggregateInput
   _max?: Prisma.AuthSessionMaxOrderByAggregateInput
   _min?: Prisma.AuthSessionMinOrderByAggregateInput
@@ -277,6 +291,7 @@ export type AuthSessionScalarWhereWithAggregatesInput = {
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"AuthSession"> | Date | string
   revokedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AuthSession"> | Date | string | null
   revokedReason?: Prisma.StringNullableWithAggregatesFilter<"AuthSession"> | string | null
+  quickLoginTabletId?: Prisma.StringNullableWithAggregatesFilter<"AuthSession"> | string | null
 }
 
 export type AuthSessionCreateInput = {
@@ -289,6 +304,7 @@ export type AuthSessionCreateInput = {
   revokedAt?: Date | string | null
   revokedReason?: string | null
   user: Prisma.UserCreateNestedOneWithoutAuthSessionsInput
+  quickLoginTablet?: Prisma.QuickLoginTabletCreateNestedOneWithoutSessionsInput
 }
 
 export type AuthSessionUncheckedCreateInput = {
@@ -301,6 +317,7 @@ export type AuthSessionUncheckedCreateInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedReason?: string | null
+  quickLoginTabletId?: string | null
 }
 
 export type AuthSessionUpdateInput = {
@@ -313,6 +330,7 @@ export type AuthSessionUpdateInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAuthSessionsNestedInput
+  quickLoginTablet?: Prisma.QuickLoginTabletUpdateOneWithoutSessionsNestedInput
 }
 
 export type AuthSessionUncheckedUpdateInput = {
@@ -325,6 +343,7 @@ export type AuthSessionUncheckedUpdateInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quickLoginTabletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AuthSessionCreateManyInput = {
@@ -337,6 +356,7 @@ export type AuthSessionCreateManyInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedReason?: string | null
+  quickLoginTabletId?: string | null
 }
 
 export type AuthSessionUpdateManyMutationInput = {
@@ -360,6 +380,7 @@ export type AuthSessionUncheckedUpdateManyInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quickLoginTabletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AuthSessionListRelationFilter = {
@@ -382,6 +403,7 @@ export type AuthSessionCountOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   revokedReason?: Prisma.SortOrder
+  quickLoginTabletId?: Prisma.SortOrder
 }
 
 export type AuthSessionMaxOrderByAggregateInput = {
@@ -394,6 +416,7 @@ export type AuthSessionMaxOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   revokedReason?: Prisma.SortOrder
+  quickLoginTabletId?: Prisma.SortOrder
 }
 
 export type AuthSessionMinOrderByAggregateInput = {
@@ -406,6 +429,7 @@ export type AuthSessionMinOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   revokedReason?: Prisma.SortOrder
+  quickLoginTabletId?: Prisma.SortOrder
 }
 
 export type AuthSessionCreateNestedManyWithoutUserInput = {
@@ -454,6 +478,48 @@ export type EnumAuthSessionClientTypeFieldUpdateOperationsInput = {
   set?: $Enums.AuthSessionClientType
 }
 
+export type AuthSessionCreateNestedManyWithoutQuickLoginTabletInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutQuickLoginTabletInput, Prisma.AuthSessionUncheckedCreateWithoutQuickLoginTabletInput> | Prisma.AuthSessionCreateWithoutQuickLoginTabletInput[] | Prisma.AuthSessionUncheckedCreateWithoutQuickLoginTabletInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutQuickLoginTabletInput | Prisma.AuthSessionCreateOrConnectWithoutQuickLoginTabletInput[]
+  createMany?: Prisma.AuthSessionCreateManyQuickLoginTabletInputEnvelope
+  connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+}
+
+export type AuthSessionUncheckedCreateNestedManyWithoutQuickLoginTabletInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutQuickLoginTabletInput, Prisma.AuthSessionUncheckedCreateWithoutQuickLoginTabletInput> | Prisma.AuthSessionCreateWithoutQuickLoginTabletInput[] | Prisma.AuthSessionUncheckedCreateWithoutQuickLoginTabletInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutQuickLoginTabletInput | Prisma.AuthSessionCreateOrConnectWithoutQuickLoginTabletInput[]
+  createMany?: Prisma.AuthSessionCreateManyQuickLoginTabletInputEnvelope
+  connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+}
+
+export type AuthSessionUpdateManyWithoutQuickLoginTabletNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutQuickLoginTabletInput, Prisma.AuthSessionUncheckedCreateWithoutQuickLoginTabletInput> | Prisma.AuthSessionCreateWithoutQuickLoginTabletInput[] | Prisma.AuthSessionUncheckedCreateWithoutQuickLoginTabletInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutQuickLoginTabletInput | Prisma.AuthSessionCreateOrConnectWithoutQuickLoginTabletInput[]
+  upsert?: Prisma.AuthSessionUpsertWithWhereUniqueWithoutQuickLoginTabletInput | Prisma.AuthSessionUpsertWithWhereUniqueWithoutQuickLoginTabletInput[]
+  createMany?: Prisma.AuthSessionCreateManyQuickLoginTabletInputEnvelope
+  set?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  disconnect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  delete?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  update?: Prisma.AuthSessionUpdateWithWhereUniqueWithoutQuickLoginTabletInput | Prisma.AuthSessionUpdateWithWhereUniqueWithoutQuickLoginTabletInput[]
+  updateMany?: Prisma.AuthSessionUpdateManyWithWhereWithoutQuickLoginTabletInput | Prisma.AuthSessionUpdateManyWithWhereWithoutQuickLoginTabletInput[]
+  deleteMany?: Prisma.AuthSessionScalarWhereInput | Prisma.AuthSessionScalarWhereInput[]
+}
+
+export type AuthSessionUncheckedUpdateManyWithoutQuickLoginTabletNestedInput = {
+  create?: Prisma.XOR<Prisma.AuthSessionCreateWithoutQuickLoginTabletInput, Prisma.AuthSessionUncheckedCreateWithoutQuickLoginTabletInput> | Prisma.AuthSessionCreateWithoutQuickLoginTabletInput[] | Prisma.AuthSessionUncheckedCreateWithoutQuickLoginTabletInput[]
+  connectOrCreate?: Prisma.AuthSessionCreateOrConnectWithoutQuickLoginTabletInput | Prisma.AuthSessionCreateOrConnectWithoutQuickLoginTabletInput[]
+  upsert?: Prisma.AuthSessionUpsertWithWhereUniqueWithoutQuickLoginTabletInput | Prisma.AuthSessionUpsertWithWhereUniqueWithoutQuickLoginTabletInput[]
+  createMany?: Prisma.AuthSessionCreateManyQuickLoginTabletInputEnvelope
+  set?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  disconnect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  delete?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  connect?: Prisma.AuthSessionWhereUniqueInput | Prisma.AuthSessionWhereUniqueInput[]
+  update?: Prisma.AuthSessionUpdateWithWhereUniqueWithoutQuickLoginTabletInput | Prisma.AuthSessionUpdateWithWhereUniqueWithoutQuickLoginTabletInput[]
+  updateMany?: Prisma.AuthSessionUpdateManyWithWhereWithoutQuickLoginTabletInput | Prisma.AuthSessionUpdateManyWithWhereWithoutQuickLoginTabletInput[]
+  deleteMany?: Prisma.AuthSessionScalarWhereInput | Prisma.AuthSessionScalarWhereInput[]
+}
+
 export type AuthSessionCreateWithoutUserInput = {
   jti: string
   clientType: $Enums.AuthSessionClientType
@@ -463,6 +529,7 @@ export type AuthSessionCreateWithoutUserInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedReason?: string | null
+  quickLoginTablet?: Prisma.QuickLoginTabletCreateNestedOneWithoutSessionsInput
 }
 
 export type AuthSessionUncheckedCreateWithoutUserInput = {
@@ -474,6 +541,7 @@ export type AuthSessionUncheckedCreateWithoutUserInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedReason?: string | null
+  quickLoginTabletId?: string | null
 }
 
 export type AuthSessionCreateOrConnectWithoutUserInput = {
@@ -515,6 +583,57 @@ export type AuthSessionScalarWhereInput = {
   expiresAt?: Prisma.DateTimeFilter<"AuthSession"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"AuthSession"> | Date | string | null
   revokedReason?: Prisma.StringNullableFilter<"AuthSession"> | string | null
+  quickLoginTabletId?: Prisma.StringNullableFilter<"AuthSession"> | string | null
+}
+
+export type AuthSessionCreateWithoutQuickLoginTabletInput = {
+  jti: string
+  clientType: $Enums.AuthSessionClientType
+  deviceLabel: string
+  issuedAt?: Date | string
+  lastSeenAt?: Date | string
+  expiresAt: Date | string
+  revokedAt?: Date | string | null
+  revokedReason?: string | null
+  user: Prisma.UserCreateNestedOneWithoutAuthSessionsInput
+}
+
+export type AuthSessionUncheckedCreateWithoutQuickLoginTabletInput = {
+  jti: string
+  userId: string
+  clientType: $Enums.AuthSessionClientType
+  deviceLabel: string
+  issuedAt?: Date | string
+  lastSeenAt?: Date | string
+  expiresAt: Date | string
+  revokedAt?: Date | string | null
+  revokedReason?: string | null
+}
+
+export type AuthSessionCreateOrConnectWithoutQuickLoginTabletInput = {
+  where: Prisma.AuthSessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutQuickLoginTabletInput, Prisma.AuthSessionUncheckedCreateWithoutQuickLoginTabletInput>
+}
+
+export type AuthSessionCreateManyQuickLoginTabletInputEnvelope = {
+  data: Prisma.AuthSessionCreateManyQuickLoginTabletInput | Prisma.AuthSessionCreateManyQuickLoginTabletInput[]
+  skipDuplicates?: boolean
+}
+
+export type AuthSessionUpsertWithWhereUniqueWithoutQuickLoginTabletInput = {
+  where: Prisma.AuthSessionWhereUniqueInput
+  update: Prisma.XOR<Prisma.AuthSessionUpdateWithoutQuickLoginTabletInput, Prisma.AuthSessionUncheckedUpdateWithoutQuickLoginTabletInput>
+  create: Prisma.XOR<Prisma.AuthSessionCreateWithoutQuickLoginTabletInput, Prisma.AuthSessionUncheckedCreateWithoutQuickLoginTabletInput>
+}
+
+export type AuthSessionUpdateWithWhereUniqueWithoutQuickLoginTabletInput = {
+  where: Prisma.AuthSessionWhereUniqueInput
+  data: Prisma.XOR<Prisma.AuthSessionUpdateWithoutQuickLoginTabletInput, Prisma.AuthSessionUncheckedUpdateWithoutQuickLoginTabletInput>
+}
+
+export type AuthSessionUpdateManyWithWhereWithoutQuickLoginTabletInput = {
+  where: Prisma.AuthSessionScalarWhereInput
+  data: Prisma.XOR<Prisma.AuthSessionUpdateManyMutationInput, Prisma.AuthSessionUncheckedUpdateManyWithoutQuickLoginTabletInput>
 }
 
 export type AuthSessionCreateManyUserInput = {
@@ -526,6 +645,7 @@ export type AuthSessionCreateManyUserInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   revokedReason?: string | null
+  quickLoginTabletId?: string | null
 }
 
 export type AuthSessionUpdateWithoutUserInput = {
@@ -537,6 +657,7 @@ export type AuthSessionUpdateWithoutUserInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quickLoginTablet?: Prisma.QuickLoginTabletUpdateOneWithoutSessionsNestedInput
 }
 
 export type AuthSessionUncheckedUpdateWithoutUserInput = {
@@ -548,10 +669,60 @@ export type AuthSessionUncheckedUpdateWithoutUserInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quickLoginTabletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AuthSessionUncheckedUpdateManyWithoutUserInput = {
   jti?: Prisma.StringFieldUpdateOperationsInput | string
+  clientType?: Prisma.EnumAuthSessionClientTypeFieldUpdateOperationsInput | $Enums.AuthSessionClientType
+  deviceLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quickLoginTabletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type AuthSessionCreateManyQuickLoginTabletInput = {
+  jti: string
+  userId: string
+  clientType: $Enums.AuthSessionClientType
+  deviceLabel: string
+  issuedAt?: Date | string
+  lastSeenAt?: Date | string
+  expiresAt: Date | string
+  revokedAt?: Date | string | null
+  revokedReason?: string | null
+}
+
+export type AuthSessionUpdateWithoutQuickLoginTabletInput = {
+  jti?: Prisma.StringFieldUpdateOperationsInput | string
+  clientType?: Prisma.EnumAuthSessionClientTypeFieldUpdateOperationsInput | $Enums.AuthSessionClientType
+  deviceLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutAuthSessionsNestedInput
+}
+
+export type AuthSessionUncheckedUpdateWithoutQuickLoginTabletInput = {
+  jti?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  clientType?: Prisma.EnumAuthSessionClientTypeFieldUpdateOperationsInput | $Enums.AuthSessionClientType
+  deviceLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastSeenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type AuthSessionUncheckedUpdateManyWithoutQuickLoginTabletInput = {
+  jti?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   clientType?: Prisma.EnumAuthSessionClientTypeFieldUpdateOperationsInput | $Enums.AuthSessionClientType
   deviceLabel?: Prisma.StringFieldUpdateOperationsInput | string
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -573,7 +744,9 @@ export type AuthSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   expiresAt?: boolean
   revokedAt?: boolean
   revokedReason?: boolean
+  quickLoginTabletId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  quickLoginTablet?: boolean | Prisma.AuthSession$quickLoginTabletArgs<ExtArgs>
 }, ExtArgs["result"]["authSession"]>
 
 export type AuthSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -586,7 +759,9 @@ export type AuthSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   expiresAt?: boolean
   revokedAt?: boolean
   revokedReason?: boolean
+  quickLoginTabletId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  quickLoginTablet?: boolean | Prisma.AuthSession$quickLoginTabletArgs<ExtArgs>
 }, ExtArgs["result"]["authSession"]>
 
 export type AuthSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -599,7 +774,9 @@ export type AuthSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   expiresAt?: boolean
   revokedAt?: boolean
   revokedReason?: boolean
+  quickLoginTabletId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  quickLoginTablet?: boolean | Prisma.AuthSession$quickLoginTabletArgs<ExtArgs>
 }, ExtArgs["result"]["authSession"]>
 
 export type AuthSessionSelectScalar = {
@@ -612,23 +789,28 @@ export type AuthSessionSelectScalar = {
   expiresAt?: boolean
   revokedAt?: boolean
   revokedReason?: boolean
+  quickLoginTabletId?: boolean
 }
 
-export type AuthSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"jti" | "userId" | "clientType" | "deviceLabel" | "issuedAt" | "lastSeenAt" | "expiresAt" | "revokedAt" | "revokedReason", ExtArgs["result"]["authSession"]>
+export type AuthSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"jti" | "userId" | "clientType" | "deviceLabel" | "issuedAt" | "lastSeenAt" | "expiresAt" | "revokedAt" | "revokedReason" | "quickLoginTabletId", ExtArgs["result"]["authSession"]>
 export type AuthSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  quickLoginTablet?: boolean | Prisma.AuthSession$quickLoginTabletArgs<ExtArgs>
 }
 export type AuthSessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  quickLoginTablet?: boolean | Prisma.AuthSession$quickLoginTabletArgs<ExtArgs>
 }
 export type AuthSessionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  quickLoginTablet?: boolean | Prisma.AuthSession$quickLoginTabletArgs<ExtArgs>
 }
 
 export type $AuthSessionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AuthSession"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    quickLoginTablet: Prisma.$QuickLoginTabletPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     jti: string
@@ -640,6 +822,11 @@ export type $AuthSessionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     expiresAt: Date
     revokedAt: Date | null
     revokedReason: string | null
+    /**
+     * The registered tablet this session was opened on (quick login, 2026-12-11): the next person who signs in
+     * there ends it, and removing the tablet ends it.
+     */
+    quickLoginTabletId: string | null
   }, ExtArgs["result"]["authSession"]>
   composites: {}
 }
@@ -1035,6 +1222,7 @@ readonly fields: AuthSessionFieldRefs;
 export interface Prisma__AuthSessionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  quickLoginTablet<T extends Prisma.AuthSession$quickLoginTabletArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuthSession$quickLoginTabletArgs<ExtArgs>>): Prisma.Prisma__QuickLoginTabletClient<runtime.Types.Result.GetResult<Prisma.$QuickLoginTabletPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1073,6 +1261,7 @@ export interface AuthSessionFieldRefs {
   readonly expiresAt: Prisma.FieldRef<"AuthSession", 'DateTime'>
   readonly revokedAt: Prisma.FieldRef<"AuthSession", 'DateTime'>
   readonly revokedReason: Prisma.FieldRef<"AuthSession", 'String'>
+  readonly quickLoginTabletId: Prisma.FieldRef<"AuthSession", 'String'>
 }
     
 
@@ -1471,6 +1660,25 @@ export type AuthSessionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many AuthSessions to delete.
    */
   limit?: number
+}
+
+/**
+ * AuthSession.quickLoginTablet
+ */
+export type AuthSession$quickLoginTabletArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuickLoginTablet
+   */
+  select?: Prisma.QuickLoginTabletSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuickLoginTablet
+   */
+  omit?: Prisma.QuickLoginTabletOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuickLoginTabletInclude<ExtArgs> | null
+  where?: Prisma.QuickLoginTabletWhereInput
 }
 
 /**
