@@ -23,6 +23,8 @@ export async function createAuthSessionInTransaction(
     deviceLabel: string
     issuedAt: Date
     expiresAt: Date
+    /** The registered tablet it was opened on (quick login), so the next person there ends it. */
+    quickLoginTabletId?: string | null
   },
 ): Promise<void> {
   await db.authSession.create({ data: input })

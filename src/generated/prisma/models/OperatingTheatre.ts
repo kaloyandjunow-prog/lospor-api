@@ -413,10 +413,6 @@ export type OperatingTheatreUpdateOneWithoutCasesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OperatingTheatreUpdateToOneWithWhereWithoutCasesInput, Prisma.OperatingTheatreUpdateWithoutCasesInput>, Prisma.OperatingTheatreUncheckedUpdateWithoutCasesInput>
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type OperatingTheatreCreateNestedOneWithoutNurseShiftsInput = {
   create?: Prisma.XOR<Prisma.OperatingTheatreCreateWithoutNurseShiftsInput, Prisma.OperatingTheatreUncheckedCreateWithoutNurseShiftsInput>
   connectOrCreate?: Prisma.OperatingTheatreCreateOrConnectWithoutNurseShiftsInput

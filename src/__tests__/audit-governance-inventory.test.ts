@@ -65,6 +65,8 @@ const EXPLICIT_OUT_OF_SCOPE_MUTATION_SOURCES: Readonly<Record<string, string>> =
   "scripts/smoke-transfer.ts": "Disposable real-database smoke fixture setup/cleanup",
   "src/app/v1/auth/session/route.ts": "Ordinary Web sign-in/session issuance bookkeeping",
   "src/app/v1/auth/token/route.ts": "Ordinary Native sign-in/session issuance bookkeeping",
+  "src/app/v1/auth/quick-login/route.ts": "Quick-login (tablet PIN) sign-in/session issuance bookkeeping; the sign-in itself is audited in the same transaction",
+  "src/lib/quick-login.ts": "Quick-login sessions, PINs and tablets; every act is audited in its own transaction (quick-login-postgres.test.ts)",
   "src/lib/auth-sessions.ts": "Low-level session helper; governed revocation callers are inventoried",
 }
 

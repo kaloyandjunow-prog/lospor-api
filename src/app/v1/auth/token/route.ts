@@ -19,6 +19,7 @@ import {
   createAuthSessionInTransaction,
   normalizeDeviceLabel,
 } from "@/lib/auth-sessions"
+import { quickLoginTabletSecret, recordPasswordLogin } from "@/lib/quick-login"
 import {
   administratorMfaRequired,
   beginAdministratorMfaLogin,
@@ -118,6 +119,10 @@ export async function POST(req: NextRequest) {
           : {}),
       },
     })
+    // A full password renews the PIN's trust; on a registered tablet it also remembers the person there (quick login).
+    const quickLoginTabletId = await recordPasswordLogin(transaction, {
+      userId: user.id, role: user.role, tabletSecret: quickLoginTabletSecret(req.headers), now: loginAt,
+    })
     await createAuthSessionInTransaction(transaction, {
       jti,
       userId: user.id,
@@ -125,6 +130,7 @@ export async function POST(req: NextRequest) {
       deviceLabel,
       issuedAt: loginAt,
       expiresAt,
+      quickLoginTabletId,
     })
   })
   if (body.locale) invalidateAccountState(user.id)

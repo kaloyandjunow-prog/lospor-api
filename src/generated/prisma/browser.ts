@@ -41,6 +41,27 @@ export type PasswordResetToken = Prisma.PasswordResetTokenModel
  */
 export type AuthSession = Prisma.AuthSessionModel
 /**
+ * Model QuickLoginPolicy
+ * Quick login on registered tablets (2026-12-11). One row, id "local"; absent = off. Set by the hospital Status.
+ */
+export type QuickLoginPolicy = Prisma.QuickLoginPolicyModel
+/**
+ * Model QuickLoginTablet
+ * A tablet the hospital registered for quick login. Only SHA-256 digests of its secret and of its one-time
+ * pairing code are kept.
+ */
+export type QuickLoginTablet = Prisma.QuickLoginTabletModel
+/**
+ * Model QuickLoginTabletUser
+ * Who signed in on a tablet with their password, and when last: the names the tablet offers.
+ */
+export type QuickLoginTabletUser = Prisma.QuickLoginTabletUserModel
+/**
+ * Model QuickLoginPin
+ * A person's quick-login PIN (bcrypt), the wrong tries in a row, and when they last used their full password.
+ */
+export type QuickLoginPin = Prisma.QuickLoginPinModel
+/**
  * Model MfaLoginChallenge
  * Short-lived, one-use second-factor continuation created only after a
  * correct password. Only its SHA-256 digest is persisted.
@@ -113,6 +134,12 @@ export type TheatreNurseShift = Prisma.TheatreNurseShiftModel
  * set in Status. One row; no row means the bundled defaults (Core).
  */
 export type IndicatorPolicy = Prisma.IndicatorPolicyModel
+/**
+ * Model CaseActivityPolicy
+ * Who is editing what (10.15.0): switched on in Status. One row; absent means
+ * off, which is the cloud version, where a case has one editor at a time.
+ */
+export type CaseActivityPolicy = Prisma.CaseActivityPolicyModel
 /**
  * Model IntraopAutomationPolicy
  * Intraoperative automation (10.1.0): what the hospital has switched on in

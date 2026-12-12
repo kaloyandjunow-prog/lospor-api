@@ -1,5 +1,35 @@
 # Changelog - LOSPOR API
 
+## [10.15.0] - 2026-12-12
+
+Released with Core 10.15.0, Web 10.15.0 and PWA 10.15.0. **Two migrations**, additive only
+(`20261213120000_quick_login`, `20261214120000_case_activity`).
+
+### Added
+
+- **Quick login on registered tablets.** A hospital switches it on (it is off, and absent in the cloud). A tablet is
+  registered with a one-time code (30 minutes), keeps a secret only it holds, and people who signed in there with their
+  password sign in again with name and PIN. Wrong PINs lock the PIN until the full password; the PIN expires with the
+  password (30 days by default); removing a tablet or switching the feature off signs everyone out of it. New routes
+  `/v1/auth/quick-login` (names and sign-in), `/v1/auth/quick-login/pair` and `/v1/user/quick-login-pin`, all audited.
+- **A PIN can be chosen with the new password** on the set-password page (`pin` on password-reset confirm); a refused PIN
+  leaves the link unspent.
+- **Editing cues.** The presence and activity routes tell a screen who is in the case, where, and who entered or changed
+  what and when, only while the hospital has the cues on.
+
+### Changed
+
+- **Changing the PIN length removes everyone's PIN** (a PIN is stored only as a hash, so one made under another length could
+  never match). People choose a new one in Settings after their next password sign-in; the audit row says how many went.
+- Quick-login tries are counted before they can succeed, so a burst of guesses cannot get past the limit or a lock.
+  A tablet's pairing has a wider limit per address (30 per 15 minutes) and a cap for the whole hospital (120), because
+  traffic through the tunnel shares one address.
+- The activity answer is read in the database instead of in memory, and carries a `revision`. Clients send it back as
+  `?rev=`, so a change that only became visible late is not missed; older clients keep using `?since=`.
+- Changing the editing-cues policy is filed under Security in the audit log.
+- A password change or reset removes the PIN that went with the old password.
+- Presence ends at once when a screen is hidden or put to sleep, instead of after its heartbeat lapses.
+
 ## [10.14.0] - 2026-12-11
 
 Released with Core 10.14.0, Web 10.14.0 and PWA 10.14.0. **One migration**, additive only

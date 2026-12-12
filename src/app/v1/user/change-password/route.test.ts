@@ -33,6 +33,7 @@ vi.mock("@/lib/prisma", () => ({
     $transaction: (run: (transaction: unknown) => unknown) => run({
       user: { updateMany: mocks.userUpdateMany },
       passwordResetToken: { updateMany: mocks.resetUpdateMany },
+      quickLoginPin: { deleteMany: vi.fn(async () => ({ count: 0 })) },
       auditLog: { create: vi.fn() },
     }),
   },

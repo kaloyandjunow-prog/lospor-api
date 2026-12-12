@@ -203,6 +203,36 @@ export const schemas = {
     challengeToken: { type: "string", minLength: 32, maxLength: 256 },
     code: { type: "string", minLength: 6, maxLength: 64 },
   }, ["challengeToken", "code"]),
+  QuickLoginTabletView: object({
+    enabled: { type: "boolean" },
+    available: { type: "boolean" },
+    tabletName: { type: ["string", "null"] },
+    pinLength: { type: "integer", enum: [4, 6] },
+    idleLogoutMinutes: { type: ["integer", "null"], enum: [15, 30, 60, null] },
+    people: { type: "array", maxItems: 12, items: object({ id: { type: "string" }, name: { type: "string" } }, ["id", "name"]) },
+  }, ["enabled", "available", "tabletName", "pinLength", "idleLogoutMinutes", "people"]),
+  QuickLoginRequest: object({
+    userId: { type: "string", minLength: 1, maxLength: 64 },
+    pin: { type: "string", minLength: 1, maxLength: 12 },
+  }, ["userId", "pin"]),
+  QuickLoginFailure: object({
+    error: { type: "string" },
+    code: { type: "string", enum: ["UNAVAILABLE", "WRONG_PIN", "LOCKED", "PASSWORD_DUE", "NO_PIN", "NOT_ALLOWED"] },
+    attemptsLeft: { type: "integer", minimum: 0 },
+  }, ["error", "code"]),
+  QuickLoginPairRequest: object({ code: { type: "string", minLength: 1, maxLength: 20 } }, ["code"]),
+  QuickLoginPairResponse: object({ tabletSecret: { type: "string" }, tabletName: { type: "string" } }, ["tabletSecret", "tabletName"]),
+  QuickLoginPinState: object({
+    available: { type: "boolean" },
+    pinLength: { type: "integer", enum: [4, 6] },
+    hasPin: { type: "boolean" },
+    locked: { type: "boolean" },
+    passwordDue: { type: "boolean" },
+  }, ["available", "pinLength", "hasPin", "locked", "passwordDue"]),
+  QuickLoginPinRequest: object({
+    pin: { type: "string", minLength: 1, maxLength: 12 },
+    currentPassword: { type: "string", minLength: 1 },
+  }, ["pin", "currentPassword"]),
   PasswordChangeRequest: object({
     currentPassword: { type: "string", minLength: 1 },
     newPassword: { type: "string", minLength: 8 },
@@ -285,6 +315,7 @@ export const schemas = {
   PasswordResetConfirmRequest: object({
     token: { type: "string", minLength: 1 },
     password: { type: "string", minLength: 8 },
+    pin: { type: "string", minLength: 1, maxLength: 12, description: "Optional quick-login PIN (hospital tablets), saved with the new password. Ignored for roles that never get one." },
   }, ["token", "password"]),
   TokenResponse: object({
     access_token: { type: "string" },
@@ -421,10 +452,46 @@ export const schemas = {
     holderName: nullable({ type: "string" }),
   }, ["acquired", "locked"]),
   ReleaseResponse: object({ released: { type: "boolean" }, forced: { type: "boolean" } }, ["released"]),
+  CasePresenceRequest: object({
+    deviceId: { type: "string", minLength: 1, maxLength: 256 },
+    section: nullable({ type: "string", maxLength: 48, pattern: "^(preop|postop|intraop)(:[A-Za-z]{1,32})?$" }),
+  }, ["deviceId"]),
   CasePresence: object({
-    people: { type: "array", items: object({ name: { type: "string" }, you: { type: "boolean" } }, ["name", "you"]) },
+    people: { type: "array", items: object({
+      name: { type: "string" },
+      you: { type: "boolean" },
+      userId: { type: "string" },
+      section: nullable({ type: "string" }),
+    }, ["name", "you"]) },
     screens: { type: "integer", minimum: 0 },
+    activity: { type: "boolean" },
   }, ["people", "screens"]),
+  CaseActivity: {
+    type: "object",
+    description: "Who entered and last changed each intraoperative entry and preop/postop section (10.15.0). { enabled: false } while the hospital has editing cues off; { enabled: true, unchanged: true, latestAt } when nothing differs from ?rev (or is newer than ?since, for older clients).",
+    required: ["enabled"],
+    properties: {
+      enabled: { type: "boolean" },
+      unchanged: { type: "boolean" },
+      you: { type: "string" },
+      names: { type: "object", additionalProperties: { type: "string" } },
+      entries: { type: "object", additionalProperties: object({
+        addedBy: nullable({ type: "string" }),
+        addedAt: { type: "string", format: "date-time" },
+        changedBy: nullable({ type: "string" }),
+        changedAt: nullable({ type: "string", format: "date-time" }),
+      }, ["addedBy", "addedAt", "changedBy", "changedAt"]) },
+      sections: { type: "object", additionalProperties: object({
+        by: { type: "string" },
+        at: { type: "string", format: "date-time" },
+        fields: { type: "array", items: { type: "string" } },
+      }, ["by", "at", "fields"]) },
+      fields: { type: "object", additionalProperties: object({ by: { type: "string" }, at: { type: "string", format: "date-time" } }, ["by", "at"]) },
+      latestAt: nullable({ type: "string", format: "date-time" }),
+      revision: { type: "string", description: "What this answer was made from; send it back as ?rev." },
+    },
+    additionalProperties: false,
+  },
   CasePresenceLeft: object({ left: { type: "boolean" } }, ["left"]),
   Event: {
     type: "object",
@@ -1117,6 +1184,20 @@ add("POST", "/v1/auth/session", "Create a browser session", {
   },
 })
 add("DELETE", "/v1/auth/session", "End the current browser session", { result: ref("Message"), errors: [401, 503] })
+const tabletHeader = header("X-Lospor-Tablet", { type: "string" }, false, "The registered tablet's own secret (quick login)")
+add("GET", "/v1/auth/quick-login", "Quick login on a registered tablet: whether it is available and the names to offer", { public: true, parameters: [tabletHeader], result: ref("QuickLoginTabletView") })
+add("POST", "/v1/auth/quick-login", "Sign in on a registered tablet with name and PIN", {
+  public: true,
+  parameters: [tabletHeader],
+  requestBody: body(ref("QuickLoginRequest")),
+  result: ref("SessionResponse"),
+  errors: [400, 429],
+  additionalResponses: {
+    401: response("Wrong PIN, locked, password due, no PIN or account not allowed", ref("QuickLoginFailure")),
+    403: response("Quick login unavailable on this tablet", ref("QuickLoginFailure")),
+  },
+})
+add("POST", "/v1/auth/quick-login/pair", "Register this tablet with a one-time code from Status", { public: true, requestBody: body(ref("QuickLoginPairRequest")), result: ref("QuickLoginPairResponse"), errors: [400, 429] })
 add("POST", "/v1/auth/logout", "Revoke the current bearer or browser session", { result: ref("Message"), errors: [401, 503] })
 add("POST", "/v1/auth/token", "Create a mobile bearer token", {
   public: true,
@@ -1205,7 +1286,8 @@ add("POST", "/v1/cases/{id}/unfinalize", "Resume editing a finalized case", { pa
 
 add("POST", "/v1/cases/{id}/lock", "Acquire a case editing lease", { parameters: [id], requestBody: body(ref("LockRequest")), result: ref("LockResponse") })
 add("PATCH", "/v1/cases/{id}/lock", "Refresh or reclaim a case editing lease", { parameters: [id], requestBody: body(ref("LockRequest")), result: ref("LockResponse") })
-add("POST", "/v1/cases/{id}/presence", "Report that this screen has the case open and learn who else does (a notice, nothing is locked)", { parameters: [id], requestBody: body(ref("LockRequest")), result: ref("CasePresence") })
+add("POST", "/v1/cases/{id}/presence", "Report that this screen has the case open and learn who else does (a notice, nothing is locked)", { parameters: [id], requestBody: body(ref("CasePresenceRequest")), result: ref("CasePresence") })
+add("GET", "/v1/cases/{id}/activity", "Who entered and last changed each entry and section of the case, while the hospital has editing cues on", { parameters: [id, query("rev", { type: "string" }, false, "revision of the previous answer"), query("since", { type: "string", format: "date-time" }, false, "latestAt of the previous answer (older clients)")], result: ref("CaseActivity") })
 add("DELETE", "/v1/cases/{id}/presence", "This screen no longer has the case open", { parameters: [id], requestBody: body(ref("LockRequest")), result: ref("CasePresenceLeft") })
 add("DELETE", "/v1/cases/{id}/lock", "Release or force-release a case editing lease", { parameters: [id], requestBody: body(ref("LockReleaseRequest")), result: ref("ReleaseResponse") })
 
@@ -1289,6 +1371,9 @@ add("POST", "/v1/clinical/rules/workbench", "Copy, edit, publish, select, or cle
 add("GET", "/v1/user", "Read the current account", { result: ref("AccountResponse") })
 add("PATCH", "/v1/user", "Update account and clinical preferences", { requestBody: body(ref("JsonObject")), result: ref("AccountPatchResponse") })
 add("POST", "/v1/user/change-password", "Change the current password and revoke every session", { requestBody: body(ref("PasswordChangeRequest")), result: ref("PasswordChangeResponse"), errors: [400, 401, 409] })
+add("GET", "/v1/user/quick-login-pin", "Read the current account's quick-login PIN state", { result: ref("QuickLoginPinState") })
+add("PUT", "/v1/user/quick-login-pin", "Set or change the quick-login PIN (current password required)", { requestBody: body(ref("QuickLoginPinRequest")), result: ref("QuickLoginPinState"), errors: [400, 401, 403, 429] })
+add("DELETE", "/v1/user/quick-login-pin", "Remove the quick-login PIN", { result: ref("QuickLoginPinState") })
 add("GET", "/v1/user/sessions", "List active sessions for the current account", { result: ref("AuthSessionList") })
 add("DELETE", "/v1/user/sessions", "Revoke every other active session", { result: ref("SessionRevocationResponse") })
 add("DELETE", "/v1/user/sessions/{id}", "Revoke one other active session", { parameters: [id], result: ref("Message"), errors: [401, 404, 409] })

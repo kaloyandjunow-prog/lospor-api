@@ -30,6 +30,7 @@ export type CasePresenceMinAggregateOutputType = {
   userId: string | null
   deviceId: string | null
   seenAt: Date | null
+  section: string | null
 }
 
 export type CasePresenceMaxAggregateOutputType = {
@@ -37,6 +38,7 @@ export type CasePresenceMaxAggregateOutputType = {
   userId: string | null
   deviceId: string | null
   seenAt: Date | null
+  section: string | null
 }
 
 export type CasePresenceCountAggregateOutputType = {
@@ -44,6 +46,7 @@ export type CasePresenceCountAggregateOutputType = {
   userId: number
   deviceId: number
   seenAt: number
+  section: number
   _all: number
 }
 
@@ -53,6 +56,7 @@ export type CasePresenceMinAggregateInputType = {
   userId?: true
   deviceId?: true
   seenAt?: true
+  section?: true
 }
 
 export type CasePresenceMaxAggregateInputType = {
@@ -60,6 +64,7 @@ export type CasePresenceMaxAggregateInputType = {
   userId?: true
   deviceId?: true
   seenAt?: true
+  section?: true
 }
 
 export type CasePresenceCountAggregateInputType = {
@@ -67,6 +72,7 @@ export type CasePresenceCountAggregateInputType = {
   userId?: true
   deviceId?: true
   seenAt?: true
+  section?: true
   _all?: true
 }
 
@@ -147,6 +153,7 @@ export type CasePresenceGroupByOutputType = {
   userId: string
   deviceId: string
   seenAt: Date
+  section: string | null
   _count: CasePresenceCountAggregateOutputType | null
   _min: CasePresenceMinAggregateOutputType | null
   _max: CasePresenceMaxAggregateOutputType | null
@@ -175,6 +182,7 @@ export type CasePresenceWhereInput = {
   userId?: Prisma.StringFilter<"CasePresence"> | string
   deviceId?: Prisma.StringFilter<"CasePresence"> | string
   seenAt?: Prisma.DateTimeFilter<"CasePresence"> | Date | string
+  section?: Prisma.StringNullableFilter<"CasePresence"> | string | null
   case?: Prisma.XOR<Prisma.CaseScalarRelationFilter, Prisma.CaseWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -184,6 +192,7 @@ export type CasePresenceOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
   seenAt?: Prisma.SortOrder
+  section?: Prisma.SortOrderInput | Prisma.SortOrder
   case?: Prisma.CaseOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -197,6 +206,7 @@ export type CasePresenceWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.StringFilter<"CasePresence"> | string
   deviceId?: Prisma.StringFilter<"CasePresence"> | string
   seenAt?: Prisma.DateTimeFilter<"CasePresence"> | Date | string
+  section?: Prisma.StringNullableFilter<"CasePresence"> | string | null
   case?: Prisma.XOR<Prisma.CaseScalarRelationFilter, Prisma.CaseWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "caseId_userId_deviceId">
@@ -206,6 +216,7 @@ export type CasePresenceOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
   seenAt?: Prisma.SortOrder
+  section?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CasePresenceCountOrderByAggregateInput
   _max?: Prisma.CasePresenceMaxOrderByAggregateInput
   _min?: Prisma.CasePresenceMinOrderByAggregateInput
@@ -219,11 +230,13 @@ export type CasePresenceScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"CasePresence"> | string
   deviceId?: Prisma.StringWithAggregatesFilter<"CasePresence"> | string
   seenAt?: Prisma.DateTimeWithAggregatesFilter<"CasePresence"> | Date | string
+  section?: Prisma.StringNullableWithAggregatesFilter<"CasePresence"> | string | null
 }
 
 export type CasePresenceCreateInput = {
   deviceId: string
   seenAt: Date | string
+  section?: string | null
   case: Prisma.CaseCreateNestedOneWithoutPresenceInput
   user: Prisma.UserCreateNestedOneWithoutCasePresenceInput
 }
@@ -233,11 +246,13 @@ export type CasePresenceUncheckedCreateInput = {
   userId: string
   deviceId: string
   seenAt: Date | string
+  section?: string | null
 }
 
 export type CasePresenceUpdateInput = {
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   seenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   case?: Prisma.CaseUpdateOneRequiredWithoutPresenceNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutCasePresenceNestedInput
 }
@@ -247,6 +262,7 @@ export type CasePresenceUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   seenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CasePresenceCreateManyInput = {
@@ -254,11 +270,13 @@ export type CasePresenceCreateManyInput = {
   userId: string
   deviceId: string
   seenAt: Date | string
+  section?: string | null
 }
 
 export type CasePresenceUpdateManyMutationInput = {
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   seenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CasePresenceUncheckedUpdateManyInput = {
@@ -266,6 +284,7 @@ export type CasePresenceUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   seenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CasePresenceListRelationFilter = {
@@ -289,6 +308,7 @@ export type CasePresenceCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
   seenAt?: Prisma.SortOrder
+  section?: Prisma.SortOrder
 }
 
 export type CasePresenceMaxOrderByAggregateInput = {
@@ -296,6 +316,7 @@ export type CasePresenceMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
   seenAt?: Prisma.SortOrder
+  section?: Prisma.SortOrder
 }
 
 export type CasePresenceMinOrderByAggregateInput = {
@@ -303,6 +324,7 @@ export type CasePresenceMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   deviceId?: Prisma.SortOrder
   seenAt?: Prisma.SortOrder
+  section?: Prisma.SortOrder
 }
 
 export type CasePresenceCreateNestedManyWithoutUserInput = {
@@ -392,6 +414,7 @@ export type CasePresenceUncheckedUpdateManyWithoutCaseNestedInput = {
 export type CasePresenceCreateWithoutUserInput = {
   deviceId: string
   seenAt: Date | string
+  section?: string | null
   case: Prisma.CaseCreateNestedOneWithoutPresenceInput
 }
 
@@ -399,6 +422,7 @@ export type CasePresenceUncheckedCreateWithoutUserInput = {
   caseId: string
   deviceId: string
   seenAt: Date | string
+  section?: string | null
 }
 
 export type CasePresenceCreateOrConnectWithoutUserInput = {
@@ -435,11 +459,13 @@ export type CasePresenceScalarWhereInput = {
   userId?: Prisma.StringFilter<"CasePresence"> | string
   deviceId?: Prisma.StringFilter<"CasePresence"> | string
   seenAt?: Prisma.DateTimeFilter<"CasePresence"> | Date | string
+  section?: Prisma.StringNullableFilter<"CasePresence"> | string | null
 }
 
 export type CasePresenceCreateWithoutCaseInput = {
   deviceId: string
   seenAt: Date | string
+  section?: string | null
   user: Prisma.UserCreateNestedOneWithoutCasePresenceInput
 }
 
@@ -447,6 +473,7 @@ export type CasePresenceUncheckedCreateWithoutCaseInput = {
   userId: string
   deviceId: string
   seenAt: Date | string
+  section?: string | null
 }
 
 export type CasePresenceCreateOrConnectWithoutCaseInput = {
@@ -479,11 +506,13 @@ export type CasePresenceCreateManyUserInput = {
   caseId: string
   deviceId: string
   seenAt: Date | string
+  section?: string | null
 }
 
 export type CasePresenceUpdateWithoutUserInput = {
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   seenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   case?: Prisma.CaseUpdateOneRequiredWithoutPresenceNestedInput
 }
 
@@ -491,23 +520,27 @@ export type CasePresenceUncheckedUpdateWithoutUserInput = {
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   seenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CasePresenceUncheckedUpdateManyWithoutUserInput = {
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   seenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CasePresenceCreateManyCaseInput = {
   userId: string
   deviceId: string
   seenAt: Date | string
+  section?: string | null
 }
 
 export type CasePresenceUpdateWithoutCaseInput = {
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   seenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutCasePresenceNestedInput
 }
 
@@ -515,12 +548,14 @@ export type CasePresenceUncheckedUpdateWithoutCaseInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   seenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CasePresenceUncheckedUpdateManyWithoutCaseInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   deviceId?: Prisma.StringFieldUpdateOperationsInput | string
   seenAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  section?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -530,6 +565,7 @@ export type CasePresenceSelect<ExtArgs extends runtime.Types.Extensions.Internal
   userId?: boolean
   deviceId?: boolean
   seenAt?: boolean
+  section?: boolean
   case?: boolean | Prisma.CaseDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["casePresence"]>
@@ -539,6 +575,7 @@ export type CasePresenceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   userId?: boolean
   deviceId?: boolean
   seenAt?: boolean
+  section?: boolean
   case?: boolean | Prisma.CaseDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["casePresence"]>
@@ -548,6 +585,7 @@ export type CasePresenceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   userId?: boolean
   deviceId?: boolean
   seenAt?: boolean
+  section?: boolean
   case?: boolean | Prisma.CaseDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["casePresence"]>
@@ -557,9 +595,10 @@ export type CasePresenceSelectScalar = {
   userId?: boolean
   deviceId?: boolean
   seenAt?: boolean
+  section?: boolean
 }
 
-export type CasePresenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"caseId" | "userId" | "deviceId" | "seenAt", ExtArgs["result"]["casePresence"]>
+export type CasePresenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"caseId" | "userId" | "deviceId" | "seenAt" | "section", ExtArgs["result"]["casePresence"]>
 export type CasePresenceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   case?: boolean | Prisma.CaseDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -584,6 +623,10 @@ export type $CasePresencePayload<ExtArgs extends runtime.Types.Extensions.Intern
     userId: string
     deviceId: string
     seenAt: Date
+    /**
+     * Where in the case this screen is ("preop:airway"), while editing cues are on (10.15.0).
+     */
+    section: string | null
   }, ExtArgs["result"]["casePresence"]>
   composites: {}
 }
@@ -1013,6 +1056,7 @@ export interface CasePresenceFieldRefs {
   readonly userId: Prisma.FieldRef<"CasePresence", 'String'>
   readonly deviceId: Prisma.FieldRef<"CasePresence", 'String'>
   readonly seenAt: Prisma.FieldRef<"CasePresence", 'DateTime'>
+  readonly section: Prisma.FieldRef<"CasePresence", 'String'>
 }
     
 

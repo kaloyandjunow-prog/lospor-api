@@ -21,6 +21,11 @@ vi.mock("@/lib/prisma", () => ({
     $transaction: (run: (tx: unknown) => unknown) => run({ user: { update: mocks.update } }),
   },
 }))
+// Quick login (2026-12-11) is tested against PostgreSQL in quick-login-postgres.test.ts; here no tablet is involved.
+vi.mock("@/lib/quick-login", () => ({
+  quickLoginTabletSecret: () => null,
+  recordPasswordLogin: vi.fn(async () => null),
+}))
 vi.mock("@/lib/auth-sessions", () => ({
   createAuthSessionInTransaction: mocks.createSession,
   normalizeDeviceLabel: (value: unknown, fallback: string) => typeof value === "string" && value ? value : fallback,

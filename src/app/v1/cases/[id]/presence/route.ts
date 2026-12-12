@@ -11,16 +11,17 @@ import { prisma } from "@/lib/prisma"
  * answered with the people in the case; closing the case leaves it (DELETE). Only people who may change the
  * case are counted and told -- a notice for those who share the work, nothing is locked by it.
  */
-const bodySchema = z.object({ deviceId: z.string().trim().min(1).max(256) })
+// `section` is where in the case the screen is (10.15.0); kept only while the hospital has editing cues on.
+const bodySchema = z.object({ deviceId: z.string().trim().min(1).max(256), section: z.string().max(48).nullish() })
 
-async function resolve(req: NextRequest, id: string): Promise<{ userId: string; deviceId: string } | NextResponse> {
+async function resolve(req: NextRequest, id: string): Promise<{ userId: string; deviceId: string; section: string | null } | NextResponse> {
   const user = await getAuthUser(req)
   if (!user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   const found = await prisma.case.findFirst({ where: caseWriteWhereForUser(user, id), select: { id: true } })
   if (!found) return NextResponse.json({ error: "Not found" }, { status: 404 })
   const parsed = bodySchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "A non-empty deviceId is required", code: "INVALID_DEVICE_ID" }, { status: 400 })
-  return { userId: user.id, deviceId: parsed.data.deviceId }
+  return { userId: user.id, deviceId: parsed.data.deviceId, section: parsed.data.section ?? null }
 }
 
 export async function OPTIONS(req: NextRequest) {
@@ -38,6 +39,6 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   const { id } = await params
   const resolved = await resolve(req, id)
   if (resolved instanceof NextResponse) return resolved
-  await leaveCasePresence({ caseId: id, ...resolved })
+  await leaveCasePresence({ caseId: id, userId: resolved.userId, deviceId: resolved.deviceId })
   return NextResponse.json({ left: true })
 }

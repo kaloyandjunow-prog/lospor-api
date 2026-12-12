@@ -102,6 +102,24 @@ describe("browser session CSRF boundary", () => {
     expect(response.status).toBe(403)
   })
 
+  // Quick login on a registered tablet (2026-12-11): a native tablet has no Origin to send.
+  it("lets a native tablet pair, and sign in with a PIN, without an Origin", async () => {
+    const pair = await proxy(new NextRequest("https://api.lospor.org/v1/auth/quick-login/pair", { method: "POST" }))
+    expect(pair.status).toBe(200)
+    const nativeSignIn = await proxy(new NextRequest("https://api.lospor.org/v1/auth/quick-login", {
+      method: "POST",
+      headers: { "x-lospor-client": "native" },
+    }))
+    expect(nativeSignIn.status).toBe(200)
+  })
+
+  it("still holds a browser's quick login to the origin rule, whatever it claims to be", async () => {
+    for (const headers of [{} as Record<string, string>, { origin: "https://evil.example" }, { origin: "https://evil.example", "x-lospor-client": "pwa" }]) {
+      const response = await proxy(new NextRequest("https://api.lospor.org/v1/auth/quick-login", { method: "POST", headers }))
+      expect(response.status).toBe(403)
+    }
+  })
+
   it("keeps the native token endpoint origin-independent", async () => {
     const response = await proxy(new NextRequest("https://api.lospor.org/v1/auth/token", {
       method: "POST",

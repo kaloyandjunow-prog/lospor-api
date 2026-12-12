@@ -26,8 +26,14 @@ describe("case presence route", () => {
     const { POST } = await import("./route")
     const response = await POST(request("POST", { deviceId: "device-1" }), context)
     expect(response.status).toBe(200)
-    expect(touch).toHaveBeenCalledWith({ caseId: "case-1", userId: "user-1", deviceId: "device-1" })
+    expect(touch).toHaveBeenCalledWith({ caseId: "case-1", userId: "user-1", deviceId: "device-1", section: null })
     await expect(response.json()).resolves.toEqual({ people: [{ name: "Мария", you: true }, { name: "Иван", you: false }], screens: 2 })
+  })
+
+  it("passes on where in the case the screen is (10.15.0)", async () => {
+    const { POST } = await import("./route")
+    await POST(request("POST", { deviceId: "device-1", section: "preop:airway" }), context)
+    expect(touch).toHaveBeenCalledWith({ caseId: "case-1", userId: "user-1", deviceId: "device-1", section: "preop:airway" })
   })
 
   it("leaves the case when the screen closes", async () => {

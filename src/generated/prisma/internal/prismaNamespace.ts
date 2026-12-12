@@ -401,6 +401,10 @@ export const ModelName = {
   EmailVerificationToken: 'EmailVerificationToken',
   PasswordResetToken: 'PasswordResetToken',
   AuthSession: 'AuthSession',
+  QuickLoginPolicy: 'QuickLoginPolicy',
+  QuickLoginTablet: 'QuickLoginTablet',
+  QuickLoginTabletUser: 'QuickLoginTabletUser',
+  QuickLoginPin: 'QuickLoginPin',
   MfaLoginChallenge: 'MfaLoginChallenge',
   MfaRecoveryCode: 'MfaRecoveryCode',
   TechnicalPrincipal: 'TechnicalPrincipal',
@@ -413,6 +417,7 @@ export const ModelName = {
   CasePresence: 'CasePresence',
   TheatreNurseShift: 'TheatreNurseShift',
   IndicatorPolicy: 'IndicatorPolicy',
+  CaseActivityPolicy: 'CaseActivityPolicy',
   IntraopAutomationPolicy: 'IntraopAutomationPolicy',
   VitalStatTally: 'VitalStatTally',
   VitalStatTallyScope: 'VitalStatTallyScope',
@@ -504,7 +509,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "emailVerificationToken" | "passwordResetToken" | "authSession" | "mfaLoginChallenge" | "mfaRecoveryCode" | "technicalPrincipal" | "legalAcceptance" | "institution" | "case" | "operatingTheatre" | "caseStaffLog" | "caseNurse" | "casePresence" | "theatreNurseShift" | "indicatorPolicy" | "intraopAutomationPolicy" | "vitalStatTally" | "vitalStatTallyScope" | "vitalStatTallyCase" | "caseIndicatorSummary" | "operatingTheatrePolicy" | "caseLock" | "caseCodeSequence" | "caseTransfer" | "roleRequest" | "institutionChangeRequest" | "icd10Code" | "icd10Synonym" | "labLoinc" | "atc" | "drug" | "optionLibrary" | "drugColor" | "conceptMap" | "omopVocabulary" | "omopDomain" | "omopConcept" | "omopConceptRelationship" | "omopConceptAncestor" | "omopConceptSynonym" | "omopVocabularyImport" | "clinicalFieldStatus" | "caseFieldChange" | "caseFinalization" | "revokedToken" | "rateLimit" | "caseEvent" | "auditLog" | "customTerm" | "preoperativeAssessment" | "preopQuestionDefinition" | "preopAnswerOption" | "preopAssessmentProfile" | "preopDocumentPolicy" | "consentTemplateVersion" | "caseConsentPrint" | "preopProfileQuestion" | "preopProfileSection" | "preopProfileOrderOption" | "preopProfileConsultSpecialty" | "preopWardOrder" | "preopMedicationInstruction" | "preopPremedicationOrder" | "preopAssessmentAnswer" | "preopAssessmentSuggestion" | "preopAssessmentAuditEvent" | "intraoperativeRecord" | "postoperativeRecord" | "caseClinicalCalculation" | "clinicalRuleReview" | "clinicalPreset" | "clinicalRulesetPublicationEvidence" | "platformClinicalPresetSelection" | "institutionClinicalPresetSelection" | "userClinicalPresetSelection" | "clinicalPresetRule" | "institutionClinicalRuleOverride" | "preopDiagnosis" | "performedProcedure" | "preopProcedure" | "comorbidity" | "labResult" | "medication" | "vascularAccess" | "premedicationAdministration" | "caseComplication" | "caseSelection" | "researchAccessGrant" | "researchSelfAuthorization" | "researchCohort" | "researchExport"
+    modelProps: "user" | "emailVerificationToken" | "passwordResetToken" | "authSession" | "quickLoginPolicy" | "quickLoginTablet" | "quickLoginTabletUser" | "quickLoginPin" | "mfaLoginChallenge" | "mfaRecoveryCode" | "technicalPrincipal" | "legalAcceptance" | "institution" | "case" | "operatingTheatre" | "caseStaffLog" | "caseNurse" | "casePresence" | "theatreNurseShift" | "indicatorPolicy" | "caseActivityPolicy" | "intraopAutomationPolicy" | "vitalStatTally" | "vitalStatTallyScope" | "vitalStatTallyCase" | "caseIndicatorSummary" | "operatingTheatrePolicy" | "caseLock" | "caseCodeSequence" | "caseTransfer" | "roleRequest" | "institutionChangeRequest" | "icd10Code" | "icd10Synonym" | "labLoinc" | "atc" | "drug" | "optionLibrary" | "drugColor" | "conceptMap" | "omopVocabulary" | "omopDomain" | "omopConcept" | "omopConceptRelationship" | "omopConceptAncestor" | "omopConceptSynonym" | "omopVocabularyImport" | "clinicalFieldStatus" | "caseFieldChange" | "caseFinalization" | "revokedToken" | "rateLimit" | "caseEvent" | "auditLog" | "customTerm" | "preoperativeAssessment" | "preopQuestionDefinition" | "preopAnswerOption" | "preopAssessmentProfile" | "preopDocumentPolicy" | "consentTemplateVersion" | "caseConsentPrint" | "preopProfileQuestion" | "preopProfileSection" | "preopProfileOrderOption" | "preopProfileConsultSpecialty" | "preopWardOrder" | "preopMedicationInstruction" | "preopPremedicationOrder" | "preopAssessmentAnswer" | "preopAssessmentSuggestion" | "preopAssessmentAuditEvent" | "intraoperativeRecord" | "postoperativeRecord" | "caseClinicalCalculation" | "clinicalRuleReview" | "clinicalPreset" | "clinicalRulesetPublicationEvidence" | "platformClinicalPresetSelection" | "institutionClinicalPresetSelection" | "userClinicalPresetSelection" | "clinicalPresetRule" | "institutionClinicalRuleOverride" | "preopDiagnosis" | "performedProcedure" | "preopProcedure" | "comorbidity" | "labResult" | "medication" | "vascularAccess" | "premedicationAdministration" | "caseComplication" | "caseSelection" | "researchAccessGrant" | "researchSelfAuthorization" | "researchCohort" | "researchExport"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -801,6 +806,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AuthSessionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AuthSessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    QuickLoginPolicy: {
+      payload: Prisma.$QuickLoginPolicyPayload<ExtArgs>
+      fields: Prisma.QuickLoginPolicyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QuickLoginPolicyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPolicyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QuickLoginPolicyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPolicyPayload>
+        }
+        findFirst: {
+          args: Prisma.QuickLoginPolicyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPolicyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QuickLoginPolicyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPolicyPayload>
+        }
+        findMany: {
+          args: Prisma.QuickLoginPolicyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPolicyPayload>[]
+        }
+        create: {
+          args: Prisma.QuickLoginPolicyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPolicyPayload>
+        }
+        createMany: {
+          args: Prisma.QuickLoginPolicyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.QuickLoginPolicyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPolicyPayload>[]
+        }
+        delete: {
+          args: Prisma.QuickLoginPolicyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPolicyPayload>
+        }
+        update: {
+          args: Prisma.QuickLoginPolicyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPolicyPayload>
+        }
+        deleteMany: {
+          args: Prisma.QuickLoginPolicyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QuickLoginPolicyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.QuickLoginPolicyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPolicyPayload>[]
+        }
+        upsert: {
+          args: Prisma.QuickLoginPolicyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPolicyPayload>
+        }
+        aggregate: {
+          args: Prisma.QuickLoginPolicyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQuickLoginPolicy>
+        }
+        groupBy: {
+          args: Prisma.QuickLoginPolicyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickLoginPolicyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QuickLoginPolicyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickLoginPolicyCountAggregateOutputType> | number
+        }
+      }
+    }
+    QuickLoginTablet: {
+      payload: Prisma.$QuickLoginTabletPayload<ExtArgs>
+      fields: Prisma.QuickLoginTabletFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QuickLoginTabletFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QuickLoginTabletFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletPayload>
+        }
+        findFirst: {
+          args: Prisma.QuickLoginTabletFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QuickLoginTabletFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletPayload>
+        }
+        findMany: {
+          args: Prisma.QuickLoginTabletFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletPayload>[]
+        }
+        create: {
+          args: Prisma.QuickLoginTabletCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletPayload>
+        }
+        createMany: {
+          args: Prisma.QuickLoginTabletCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.QuickLoginTabletCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletPayload>[]
+        }
+        delete: {
+          args: Prisma.QuickLoginTabletDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletPayload>
+        }
+        update: {
+          args: Prisma.QuickLoginTabletUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletPayload>
+        }
+        deleteMany: {
+          args: Prisma.QuickLoginTabletDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QuickLoginTabletUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.QuickLoginTabletUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletPayload>[]
+        }
+        upsert: {
+          args: Prisma.QuickLoginTabletUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletPayload>
+        }
+        aggregate: {
+          args: Prisma.QuickLoginTabletAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQuickLoginTablet>
+        }
+        groupBy: {
+          args: Prisma.QuickLoginTabletGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickLoginTabletGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QuickLoginTabletCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickLoginTabletCountAggregateOutputType> | number
+        }
+      }
+    }
+    QuickLoginTabletUser: {
+      payload: Prisma.$QuickLoginTabletUserPayload<ExtArgs>
+      fields: Prisma.QuickLoginTabletUserFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QuickLoginTabletUserFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletUserPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QuickLoginTabletUserFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletUserPayload>
+        }
+        findFirst: {
+          args: Prisma.QuickLoginTabletUserFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletUserPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QuickLoginTabletUserFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletUserPayload>
+        }
+        findMany: {
+          args: Prisma.QuickLoginTabletUserFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletUserPayload>[]
+        }
+        create: {
+          args: Prisma.QuickLoginTabletUserCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletUserPayload>
+        }
+        createMany: {
+          args: Prisma.QuickLoginTabletUserCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.QuickLoginTabletUserCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletUserPayload>[]
+        }
+        delete: {
+          args: Prisma.QuickLoginTabletUserDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletUserPayload>
+        }
+        update: {
+          args: Prisma.QuickLoginTabletUserUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletUserPayload>
+        }
+        deleteMany: {
+          args: Prisma.QuickLoginTabletUserDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QuickLoginTabletUserUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.QuickLoginTabletUserUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletUserPayload>[]
+        }
+        upsert: {
+          args: Prisma.QuickLoginTabletUserUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginTabletUserPayload>
+        }
+        aggregate: {
+          args: Prisma.QuickLoginTabletUserAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQuickLoginTabletUser>
+        }
+        groupBy: {
+          args: Prisma.QuickLoginTabletUserGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickLoginTabletUserGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QuickLoginTabletUserCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickLoginTabletUserCountAggregateOutputType> | number
+        }
+      }
+    }
+    QuickLoginPin: {
+      payload: Prisma.$QuickLoginPinPayload<ExtArgs>
+      fields: Prisma.QuickLoginPinFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QuickLoginPinFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPinPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QuickLoginPinFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPinPayload>
+        }
+        findFirst: {
+          args: Prisma.QuickLoginPinFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPinPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QuickLoginPinFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPinPayload>
+        }
+        findMany: {
+          args: Prisma.QuickLoginPinFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPinPayload>[]
+        }
+        create: {
+          args: Prisma.QuickLoginPinCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPinPayload>
+        }
+        createMany: {
+          args: Prisma.QuickLoginPinCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.QuickLoginPinCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPinPayload>[]
+        }
+        delete: {
+          args: Prisma.QuickLoginPinDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPinPayload>
+        }
+        update: {
+          args: Prisma.QuickLoginPinUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPinPayload>
+        }
+        deleteMany: {
+          args: Prisma.QuickLoginPinDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QuickLoginPinUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.QuickLoginPinUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPinPayload>[]
+        }
+        upsert: {
+          args: Prisma.QuickLoginPinUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickLoginPinPayload>
+        }
+        aggregate: {
+          args: Prisma.QuickLoginPinAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQuickLoginPin>
+        }
+        groupBy: {
+          args: Prisma.QuickLoginPinGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickLoginPinGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QuickLoginPinCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickLoginPinCountAggregateOutputType> | number
         }
       }
     }
@@ -1689,6 +1990,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.IndicatorPolicyCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.IndicatorPolicyCountAggregateOutputType> | number
+        }
+      }
+    }
+    CaseActivityPolicy: {
+      payload: Prisma.$CaseActivityPolicyPayload<ExtArgs>
+      fields: Prisma.CaseActivityPolicyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CaseActivityPolicyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CaseActivityPolicyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        findFirst: {
+          args: Prisma.CaseActivityPolicyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CaseActivityPolicyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        findMany: {
+          args: Prisma.CaseActivityPolicyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>[]
+        }
+        create: {
+          args: Prisma.CaseActivityPolicyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        createMany: {
+          args: Prisma.CaseActivityPolicyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CaseActivityPolicyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>[]
+        }
+        delete: {
+          args: Prisma.CaseActivityPolicyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        update: {
+          args: Prisma.CaseActivityPolicyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        deleteMany: {
+          args: Prisma.CaseActivityPolicyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CaseActivityPolicyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CaseActivityPolicyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>[]
+        }
+        upsert: {
+          args: Prisma.CaseActivityPolicyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaseActivityPolicyPayload>
+        }
+        aggregate: {
+          args: Prisma.CaseActivityPolicyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCaseActivityPolicy>
+        }
+        groupBy: {
+          args: Prisma.CaseActivityPolicyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaseActivityPolicyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CaseActivityPolicyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaseActivityPolicyCountAggregateOutputType> | number
         }
       }
     }
@@ -7423,10 +7798,64 @@ export const AuthSessionScalarFieldEnum = {
   lastSeenAt: 'lastSeenAt',
   expiresAt: 'expiresAt',
   revokedAt: 'revokedAt',
-  revokedReason: 'revokedReason'
+  revokedReason: 'revokedReason',
+  quickLoginTabletId: 'quickLoginTabletId'
 } as const
 
 export type AuthSessionScalarFieldEnum = (typeof AuthSessionScalarFieldEnum)[keyof typeof AuthSessionScalarFieldEnum]
+
+
+export const QuickLoginPolicyScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  pinLength: 'pinLength',
+  maxAttempts: 'maxAttempts',
+  passwordEveryDays: 'passwordEveryDays',
+  recentDays: 'recentDays',
+  idleLogoutMinutes: 'idleLogoutMinutes',
+  changedAt: 'changedAt',
+  changedById: 'changedById'
+} as const
+
+export type QuickLoginPolicyScalarFieldEnum = (typeof QuickLoginPolicyScalarFieldEnum)[keyof typeof QuickLoginPolicyScalarFieldEnum]
+
+
+export const QuickLoginTabletScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  secretDigest: 'secretDigest',
+  pairingCodeDigest: 'pairingCodeDigest',
+  pairingExpiresAt: 'pairingExpiresAt',
+  pairedAt: 'pairedAt',
+  lastUsedAt: 'lastUsedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  createdById: 'createdById'
+} as const
+
+export type QuickLoginTabletScalarFieldEnum = (typeof QuickLoginTabletScalarFieldEnum)[keyof typeof QuickLoginTabletScalarFieldEnum]
+
+
+export const QuickLoginTabletUserScalarFieldEnum = {
+  tabletId: 'tabletId',
+  userId: 'userId',
+  lastLoginAt: 'lastLoginAt'
+} as const
+
+export type QuickLoginTabletUserScalarFieldEnum = (typeof QuickLoginTabletUserScalarFieldEnum)[keyof typeof QuickLoginTabletUserScalarFieldEnum]
+
+
+export const QuickLoginPinScalarFieldEnum = {
+  userId: 'userId',
+  pinHash: 'pinHash',
+  failedAttempts: 'failedAttempts',
+  lockedAt: 'lockedAt',
+  passwordVerifiedAt: 'passwordVerifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuickLoginPinScalarFieldEnum = (typeof QuickLoginPinScalarFieldEnum)[keyof typeof QuickLoginPinScalarFieldEnum]
 
 
 export const MfaLoginChallengeScalarFieldEnum = {
@@ -7567,7 +7996,8 @@ export const CasePresenceScalarFieldEnum = {
   caseId: 'caseId',
   userId: 'userId',
   deviceId: 'deviceId',
-  seenAt: 'seenAt'
+  seenAt: 'seenAt',
+  section: 'section'
 } as const
 
 export type CasePresenceScalarFieldEnum = (typeof CasePresenceScalarFieldEnum)[keyof typeof CasePresenceScalarFieldEnum]
@@ -7592,6 +8022,15 @@ export const IndicatorPolicyScalarFieldEnum = {
 } as const
 
 export type IndicatorPolicyScalarFieldEnum = (typeof IndicatorPolicyScalarFieldEnum)[keyof typeof IndicatorPolicyScalarFieldEnum]
+
+
+export const CaseActivityPolicyScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CaseActivityPolicyScalarFieldEnum = (typeof CaseActivityPolicyScalarFieldEnum)[keyof typeof CaseActivityPolicyScalarFieldEnum]
 
 
 export const IntraopAutomationPolicyScalarFieldEnum = {
@@ -9228,6 +9667,13 @@ export type ListEnumAuthSessionClientTypeFieldRefInput<$PrismaModel> = FieldRefI
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'TechnicalPrincipalKind'
  */
 export type EnumTechnicalPrincipalKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TechnicalPrincipalKind'>
@@ -9294,13 +9740,6 @@ export type EnumClinicalModeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'ClinicalMode[]'
  */
 export type ListEnumClinicalModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClinicalMode[]'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -9934,6 +10373,10 @@ export type GlobalOmitConfig = {
   emailVerificationToken?: Prisma.EmailVerificationTokenOmit
   passwordResetToken?: Prisma.PasswordResetTokenOmit
   authSession?: Prisma.AuthSessionOmit
+  quickLoginPolicy?: Prisma.QuickLoginPolicyOmit
+  quickLoginTablet?: Prisma.QuickLoginTabletOmit
+  quickLoginTabletUser?: Prisma.QuickLoginTabletUserOmit
+  quickLoginPin?: Prisma.QuickLoginPinOmit
   mfaLoginChallenge?: Prisma.MfaLoginChallengeOmit
   mfaRecoveryCode?: Prisma.MfaRecoveryCodeOmit
   technicalPrincipal?: Prisma.TechnicalPrincipalOmit
@@ -9946,6 +10389,7 @@ export type GlobalOmitConfig = {
   casePresence?: Prisma.CasePresenceOmit
   theatreNurseShift?: Prisma.TheatreNurseShiftOmit
   indicatorPolicy?: Prisma.IndicatorPolicyOmit
+  caseActivityPolicy?: Prisma.CaseActivityPolicyOmit
   intraopAutomationPolicy?: Prisma.IntraopAutomationPolicyOmit
   vitalStatTally?: Prisma.VitalStatTallyOmit
   vitalStatTallyScope?: Prisma.VitalStatTallyScopeOmit
