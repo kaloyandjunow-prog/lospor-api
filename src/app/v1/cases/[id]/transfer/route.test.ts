@@ -16,7 +16,10 @@ vi.mock("@/lib/case-transfer", () => ({
   transferCaseOwnershipInTransaction: transferOwnership,
 }))
 vi.mock("@/lib/case-code", () => ({ isPrismaUniqueError: () => false }))
-vi.mock("@/lib/access-control", () => ({ caseWriteWhereForUser: (_u: unknown, id: string) => ({ id }) }))
+vi.mock("@/lib/access-control", () => ({
+  caseWriteWhereForUser: (_u: unknown, id: string) => ({ id }),
+  assignsCases: (user: { role: string }) => user.role === "HEAD_OF_DEPT" || user.role === "ADMIN",
+}))
 vi.mock("@/lib/clinical-transaction", async () => {
   const actual = await vi.importActual<typeof import("@/lib/clinical-transaction")>(
     "@/lib/clinical-transaction",
@@ -64,6 +67,25 @@ describe("transferring a case", () => {
     const response = await POST(request({ toUserId: "peer-1" }), context)
     expect(response.status).toBe(200)
     expect(transferOwnership).toHaveBeenCalled()
+  })
+
+  it.each(["HEAD_OF_DEPT", "ADMIN"])("lets %s take a colleague's case over at once (10.15.2)", async role => {
+    getAuthUser.mockResolvedValue({ id: "boss-1", role, institutionId: "inst-1" })
+    findUser.mockResolvedValue({ id: "boss-1", institutionId: "inst-1" })
+    const response = await POST(request({ toUserId: "boss-1" }), context)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ instant: true })
+    expect(transferOwnership).toHaveBeenCalledWith(expect.anything(), "case-1", "boss-1", expect.objectContaining({ byUserId: "boss-1" }))
+    expect(logAuditInTransaction).toHaveBeenCalledWith(expect.anything(), "boss-1", "CASE_TRANSFER_ASSIGN", "case-1", expect.objectContaining({ fromUserId: "author-1", toUserId: "boss-1" }))
+  })
+
+  it("refuses a take-over by a doctor without that authority, and of a case one already has", async () => {
+    getAuthUser.mockResolvedValue({ id: "member-1", role: "MEMBER", institutionId: "inst-1" })
+    expect((await POST(request({ toUserId: "member-1" }), context)).status).toBe(400)
+    getAuthUser.mockResolvedValue({ id: "author-1", role: "HEAD_OF_DEPT", institutionId: "inst-1" })
+    expect((await POST(request({ toUserId: "author-1" }), context)).status).toBe(400)
+    expect(transferOwnership).not.toHaveBeenCalled()
+    expect(createTransfer).not.toHaveBeenCalled()
   })
 
   it("refuses to move a case to another institution", async () => {

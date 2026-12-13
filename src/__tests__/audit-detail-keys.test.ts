@@ -46,7 +46,10 @@ function sources(directory: string): string[] {
 }
 
 /** The keys written at the top of the detail object of one audit call: the fourth argument, when it is an object literal. */
-function detailKeys(args: string): string[] {
+function detailKeys(source: string): string[] {
+  // Comments are not keys: one that named "token" was read as a key in the hospital's tree (10.15.2). Only inside the call,
+  // so a "/*" in some other string cannot hide a call from the scan.
+  const args = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/[^\n]*/g, "$1")
   let depth = 0
   let commas = 0
   let open = -1
@@ -97,5 +100,6 @@ describe("audit detail keys", () => {
     expect(detailKeys('tx, userId, "QUICK_LOGIN_PIN_REMOVE", userId, { reason: "password changed" }')).toEqual(["reason"])
     expect(refused("reason")).toBe(true)
     expect(refused("cause")).toBe(false)
+    expect(detailKeys('tx, id, "X", id, {\n  // The URL, token, and hash are absent.\n  expiresAt: at,\n}')).toEqual(["expiresAt"])
   })
 })

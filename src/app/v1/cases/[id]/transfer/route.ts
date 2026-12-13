@@ -3,7 +3,7 @@ import { NURSE_ACCOUNT_ROLES } from "@lospor/core/clinical-roles"
 import { refuseIfNotAllowed } from "@/lib/nurse-access"
 import { corsHeaders } from "@/lib/cors"
 import { getAuthUser } from "@/lib/mobile-auth"
-import { caseWriteWhereForUser } from "@/lib/access-control"
+import { assignsCases, caseWriteWhereForUser } from "@/lib/access-control"
 import { logAuditInTransaction } from "@/lib/audit"
 import { transferCaseOwnershipInTransaction } from "@/lib/case-transfer"
 import { isPrismaUniqueError } from "@/lib/case-code"
@@ -41,7 +41,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const parsed = postSchema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return NextResponse.json({ error: "toUserId required" }, { status: 400 })
   const { toUserId } = parsed.data
-  if (toUserId === user.id) return NextResponse.json({ error: "Cannot transfer to yourself" }, { status: 400 })
 
   // A head of department or an administrator *assigns*: the case moves at once,
   // because the authority to reassign work is the authority they hold. Anyone
@@ -53,13 +52,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // moves the handover somewhere undocumented. But a peer carries no authority
   // over another's list, so nobody may be made the owner of a clinical record
   // without agreeing to it.
-  const canAssignInstantly = user.role === "HEAD_OF_DEPT" || user.role === "ADMIN"
+  const canAssignInstantly = assignsCases(user)
+
+  // The same authority lets them take a case over themselves (10.15.2). Anyone else would be asking themselves.
+  const yourself = () => NextResponse.json({ error: "Cannot transfer to yourself" }, { status: 400 })
+  if (toUserId === user.id && !canAssignInstantly) return yourself()
 
   for (let attempt = 0; ; attempt++) {
     try {
       const result = await withLockedCaseTransaction(caseId, async tx => {
         const caseRecord = await tx.case.findFirst({ where: caseWriteWhereForUser(user, caseId) })
         if (!caseRecord) return NextResponse.json({ error: "Case not found" }, { status: 404 })
+        // Already hers: nothing would move, and the handover history must not say it did.
+        if (toUserId === user.id && caseRecord.userId === user.id) return yourself()
 
         const recipient = await tx.user.findUnique({
           where: {
