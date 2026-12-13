@@ -1,6 +1,6 @@
 {
   "name": "lospor-api",
-  "version": "10.15.1",
+  "version": "10.15.2",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "scripts": {
@@ -96,14 +96,14 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^4.1.12",
     "cross-env": "^10.1.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-config-next": "16.5.1",
     "prisma": "7.10.1",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^4.1.12"
   },

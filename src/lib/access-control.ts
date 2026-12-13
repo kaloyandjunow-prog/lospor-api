@@ -81,7 +81,14 @@ export function caseCapabilitiesForUser(user: AuthUser, record: CaseAccessRecord
     isSeniorNurse: isSeniorNurse(user),
     // Who may put nurses on this case (Core mayAssignNurses): the head and the administrator, the case's own doctor, a senior nurse.
     canAssignNurses: mayAssignNurses({ accountRole: user.role, ownsCase: record.userId === user.id, sameInstitution: !!user.institutionId && record.institutionId === user.institutionId }),
+    // 10.15.2: the head and the administrator may take a colleague's case over; the transfer route applies the same rule.
+    canTakeOver: assignsCases(user) && record.userId !== user.id && !!user.institutionId && record.institutionId === user.institutionId,
   }
+}
+
+/** Who assigns a case, to a colleague or to herself, instead of asking: the head of department and the administrator. */
+export function assignsCases(user: Pick<AuthUser, "role">): boolean {
+  return user.role === "HEAD_OF_DEPT" || user.role === "ADMIN"
 }
 
 /** @deprecated Read alias retained while external consumers move to the explicit name. */
