@@ -1,5 +1,15 @@
 # Changelog - LOSPOR API
 
+## [10.15.2] - 2026-12-13
+
+Released with Web 10.15.2 and Mobile 10.15.2; Core stays at 10.15.0. No migration.
+
+### Added
+
+- **A head of department or an administrator can take a case over themselves.** They could already assign a case to a colleague
+  at once, but not to themselves. The case must be in their own hospital, open, and not already theirs. The take-over is in the
+  audit log and the handover history like any other. A case's capabilities say whether the reader may (`canTakeOver`).
+
 ## [10.15.1] - 2026-12-13
 
 A patch of the API only. Core stays at 10.15.0.
