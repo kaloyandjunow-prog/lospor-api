@@ -1,5 +1,22 @@
 # Changelog - LOSPOR API
 
+## [10.16.0] - 2026-12-16
+
+Released with Core 10.16.0, Web 10.16.0 and PWA 10.16.0. No migration; the LabLoinc seed adds five rows.
+
+### Added
+
+- LOINC export codes for the absolute differential counts (751-8, 731-0, 742-7, 711-2) and Quick % (5894-1), and the four
+  NHIS CL024 count keys (01-000-15, -14, -10, -13) in the concept-map seed.
+- Lab photo scan: the prompt files a differential printed as a count under the absolute test and as % under the plain
+  one, and a prothrombin printed as % under Quick, in seconds under PT.
+
+### Dependencies
+
+- Next 16.5.2, read-excel-file 9.3.29, AWS SDK 3.1191.
+- semver held at 6.3.2 and 7.8.6 everywhere it is pulled in (GHSA-rfgr-cjwv-66j6, a slow pattern in range parsing; build
+  tools only).
+
 ## [10.15.2] - 2026-12-13
 
 Released with Web 10.15.2 and Mobile 10.15.2; Core stays at 10.15.0. No migration.

@@ -1,5 +1,6 @@
 /**
- * The 50 NHIS CL024 keys approved in the LOSPOR 66-test clinical review.
+ * The 50 NHIS CL024 keys approved in the LOSPOR 66-test clinical review, plus
+ * the four absolute differential counts added in 10.16.
  * Source labels are from NHIS 1.5.27; target LOINCs were checked against
  * Athena LOINC 2.80. A null LOINC is an intentional source-only decision.
  */
@@ -25,6 +26,10 @@ export const NHIS_CL024_LAB_CONCEPT_MAPS: readonly NhisCl024LabConceptMap[] = [
   { sourceCode: "01-001-02", sourceLabelEn: "Monocytes / 100 Leukocytes", sourceLabelBg: "Изследвания на кръв - Моноцити, %", loincCode: "26485-3", relationship: "accepted-alternative" },
   { sourceCode: "01-001-05", sourceLabelEn: "Eosinophils / 100 Leukocytes", sourceLabelBg: "Изследвания на кръв - Еозинофили, %", loincCode: "26450-7", relationship: "accepted-alternative" },
   { sourceCode: "01-00F-01", sourceLabelEn: "Reticulocytes / 100 Erythrocytes", sourceLabelBg: "Изследване на ретикулоцити, % (RET)", loincCode: "4679-7", relationship: "accepted-alternative" },
+  { sourceCode: "01-000-15", sourceLabelEn: "Neutrophils, #", sourceLabelBg: "Изследвания на кръв - Неутрофили, #", loincCode: "26499-4", relationship: "accepted-alternative" },
+  { sourceCode: "01-000-14", sourceLabelEn: "Lymphocytes, #", sourceLabelBg: "Изследвания на кръв - Лимфоцити, #", loincCode: "26474-7", relationship: "accepted-alternative" },
+  { sourceCode: "01-000-10", sourceLabelEn: "Monocytes, #", sourceLabelBg: "Изследвания на кръв - Моноцити, #", loincCode: "26484-6", relationship: "accepted-alternative" },
+  { sourceCode: "01-000-13", sourceLabelEn: "Eosinophils, #", sourceLabelBg: "Изследвания на кръв - Еозинофили, #", loincCode: "26449-9", relationship: "accepted-alternative" },
   { sourceCode: "01-010-00", sourceLabelEn: "Prothrombin time (PT), s", sourceLabelBg: "Изследване на протромбиново време в секунди (PT)", loincCode: "5902-2", relationship: "exact" },
   { sourceCode: "01-010-01", sourceLabelEn: "Prothrombin time (PT), INR", sourceLabelBg: "Изследване на протромбиново време чрез INR (PT)", loincCode: "6301-6", relationship: "exact" },
   { sourceCode: "01-008-00", sourceLabelEn: "Activated partial thromboplastin time (APTT)", sourceLabelBg: "Изследване на активирано парциално тромбопластиново време (APTT)", loincCode: "3173-2", relationship: "exact" },
