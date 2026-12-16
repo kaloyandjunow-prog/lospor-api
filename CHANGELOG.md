@@ -1,5 +1,24 @@
 # Changelog - LOSPOR API
 
+## [10.17.0] - 2026-12-17
+
+Released with Core 10.17.0, Web 10.17.0 and PWA 10.17.0. No migration.
+
+### Added
+
+- **The patient questionnaire switch** per population, stored beside the typing switches in the profile row
+  `PATIENT_QUESTIONNAIRE`; off unless an operator turns it on. Left out of an update it stays as it is; a value that is
+  not true or false is refused with `INVALID_PATIENT_QUESTIONNAIRE`.
+
+### Changed
+
+- **Tobacco, alcohol and substances are not asked of a child under 12.** Smoking and substance abuse were asked at every
+  age; alcohol was asked from 14. The rule is read from the catalogue: no migration and no client change.
+
+### Dependencies
+
+- AWS SDK 3.1192; Vite 8.4.4 in the test tools (GHSA-p4f5-76q4-ffq7, development only).
+
 ## [10.16.0] - 2026-12-16
 
 Released with Core 10.16.0, Web 10.16.0 and PWA 10.16.0. No migration; the LabLoinc seed adds five rows.

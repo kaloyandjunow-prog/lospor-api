@@ -292,6 +292,18 @@ describe("an operator's change", () => {
     await expect(updateSectionRows(db, "p1", ClinicalMode.ADULT, { ...base, diagnosesFreeText: "yes" as never })).rejects.toMatchObject({ code: "INVALID_DIAGNOSES_FREE_TEXT" })
   })
 
+  it("turns the patient questionnaire on and off, off until an operator turns it on (10.17.0)", async () => {
+    const { db } = profileDb()
+    const base = { sections: {}, orderOptions: bundledList(), consultSpecialtyKeys: ["1004"] }
+    expect((await updateSectionRows(db, "p1", ClinicalMode.ADULT, base)).after.patientQuestionnaire).toBe(false)
+    expect((await updateSectionRows(db, "p1", ClinicalMode.ADULT, { ...base, patientQuestionnaire: true })).after.patientQuestionnaire).toBe(true)
+    // Left out, it stays as it is; the typing switches are their own.
+    const kept = (await updateSectionRows(db, "p1", ClinicalMode.ADULT, base)).after
+    expect(kept.patientQuestionnaire).toBe(true)
+    expect(kept.diagnosesFreeText).toBe(false)
+    await expect(updateSectionRows(db, "p1", ClinicalMode.ADULT, { ...base, patientQuestionnaire: "yes" as never })).rejects.toMatchObject({ code: "INVALID_PATIENT_QUESTIONNAIRE" })
+  })
+
   it("keeps the hospital's own fasting hours per population, and goes back to the guideline (10.14.0)", async () => {
     const { db } = profileDb()
     const base = { sections: {}, orderOptions: bundledList(), consultSpecialtyKeys: ["1004"] }
