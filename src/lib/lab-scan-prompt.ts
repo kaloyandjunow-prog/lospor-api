@@ -37,6 +37,7 @@ ${LIBRARY_TABLE}
 Rules:
 - Use the EXACT library name, including parentheses, subscripts and special characters.
 - Match only when the printed name means the same measurement. sO2 (a saturation, %) is not PaO2; tCO2 / ctCO2 (total CO2) is neither PaCO2 nor bicarbonate (HCO3, HCO3-std): leave tCO2 out. When unsure, leave the row out. Rows with no library match are left out.
+- A white-cell differential printed as a count (#, x10^9/L, 10^3/uL) is the "(absolute)" entry; printed as % it is the plain one. Prothrombin printed as % (Quick, activity, "по Куик") is Prothrombin activity (Quick); printed in seconds it is PT (Prothrombin time).
 - DO NOT CONVERT ANYTHING. Copy the value and the unit exactly as printed ("1.0 mg/dL" -> "1.0", "mg/dL"); the server converts afterwards and needs the printed unit. Never substitute the library unit.
 - A library entry may appear more than once (a blood gas and a blood count both report haemoglobin): return each, with its section.
 

@@ -1,4 +1,4 @@
-// Seed the LabLoinc table for the canonical 66-test lab library.
+// Seed the LabLoinc table for the canonical 71-test lab library.
 // Run: npx tsx scripts/seed-lab-loinc.ts
 // Idempotent: upserts by canonical lab name.
 
@@ -22,8 +22,14 @@ const LOINC_CODES: Record<string, string> = {
   "Eosinophils": "713-8",
   // was 415-0: 415-0 is Pivampicillin susceptibility.
   "Reticulocytes": "17849-1",
+  "Neutrophils (absolute)": "751-8",
+  "Lymphocytes (absolute)": "731-0",
+  "Monocytes (absolute)": "742-7",
+  "Eosinophils (absolute)": "711-2",
   "PT (Prothrombin time)": "5902-2",
   "INR": "6301-6",
+  // PT actual/normal: the code Quick % activity is reported under.
+  "Prothrombin activity (Quick)": "5894-1",
   "aPTT": "3173-2",
   "Fibrinogen": "3255-7",
   // FEU, not 48066-5 (DDU). D-dimer is reported in two conventions that differ
