@@ -655,20 +655,26 @@ describe("questions from the children's paper form", () => {
   })
 })
 
-describe("alcohol, asked of adults and of children from 14", () => {
+describe("alcohol, asked of adults and of children from 12", () => {
   const item = (key: string) => BUNDLED_PREOP_QUESTIONS.find(question => question.stableKey === key)!
 
   it("is one question with two follow-ups, in both profiles, off until switched on", () => {
-    expect(item("S2_ALCOHOL_USE")).toMatchObject({ applicability: [], minAgeYears: 14, section: "SHARED_ADDITIONS", formSection: "anamnesis", omopConceptId: 4074035 })
+    expect(item("S2_ALCOHOL_USE")).toMatchObject({ applicability: [], minAgeYears: 12, section: "SHARED_ADDITIONS", formSection: "anamnesis", omopConceptId: 4074035 })
     expect(item("S2_ALCOHOL_HEAVY")).toMatchObject({ parentKey: "S2_ALCOHOL_USE", omopConceptId: 4336673 })
     expect(item("S2_ALCOHOL_WITHDRAWAL")).toMatchObject({ parentKey: "S2_ALCOHOL_USE", omopConceptId: 375519 })
     expect(DEFAULT_ENABLED_QUESTION_KEYS.has("S2_ALCOHOL_USE")).toBe(false)
   })
 
-  it("is never required of a child under 14", () => {
-    const profile = profileRow({ S2_ALCOHOL_USE: { enabled: true, required: true } }, "PEDIATRIC")
-    expect(missingRequiredPreopQuestions(profile, [], "PEDIATRIC", 10).map(row => row.stableKey)).not.toContain("S2_ALCOHOL_USE")
-    expect(missingRequiredPreopQuestions(profile, [], "PEDIATRIC", 15).map(row => row.stableKey)).toContain("S2_ALCOHOL_USE")
+  it("is never required of a child under 12, nor are tobacco and substances (10.17.0)", () => {
+    const keys = ["S2_ALCOHOL_USE", "BASE_SMOKING", "BASE_SUBSTANCE_ABUSE"]
+    const profile = profileRow(Object.fromEntries(keys.map(key => [key, { enabled: true, required: true }])), "PEDIATRIC")
+    const missing = (age: number) => missingRequiredPreopQuestions(profile, [], "PEDIATRIC", age).map(row => row.stableKey)
+    for (const key of keys) {
+      expect(missing(11)).not.toContain(key)
+      expect(missing(12)).toContain(key)
+    }
+    expect(item("BASE_SMOKING").minAgeYears).toBe(12)
+    expect(item("BASE_SUBSTANCE_ABUSE").minAgeYears).toBe(12)
   })
 })
 

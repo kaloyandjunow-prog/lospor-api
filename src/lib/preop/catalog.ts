@@ -106,8 +106,8 @@ const baseline = [
   question("BASE_ANTICIPATED_DIFFICULT_AIRWAY", "AIRWAY", "Anticipated difficult airway", "Очакван труден дихателен път"),
   question("BASE_DENTAL_PROSTHETICS", "AIRWAY", "Dental prosthetics", "Зъбни протези"),
   question("BASE_LOOSE_TEETH", "AIRWAY", "Loose teeth", "Клатещи се зъби"),
-  question("BASE_SMOKING", "HISTORY", "Smoking", "Тютюнопушене"),
-  question("BASE_SUBSTANCE_ABUSE", "HISTORY", "Substance abuse", "Злоупотреба с психоактивни вещества"),
+  question("BASE_SMOKING", "HISTORY", "Smoking", "Тютюнопушене", [], { minAgeYears: 12 }),
+  question("BASE_SUBSTANCE_ABUSE", "HISTORY", "Substance abuse", "Злоупотреба с психоактивни вещества", [], { minAgeYears: 12 }),
   question("BASE_HEART_ARRHYTHMIA", "CARDIOVASCULAR", "Heart arrhythmia", "Сърдечна аритмия"),
   question("BASE_RCRI_ISCHEMIC_HEART", "RISK", "Ischaemic heart disease", "Исхемична болест на сърцето"),
   question("BASE_RCRI_CHF", "RISK", "Congestive heart failure", "Застойна сърдечна недостатъчност"),
@@ -185,10 +185,11 @@ const shared = [
   question("A9_PREVIOUS_TRANSFUSION", "SHARED_ADDITIONS", "Previous blood transfusion?", "Предишно кръвопреливане?", [], { conditionalRuleKey: "A9_TRANSFUSION_HISTORY_IS_YES" }),
   question("A9_TRANSFUSION_REACTION", "SHARED_ADDITIONS", "Transfusion reaction?", "Реакция при кръвопреливане?", [], { conditionalRuleKey: "A9_TRANSFUSION_HISTORY_IS_YES" }),
   question("A9_BLOOD_ANTIBODIES", "SHARED_ADDITIONS", "Known blood antibodies or difficult crossmatch?", "Известни антитела или затруднено пробно съвместяване?", [], { conditionalRuleKey: "A9_TRANSFUSION_HISTORY_IS_YES" }),
-  // Adults, and children from 14 (the age they also sign the consent, чл. 87).
-  question("S2_ALCOHOL_USE", "SHARED_ADDITIONS", "Alcohol use", "Употреба на алкохол", [], { minAgeYears: 14, omopDomain: "observation" }),
-  question("S2_ALCOHOL_HEAVY", "SHARED_ADDITIONS", "Heavy or daily drinking?", "Злоупотреба или ежедневна употреба?", [], { minAgeYears: 14, conditionalRuleKey: "S2_ALCOHOL_USE_IS_YES" }),
-  question("S2_ALCOHOL_WITHDRAWAL", "SHARED_ADDITIONS", "Previous alcohol withdrawal?", "Предишна алкохолна абстиненция?", [], { minAgeYears: 14, conditionalRuleKey: "S2_ALCOHOL_USE_IS_YES" }),
+  // Tobacco, alcohol and substances are not asked of a child under 12 (10.17.0).
+  // Alcohol was asked from 14 before, the age a child also signs the consent.
+  question("S2_ALCOHOL_USE", "SHARED_ADDITIONS", "Alcohol use", "Употреба на алкохол", [], { minAgeYears: 12, omopDomain: "observation" }),
+  question("S2_ALCOHOL_HEAVY", "SHARED_ADDITIONS", "Heavy or daily drinking?", "Злоупотреба или ежедневна употреба?", [], { minAgeYears: 12, conditionalRuleKey: "S2_ALCOHOL_USE_IS_YES" }),
+  question("S2_ALCOHOL_WITHDRAWAL", "SHARED_ADDITIONS", "Previous alcohol withdrawal?", "Предишна алкохолна абстиненция?", [], { minAgeYears: 12, conditionalRuleKey: "S2_ALCOHOL_USE_IS_YES" }),
   // Susceptibility to malignant hyperthermia and to myopathy, asked of both
   // populations: none of these depends on age. They render together under one
   // heading with the baseline MH questions (10.0.0).
