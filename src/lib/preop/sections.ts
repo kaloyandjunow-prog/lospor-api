@@ -8,6 +8,7 @@ import {
   DEFAULT_PREOP_VITALS_SETTINGS,
   fastingHoursRow,
   PREOP_DIAGNOSES_FREE_TEXT_ROW,
+  PREOP_PATIENT_QUESTIONNAIRE_ROW,
   PREOP_MEDICATIONS_FREE_TEXT_ROW,
   PREOP_VITALS_SETTING_ROWS,
   MORNING_GLUCOSE_CONCEPT_ID,
@@ -188,6 +189,8 @@ export function sectionConfigOf(profile: ProfileSectionRows, population: Clinica
       medicationsFreeText: stored.get(PREOP_MEDICATIONS_FREE_TEXT_ROW) === true,
       // The same for a diagnosis or comorbidity (10.9.0).
       diagnosesFreeText: stored.get(PREOP_DIAGNOSES_FREE_TEXT_ROW) === true,
+      // And the patient questionnaire (10.17.0): the answers come from the patient, so no row is off.
+      patientQuestionnaire: stored.get(PREOP_PATIENT_QUESTIONNAIRE_ROW) === true,
       fastingMinimumHours: fastingHoursOf(profile, population),
     },
   }, population)
@@ -262,6 +265,8 @@ export type SectionConfigInput = {
   medicationsFreeText?: boolean
   /** Whether a diagnosis or comorbidity may be typed as written (10.9.0). Left out, it stays as it is. */
   diagnosesFreeText?: boolean
+  /** Whether the patient questionnaire is in use (10.17.0). Left out, it stays as it is. */
+  patientQuestionnaire?: boolean
   /**
    * The hospital's own minimum fasting hours per intake (10.14.0). A null goes
    * back to the guideline; an intake left out stays as it is.
@@ -336,6 +341,9 @@ export async function updateSectionRows(
   if (input.diagnosesFreeText !== undefined && typeof input.diagnosesFreeText !== "boolean") {
     throw new PreopSectionsError("INVALID_DIAGNOSES_FREE_TEXT")
   }
+  if (input.patientQuestionnaire !== undefined && typeof input.patientQuestionnaire !== "boolean") {
+    throw new PreopSectionsError("INVALID_PATIENT_QUESTIONNAIRE")
+  }
   const fastingCategories = new Set<string>(fastingCategoriesFor(population))
   const fastingInput: [string, number | null][] = []
   for (const [category, hours] of Object.entries(input.fastingMinimumHours ?? {})) {
@@ -376,6 +384,14 @@ export async function updateSectionRows(
       where: { profileId_sectionKey: { profileId, sectionKey: PREOP_DIAGNOSES_FREE_TEXT_ROW } },
       create: { profileId, sectionKey: PREOP_DIAGNOSES_FREE_TEXT_ROW, enabled: input.diagnosesFreeText },
       update: { enabled: input.diagnosesFreeText },
+    })
+  }
+
+  if (input.patientQuestionnaire !== undefined) {
+    await db.preopProfileSection.upsert({
+      where: { profileId_sectionKey: { profileId, sectionKey: PREOP_PATIENT_QUESTIONNAIRE_ROW } },
+      create: { profileId, sectionKey: PREOP_PATIENT_QUESTIONNAIRE_ROW, enabled: input.patientQuestionnaire },
+      update: { enabled: input.patientQuestionnaire },
     })
   }
 
