@@ -2565,15 +2565,31 @@ describe("the last concepts the vocabulary bundle was missing", () => {
     expect(row("LOSPOR:PEDIATRIC_FASTING_ASSESSMENT")).toBeUndefined()
   })
 
-  it("exports an adult's assignment and an emergency's last intakes (10.14.0)", () => {
+  // Changing the urgency leaves the other form's entries in the record; only the ones the screens show are exported.
+  const fastingRows = (preop: Record<string, unknown>) => {
     const c = completeCase() as unknown as { preop: Record<string, unknown> }
-    c.preop.adultFasting = [{ category: "FATTY_MEAL", hoursBefore: 8, policyId: "ASA_ESAIC_ADULT_FASTING", policyVersion: "2017" }]
-    c.preop.fastingIntake = [{ category: "CLEAR_FLUIDS", lastAt: "2026-12-11T20:30:00.000Z" }]
-    c.preop.fastingIntakeUnknown = true
+    Object.assign(c.preop, { adultFasting: [{ category: "FATTY_MEAL", hoursBefore: 8, policyId: "ASA_ESAIC_ADULT_FASTING", policyVersion: "2017" }] }, preop)
     const observations = mapCasesToOmop([c as never]).observation
-    expect(observations.find(r => r.observation_source_value === "LOSPOR:ADULT_NPO_FATTY_MEAL_HOURS"))
-      .toMatchObject({ value_as_number: 8, observation_concept_id: losporConceptId("LOSPOR:ADULT_NPO_HOURS") })
-    const intakes = observations.filter(r => r.observation_concept_id === 40770135)
+    return {
+      order: observations.find(r => r.observation_source_value === "LOSPOR:ADULT_NPO_FATTY_MEAL_HOURS"),
+      intakes: observations.filter(r => r.observation_concept_id === 40770135),
+    }
+  }
+  const lastIntake = { fastingIntake: [{ category: "CLEAR_FLUIDS", lastAt: "2026-12-11T20:30:00.000Z" }] }
+
+  it("exports a planned case's assignment, not the last intakes left from when it was an emergency", () => {
+    const { order, intakes } = fastingRows({ ...lastIntake, fastingIntakeUnknown: true, emergencySurgery: false })
+    expect(order).toMatchObject({ value_as_number: 8, observation_concept_id: losporConceptId("LOSPOR:ADULT_NPO_HOURS") })
+    expect(intakes).toEqual([])
+  })
+
+  it("exports an emergency's assignment only while it has no last intakes", () => {
+    expect(fastingRows({ emergencySurgery: true, fastingIntake: [], fastingIntakeUnknown: null }).order).toBeDefined()
+    expect(fastingRows({ emergencySurgery: true, ...lastIntake }).order).toBeUndefined()
+  })
+
+  it("exports an emergency's last intakes (10.14.0)", () => {
+    const { intakes } = fastingRows({ ...lastIntake, fastingIntakeUnknown: true, emergencySurgery: true })
     expect(intakes.find(r => r.value_as_string === "CLEAR_FLUIDS")?.observation_datetime).toMatch(/^2026-12-11T/)
     expect(intakes.find(r => r.value_as_string === "UNKNOWN")).toMatchObject({ value_as_concept_id: 45877986 })
   })
