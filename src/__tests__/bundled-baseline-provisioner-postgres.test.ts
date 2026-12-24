@@ -13,6 +13,11 @@ const v3PrincipalId = "lospor-release:9.15.0"
 const v3PresetIds = ["lospor-adults-v3", "lospor-pediatrics-v3"]
 const v4PrincipalId = "lospor-release:10.2.0"
 const v4PresetIds = ["lospor-adults-v4", "lospor-pediatrics-v4"]
+const v5PrincipalId = "lospor-release:10.7.0"
+const v5PresetIds = ["lospor-adults-v5", "lospor-pediatrics-v5"]
+const v6PrincipalId = "lospor-release:10.18.0"
+const v6PresetIds = ["lospor-pediatrics-v6"]
+const allPrincipalIds = [principalId, v3PrincipalId, v4PrincipalId, v5PrincipalId, v6PrincipalId]
 
 describe.skipIf(!runPostgres)("bundled baseline PostgreSQL transaction", () => {
   let prisma: typeof import("@/lib/prisma").prisma
@@ -23,9 +28,9 @@ describe.skipIf(!runPostgres)("bundled baseline PostgreSQL transaction", () => {
 
   async function expectPristine(): Promise<void> {
     const [principals, presets, audits] = await Promise.all([
-      prisma.technicalPrincipal.count({ where: { id: { in: [principalId, v3PrincipalId, v4PrincipalId] } } }),
-      prisma.clinicalPreset.count({ where: { id: { in: [...presetIds, ...v3PresetIds, ...v4PresetIds] } } }),
-      prisma.auditLog.count({ where: { userId: { in: [principalId, v3PrincipalId, v4PrincipalId] } } }),
+      prisma.technicalPrincipal.count({ where: { id: { in: allPrincipalIds } } }),
+      prisma.clinicalPreset.count({ where: { id: { in: [...presetIds, ...v3PresetIds, ...v4PresetIds, ...v5PresetIds, ...v6PresetIds] } } }),
+      prisma.auditLog.count({ where: { userId: { in: allPrincipalIds } } }),
     ])
     expect({ principals, presets, audits }).toEqual({ principals: 0, presets: 0, audits: 0 })
   }
@@ -57,6 +62,8 @@ describe.skipIf(!runPostgres)("bundled baseline PostgreSQL transaction", () => {
       expect(retry.outcome).toBe("verified")
       expect([installed.v3.outcome, retry.v3.outcome]).toEqual(["installed", "verified"])
       expect([installed.v4.outcome, retry.v4.outcome]).toEqual(["installed", "verified"])
+      expect([installed.v5.outcome, retry.v5.outcome]).toEqual(["installed", "verified"])
+      expect([installed.v6.outcome, retry.v6.outcome]).toEqual(["installed", "verified"])
       // v3 beside v2, published through the same triggers, and selected.
       await expect(tx.clinicalPreset.count({
         where: { id: { in: v3PresetIds }, status: "PUBLISHED", publishedByTechnicalPrincipalId: v3PrincipalId },
@@ -68,10 +75,16 @@ describe.skipIf(!runPostgres)("bundled baseline PostgreSQL transaction", () => {
         orderBy: { clinicalMode: "asc" },
         select: { presetId: true, selectedByTechnicalPrincipalId: true },
       })).resolves.toEqual([
-        // 10.2.0 moved the 9.15.0 selection on to v4.
-        { presetId: "lospor-adults-v4", selectedByTechnicalPrincipalId: v4PrincipalId },
-        { presetId: "lospor-pediatrics-v4", selectedByTechnicalPrincipalId: v4PrincipalId },
+        // 10.7.0 moved both on to v5, and 10.18.0 the paediatric one to v6.
+        { presetId: "lospor-adults-v5", selectedByTechnicalPrincipalId: v5PrincipalId },
+        { presetId: "lospor-pediatrics-v6", selectedByTechnicalPrincipalId: v6PrincipalId },
       ])
+      await expect(tx.clinicalPreset.count({
+        where: { id: { in: v6PresetIds }, status: "PUBLISHED", publishedByTechnicalPrincipalId: v6PrincipalId },
+      })).resolves.toBe(1)
+      await expect(tx.clinicalPresetRule.count({
+        where: { presetId: { in: v6PresetIds } },
+      })).resolves.toBe(370)
       // v4 beside v3, through the same triggers.
       await expect(tx.clinicalPreset.count({
         where: { id: { in: v4PresetIds }, status: "PUBLISHED", publishedByTechnicalPrincipalId: v4PrincipalId },

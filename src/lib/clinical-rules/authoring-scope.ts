@@ -57,6 +57,7 @@ type LooseProfile = {
   quickValues?: number[]
   weightBasis?: string
   doseCalc?: LooseDoseCalc
+  maxCalc?: { perKg: number; basis?: string }
   doseCalcByRoute?: Record<string, LooseDoseCalc>
   routeModes?: Record<string, {
     min?: number
@@ -66,6 +67,7 @@ type LooseProfile = {
     quickValues?: number[]
     weightBasis?: string
     doseCalc?: LooseDoseCalc
+    maxCalc?: { perKg: number; basis?: string }
   }>
 } | null | undefined
 
@@ -97,6 +99,11 @@ function boundsOf(payload: ClinicalRulePayload, route: string) {
     min: routeMode?.min ?? profile?.min,
     max: routeMode?.max ?? profile?.max,
   }
+}
+
+/** A slider maximum by weight (paediatric v6): what the route's own max alone does not say. */
+function maxCalcOf(payload: ClinicalRulePayload, route: string) {
+  return profileOf(payload)?.routeModes?.[route]?.maxCalc
 }
 
 function concentrationsOf(payload: ClinicalRulePayload, route: string): string[] {
@@ -436,6 +443,21 @@ export function scopeGuardIssues(input: {
       issues.push({
         field: `routeModes.${route}.max`,
         message: `The ${route} maximum cannot go above the platform maximum of ${baseBounds.max}.`,
+      })
+    }
+
+    // The weight-based maximum may be lowered; removing or raising it, or moving
+    // it to another weight, opens the slider past what was reviewed.
+    const baseMaxCalc = maxCalcOf(baseline, route)
+    const nextMaxCalc = maxCalcOf(next, route)
+    if (baseMaxCalc && (
+      !nextMaxCalc
+      || nextMaxCalc.perKg > baseMaxCalc.perKg
+      || nextMaxCalc.basis !== baseMaxCalc.basis
+    )) {
+      issues.push({
+        field: `routeModes.${route}.maxCalc`,
+        message: `The ${route} maximum by weight cannot go above the platform maximum of ${baseMaxCalc.perKg} per kg. It may be lowered.`,
       })
     }
 

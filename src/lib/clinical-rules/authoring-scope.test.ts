@@ -393,3 +393,21 @@ describe("scopeGuardIssues protects automatic dosing, not visibility", () => {
     })).toEqual([])
   })
 })
+
+describe("scopeGuardIssues keeps a maximum by weight (paediatric v6)", () => {
+  const withMaxCalc = (maxCalc: unknown) => variant(draft => {
+    const route = (draft.profile as { routeModes: { IV: Record<string, unknown> } }).routeModes.IV
+    if (maxCalc) route.maxCalc = maxCalc
+  })
+  const baseline = withMaxCalc({ perKg: 3, basis: "IBW" })
+  const fields = (maxCalc: unknown) => scopeGuardIssues({ scope: "USER", next: withMaxCalc(maxCalc), baseline })
+    .map(issue => issue.field)
+
+  it("may be kept or lowered, never removed, raised or moved to another weight", () => {
+    expect(fields({ perKg: 3, basis: "IBW" })).toEqual([])
+    expect(fields({ perKg: 2, basis: "IBW" })).toEqual([])
+    for (const change of [null, { perKg: 4, basis: "IBW" }, { perKg: 3, basis: "TBW" }]) {
+      expect(fields(change)).toContain("routeModes.IV.maxCalc")
+    }
+  })
+})
