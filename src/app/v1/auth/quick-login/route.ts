@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
   })
   await prisma.$transaction(async tx => {
     await tx.user.update({ where: { id: user.id }, data: { lastLoginAt: loginAt } })
-    await recordQuickLogin(tx, { userId: user.id, tabletId, now: loginAt })
+    await recordQuickLogin(tx, { userId: user.id, tabletId, jti, now: loginAt })
     await createAuthSessionInTransaction(tx, {
       jti,
       userId: user.id,

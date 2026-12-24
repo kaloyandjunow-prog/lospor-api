@@ -238,9 +238,16 @@ describe.skipIf(!runPostgres)("quick login, PostgreSQL", () => {
     await passwordLogin(doctorId, "MEMBER", secret)
     expect((await quickLogin(doctorId, "2580")).status).toBe(200)
     const password = await passwordLogin(nurseId, "MEMBER", null) // not on a tablet: stays
+    // A second tablet where someone is working after signing in with the full password: stays too.
+    const other = await ql.addQuickLoginTablet("Операционна 5", operatorId)
+    const otherSecret = (await ql.pairQuickLoginTablet({ code: other.pairingCode }))!.secret
+    const onTablet = await passwordLogin(nurseId, "MEMBER", otherSecret)
     await ql.writeQuickLoginPolicy({ enabled: false }, operatorId)
-    expect(await prisma.authSession.count({ where: { quickLoginTabletId: again.id, revokedAt: null } })).toBe(0)
-    expect(await prisma.authSession.count({ where: { jti: password, revokedAt: null } })).toBe(1)
+    const stillOpen = (jti: string) => prisma.authSession.count({ where: { jti, revokedAt: null } })
+    const pinSession = await prisma.auditLog.findFirstOrThrow({ where: { userId: doctorId, action: "QUICK_LOGIN", entityId: again.id }, orderBy: { createdAt: "desc" } })
+    expect(await stillOpen((pinSession.detail as { session: string }).session)).toBe(0)
+    expect(await stillOpen(password)).toBe(1)
+    expect(await stillOpen(onTablet)).toBe(1)
     expect((await ql.quickLoginTabletView(secret)).available).toBe(false)
   })
 

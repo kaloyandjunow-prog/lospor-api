@@ -20,6 +20,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
 import { logAuditInTransaction } from "@/lib/audit"
 import { buildDisplayName } from "@/lib/account-profile"
+import { AUTH_TOKEN_TTL_SECONDS } from "@/lib/mobile-auth"
 
 /**
  * Quick login on a hospital's registered tablets (2026-12-11). A tablet holds a random secret it was given once,
@@ -240,7 +241,7 @@ export async function quickLoginPersonListed(tabletId: string, userId: string, n
 /** The bookkeeping of a quick login that succeeded, inside the transaction that opens its session. */
 export async function recordQuickLogin(
   tx: Prisma.TransactionClient,
-  input: { userId: string; tabletId: string; now: Date },
+  input: { userId: string; tabletId: string; jti: string; now: Date },
 ): Promise<void> {
   await tx.quickLoginPin.update({ where: { userId: input.userId }, data: { failedAttempts: 0 } })
   await endTabletSessions(tx, input.tabletId, input.now, "QUICK_LOGIN_NEXT_PERSON", input.userId)
@@ -249,7 +250,32 @@ export async function recordQuickLogin(
     where: { tabletId_userId: { tabletId: input.tabletId, userId: input.userId } },
     data: { lastLoginAt: input.now },
   })
-  await logAuditInTransaction(tx, input.userId, "QUICK_LOGIN", input.tabletId, { tablet: tablet.name })
+  await logAuditInTransaction(tx, input.userId, "QUICK_LOGIN", input.tabletId, { tablet: tablet.name, session: input.jti })
+}
+
+/**
+ * Ends the sessions opened with a PIN, and leaves those opened with the full password. A session row only names its
+ * tablet, whichever way it was opened, so the PIN ones are read from the audit row each quick login writes in the
+ * same transaction. A row from before it named the session ends that person's sessions on that tablet.
+ */
+async function endPinSessions(tx: Prisma.TransactionClient, now: Date, reason: string): Promise<void> {
+  const opened = await tx.auditLog.findMany({
+    // Every session older than its lifetime has ended by itself; the extra hour covers a clock difference.
+    where: { action: "QUICK_LOGIN", createdAt: { gt: new Date(now.getTime() - AUTH_TOKEN_TTL_SECONDS * 1000 - 3600_000) } },
+    select: { userId: true, entityId: true, detail: true },
+  })
+  const jtis: string[] = []
+  const unnamed: { userId: string; quickLoginTabletId: string }[] = []
+  for (const row of opened) {
+    const session = (row.detail as { session?: unknown } | null)?.session
+    if (typeof session === "string") jtis.push(session)
+    else unnamed.push({ userId: row.userId, quickLoginTabletId: row.entityId })
+  }
+  if (jtis.length === 0 && unnamed.length === 0) return
+  await tx.authSession.updateMany({
+    where: { revokedAt: null, expiresAt: { gt: now }, OR: [{ jti: { in: jtis } }, ...unnamed] },
+    data: { revokedAt: now, revokedReason: reason },
+  })
 }
 
 /** A person's own PIN state, for Settings. */
@@ -339,8 +365,7 @@ export async function writeQuickLoginPolicy(input: unknown, actorId: string, now
     await tx.quickLoginPolicy.upsert({ where: { id: POLICY_ID }, create: { id: POLICY_ID, ...data }, update: data })
     if (!policy.enabled) {
       // Switching it off ends the sessions opened through it at once; password sessions stay.
-      const tablets = await tx.quickLoginTablet.findMany({ where: { revokedAt: null }, select: { id: true } })
-      for (const tablet of tablets) await endTabletSessions(tx, tablet.id, now, "QUICK_LOGIN_SWITCHED_OFF")
+      await endPinSessions(tx, now, "QUICK_LOGIN_SWITCHED_OFF")
     }
     await logAuditInTransaction(tx, actorId, "QUICK_LOGIN_POLICY_UPDATE", POLICY_ID, { ...policy, pinsRemoved })
     return policy
