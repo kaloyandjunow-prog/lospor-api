@@ -861,7 +861,7 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
   {
     name: "airwayDeviceEntries",
     exportName: "device_exposure.device_source_value (AIRWAY_DEVICE:<code>[:failed|:replaced])",
-    meaning: "Each airway device its own row from 10.2.0, with the time it went in and came out; a device that failed or was replaced is marked in the source value, so a reintubation counts two tubes.",
+    meaning: "Each airway device its own row from 10.2.0, with the time it went in and came out; a device that failed or was replaced is marked in the source value, so a reintubation counts two tubes. From 10.18.0 the entry of an oral or nasal tube can also hold its depth (tubeDepthCm, in cm, optional); it is not exported.",
     type: "string",
     missingnessRule: "Cases before 10.2.0 have one row per kind of device, with no state",
     sourceTable: "IntraoperativeRecord", sourceColumn: "airwayDeviceEntries",

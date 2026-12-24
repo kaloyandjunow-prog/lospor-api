@@ -28,12 +28,14 @@ describe("LOSPOR 10.18.0 paediatric v6 baseline", () => {
     expect(LOSPOR_BUNDLED_BASELINE_V6_RELEASE).toMatchObject({ releaseVersion: "10.18.0", technicalPrincipal: { id: "lospor-release:10.18.0", kind: "RELEASE" } })
   })
 
-  it("records the exact change from v5: fentanyl, nothing else", () => {
+  it("records the exact change from v5: fentanyl and the fluids' starting volume, nothing else", () => {
     const diff = v6[0].exactDiff
-    expect(diff).toMatchObject({ baselinePresetId: "lospor-pediatrics-v5", baselinePresetVersion: 5, unchangedRuleCount: 368 })
+    expect(diff).toMatchObject({ baselinePresetId: "lospor-pediatrics-v5", baselinePresetVersion: 5, unchangedRuleCount: 354 })
     const touched = [...diff.added, ...diff.removed, ...diff.changed].map(item => item.ruleKey)
     expect(touched.length).toBeGreaterThan(0)
-    expect(touched.filter(key => !key.includes("FENTANYL"))).toEqual([])
+    expect(touched.filter(key => !key.includes("FENTANYL") && !key.startsWith("PEDIATRIC_FLUID_PROFILE:"))).toEqual([])
+    // Blood products already went by weight: no fluid rule of theirs changes.
+    expect(diff.changed.filter(item => /BLOOD|PLASMA_FFP|PLATELETS|CRYOPRECIPITATE/.test(item.ruleKey))).toEqual([])
   })
 
   it("carries fentanyl from birth: 1 mcg/kg, a slider from 1 mcg to 3 mcg/kg", () => {

@@ -12,7 +12,7 @@ import type { BundledBaselineV5Artifact } from "./bundled-baseline-v5"
 
 /**
  * The paediatric v6 baseline bundled with LOSPOR 10.18.0: v5, with fentanyl from
- * birth and a slider maximum by weight (see createLosporPediatricV6Draft in
+ * birth and a slider maximum by weight, and fluids that no longer start at an adult 500 mL (see createLosporPediatricV6Draft in
  * core). There is no adult v6: the adult rules stay at v5.
  *
  * It has its own immutable release principal, installs beside the earlier
@@ -57,11 +57,11 @@ export type BundledBaselineV6Expectation = {
 export const BUNDLED_BASELINE_V6_EXPECTATIONS: Readonly<Record<"PEDIATRIC", BundledBaselineV6Expectation>> = {
   PEDIATRIC: {
     ruleCount: 370,
-    contentSha256: "e25653192273e89a4aa57073609e94546d88c2c0ee6c14cdb9413caf32b9efe7",
-    diffSha256: "bfa4a115c3ddbcca2fd32f4269f998db2dfbc960a8c3de56c8544e361b0f138b",
+    contentSha256: "4f5fee7bc682da46929ba78a79cba3f53d7bce399214df8cca45187e39aa20a5",
+    diffSha256: "e95098ff3d27bd9f8600a400728b4e55f1776a3737ade6de09cd322ed9418538",
     ruleKeysSha256: "ea7bf9a150e4a24afbe9632ae2ceea06140859e7bc99aa1c39e43dff295fd2d9",
     sourceRefsSha256: "62f458a8843c8985a060f6640637cb9831222bef8db324ad1cdd48cb9840a849",
-    descriptorSha256: "82b380dff2aa568630b5abd1bea00c4049b21f7ca35f9d35f74f51e0a303e651",
+    descriptorSha256: "dea0ce75db528f4567b67bde205894a2d62bbecd6100b11f6f9fdb0ddb984ed3",
   },
 }
 
