@@ -1,5 +1,22 @@
 # Changelog - LOSPOR API
 
+## [10.17.2] - 2026-12-24
+
+Released with Core 10.17.2, Web 10.17.2 and PWA 10.17.2. No migration.
+
+### Fixed
+
+- **Switching quick login off ends only the sessions opened with a PIN.** It also ended password sessions on the same
+  registered tablet. Each quick login's audit row now names the session it opened, and that is what is ended.
+- **The OMOP export of fasting follows the urgency**, as the screens do: an emergency exports the last intakes, any other
+  case the assignment, never both.
+
+### Dependencies
+
+- mysql2 3.27.0 (GHSA-f763-mv98-7rv9 / CVE-2026-139877, high). It comes with the Prisma command line; LOSPOR uses
+  PostgreSQL and never opens a MySQL connection.
+- Next.js 16.5.3, AWS SDK 3.1197, read-excel-file 9.3.32.
+
 ## [10.17.0] - 2026-12-17
 
 Released with Core 10.17.0, Web 10.17.0 and PWA 10.17.0. No migration.
