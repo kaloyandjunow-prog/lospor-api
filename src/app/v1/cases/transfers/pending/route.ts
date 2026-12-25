@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getAuthUser } from "@/lib/mobile-auth"
 import { prisma } from "@/lib/prisma"
+import { plannedProcedureAsChosen } from "@lospor/core/procedure-codes"
 import { corsHeaders } from "@/lib/cors"
 
 const CORS = (req: NextRequest) => corsHeaders(req, "GET, OPTIONS")
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest) {
       : { toUserId: user.id, status: "PENDING" },
     include: {
       case: {
-        include: { preop: { select: { plannedProcedure: true, diagnosis: true } } },
+        include: { preop: { select: { plannedProcedure: true, proceduresJson: true, diagnosis: true } } },
       },
       // Whoever the sender is looking at is the recipient, and vice versa. Both
       // are selected so one response shape serves both directions.
@@ -41,9 +42,14 @@ export async function GET(req: NextRequest) {
   })
 
   return NextResponse.json(
-    pending.map((transfer) => ({
-      ...transfer,
-      procedureName: transfer.case.preop?.plannedProcedure ?? transfer.case.preop?.diagnosis ?? null,
-    }))
+    pending.map((transfer) => {
+      const { preop } = transfer.case
+      const plannedProcedure = preop && plannedProcedureAsChosen(preop)
+      return {
+        ...transfer,
+        case: { ...transfer.case, preop: preop && { ...preop, plannedProcedure, proceduresJson: undefined } },
+        procedureName: plannedProcedure ?? preop?.diagnosis ?? null,
+      }
+    })
   )
 }

@@ -32,6 +32,7 @@ import {
   isCaseFinalizedDatabaseError,
   withLockedCaseTransaction,
 } from "@/lib/clinical-transaction"
+import { plannedProcedureAsChosen } from "@lospor/core/procedure-codes"
 import { preopAgeInYears } from "@lospor/core/preop-documents"
 import { pediatricMutationResponse } from "@/lib/pediatric-http"
 import { decidePediatricWrite } from "@/lib/pediatric-mode"
@@ -186,7 +187,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   } : null
   const responseRecord = {
     ...normalizedRecord,
-    ...(preopOrders && normalizedRecord.preop ? { preop: { ...normalizedRecord.preop, wardOrders: undefined, medicationInstructions: undefined, premedicationOrders: undefined, ...preopOrders } } : {}),
+    ...(preopOrders && normalizedRecord.preop ? { preop: { ...normalizedRecord.preop, plannedProcedure: plannedProcedureAsChosen(normalizedRecord.preop), wardOrders: undefined, medicationInstructions: undefined, premedicationOrders: undefined, ...preopOrders } } : {}),
     capabilities: caseCapabilitiesForUser(user, record),
     // The record keeps what was deleted, struck through. Asked for, not sent to every reader of the case (11.0).
     ...(req.nextUrl.searchParams.get("deleted") === "1" ? { deletedEvents: await deletedCaseLog(prisma, id) } : {}),

@@ -3,6 +3,7 @@ import { getAuthUser } from "@/lib/mobile-auth"
 import { prisma } from "@/lib/prisma"
 import {
   CLINICAL_SEARCH_MIN_LENGTH,
+  ICD10_CHAPTERS,
   ICD10_CODE_CONFIDENCE,
   ICD10_CODE_TAKE,
   ICD10_LABEL_PREFIX_MAX_LENGTH,
@@ -53,7 +54,7 @@ export async function GET(req: NextRequest) {
   const [byBgLabel, byEnLabel, bySynonym] = await Promise.all([
     useBg
       ? prisma.icd10Code.findMany({
-          where: { labelBg: labelFilter },
+          where: { labelBg: labelFilter, NOT: { OR: [{ code: { contains: "-" } }, { code: { in: [...ICD10_CHAPTERS] } }] } },
           orderBy: { code: "asc" },
           take: ICD10_LABEL_TAKE,
         })

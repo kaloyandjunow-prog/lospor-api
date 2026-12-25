@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client"
+import { plannedProcedureAsChosen } from "@lospor/core/procedure-codes"
 import { deletedCaseLog } from "@/lib/case-events"
 
 /**
@@ -19,7 +20,7 @@ const TIMETABLE_SELECT = {
   caseCode: true,
   status: true,
   clinicalMode: true,
-  preop: { select: { plannedProcedure: true, procedureUndetermined: true } },
+  preop: { select: { plannedProcedure: true, proceduresJson: true, procedureUndetermined: true } },
   intraop: { select: { keyEvents: true, startedAt: true, endedAt: true, startTime: true, timezone: true } },
 } satisfies Prisma.CaseSelect
 
@@ -28,10 +29,12 @@ export async function caseTimetableView(
   where: Prisma.CaseWhereInput,
   options: { withDeleted: boolean },
 ): Promise<Record<string, unknown> | null> {
-  const record = await db.case.findFirst({ where, select: TIMETABLE_SELECT }) as { id: string } | null
+  const record = await db.case.findFirst({ where, select: TIMETABLE_SELECT }) as
+    { id: string; preop?: { plannedProcedure: string | null; proceduresJson?: unknown } | null } | null
   if (!record) return null
   return {
     ...record,
+    ...(record.preop ? { preop: { ...record.preop, plannedProcedure: plannedProcedureAsChosen(record.preop), proceduresJson: undefined } } : {}),
     ...(options.withDeleted ? { deletedEvents: await deletedCaseLog(db as unknown as Parameters<typeof deletedCaseLog>[0], record.id) } : {}),
   }
 }
