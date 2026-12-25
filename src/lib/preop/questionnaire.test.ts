@@ -29,7 +29,7 @@ describe("the questionnaire on the preop summary", () => {
   it("prints the operation's urgency and risk as their options", () => {
     const items = preopQuestionnaire({ emergencySurgery: true, highRiskSurgery: false }, [], defaultPreopProfileShape(), "ADULT")
     expect(items.find(item => item.stableKey === "BASE_SURGERY_URGENCY")?.option).toEqual({ en: "Emergency", bg: "Спешна" })
-    expect(items.find(item => item.stableKey === "BASE_SURGERY_RISK")?.option).toEqual({ en: "Low risk", bg: "Нисък риск" })
+    expect(items.find(item => item.stableKey === "BASE_SURGERY_RISK")?.option).toEqual({ en: "Not marked as high risk", bg: "Не е отбелязана като високорискова" })
   })
 
   it("lists a follow-up only under a yes", () => {

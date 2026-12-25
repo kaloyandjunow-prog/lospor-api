@@ -27,6 +27,8 @@ const optionLabel = (question: PreopProfileQuestion, key: string): Label | null 
   return option ? { en: option.labelEn, bg: option.labelBg } : null
 }
 
+const NOT_MARKED_HIGH_RISK: Label = { en: "Not marked as high risk", bg: "Не е отбелязана като високорискова" }
+
 /**
  * The whole questionnaire for the summary sheet: every question switched on
  * for the case's population, in the operator's order, each with its answer,
@@ -56,8 +58,8 @@ export function preopQuestionnaire(
       return key ? { answer: "YES", option: optionLabel(question, key) } : { answer: null, option: null }
     }
     if (question.stableKey === "BASE_SURGERY_RISK") {
-      // A switch on the form: off is "low risk".
-      return { answer: "YES", option: optionLabel(question, preop.highRiskSurgery === true ? "HIGH" : "LOW") }
+      // A switch on the form that starts off: off is "nobody marked it", never "somebody found the risk low" (10.18.0).
+      return { answer: "YES", option: preop.highRiskSurgery === true ? optionLabel(question, "HIGH") : NOT_MARKED_HIGH_RISK }
     }
     const field = PREOP_LEGACY_FIELD_BY_QUESTION[question.stableKey]
     const value = field ? preop[field] : undefined
