@@ -148,6 +148,17 @@ describe.skipIf(!runPostgres)("intraoperative automation, PostgreSQL", () => {
     expect(await lib.tallyFinalisedCase(prisma, adultCase)).toBe(false)
     lib.invalidateIntraopAutomationCaches()
     expect(await lib.vitalStats(prisma, scope, 4)).toEqual(counted)
+
+    // A case removed outside the app (no untallyCase): its readings and its place in the count go with it, once.
+    const goneCase = `automation-gone-${suffix}`
+    await prisma.$executeRaw`
+      INSERT INTO "VitalStatTallyCase" ("caseId", "scopeKey", "contribution")
+      VALUES (${goneCase}, ${`institution:${institutionId}`}, '{"band":"ADULT","signs":{"hr":{"70":3}}}'::jsonb)`
+    await prisma.$executeRaw`UPDATE "VitalStatTally" SET "count" = "count" + 3 WHERE "scopeKey" = ${`institution:${institutionId}`} AND "band" = 'ADULT' AND "sign" = 'hr' AND "value" = 70`
+    await prisma.$executeRaw`UPDATE "VitalStatTallyScope" SET "cases" = "cases" + 1 WHERE "scopeKey" = ${`institution:${institutionId}`} AND "band" = 'ADULT' AND "sign" = 'hr'`
+    lib.invalidateIntraopAutomationCaches()
+    expect(await lib.vitalStats(prisma, scope, 5)).toEqual(counted)
+    expect(await prisma.vitalStatTallyCase.count({ where: { caseId: goneCase } })).toBe(0)
   })
 
   it("grows month by month", async () => {
