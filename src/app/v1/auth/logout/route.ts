@@ -20,7 +20,8 @@ export async function OPTIONS(req: NextRequest) {
 // for the rest of its 8h lifetime. Cookie expiry happens even on a revocation
 // failure, while the non-2xx response prevents clients claiming success.
 export async function POST(req: NextRequest) {
-  const user = await getAuthUser(req)
+  // Unreadable session: the cookie still goes, and the 503 below says the revocation is not confirmed.
+  const user = await getAuthUser(req).catch(() => null)
   const hadCredential = authTokenFromRequest(req) !== null
   let confirmed = !hadCredential
   if (user?.jti) {

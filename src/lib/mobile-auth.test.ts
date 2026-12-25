@@ -32,6 +32,7 @@ vi.mock("@/lib/auth-sessions", () => ({
 }))
 
 import { getAuthUser } from "./mobile-auth"
+import { AuthUnavailableError } from "./auth-unavailable"
 
 const originalMfaRequired = process.env.LOSPOR_ADMIN_MFA_REQUIRED
 
@@ -137,6 +138,19 @@ describe("getAuthUser", () => {
     }))
 
     expect(user?.clientType).toBe("WEB")
+  })
+
+  it("tells a session it could not check from one that is over (10.18.0)", async () => {
+    const request = () => new Request("https://api.lospor.org/v1/cases", { headers: { authorization: "Bearer abc" } })
+    mocks.jwtVerify.mockResolvedValue({ payload: { id: "user-1", jti: "token-1", sessionTracked: true } })
+    mocks.validateTrackedSession.mockRejectedValueOnce(new AuthUnavailableError())
+    await expect(getAuthUser(request())).rejects.toBeInstanceOf(AuthUnavailableError)
+    mocks.resolveAccount.mockRejectedValueOnce(new AuthUnavailableError())
+    await expect(getAuthUser(request())).rejects.toBeInstanceOf(AuthUnavailableError)
+    mocks.validateTrackedSession.mockResolvedValueOnce(false)
+    await expect(getAuthUser(request())).resolves.toBeNull()
+    mocks.jwtVerify.mockRejectedValueOnce(new Error("bad signature"))
+    await expect(getAuthUser(request())).resolves.toBeNull()
   })
 
   it("rejects revoked cookie tokens", async () => {

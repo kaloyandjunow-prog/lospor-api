@@ -13,6 +13,7 @@ import {
   signMobileToken,
 } from "@/lib/mobile-auth"
 import { rateLimit } from "@/lib/rate-limit"
+import { AUTH_UNAVAILABLE_BODY, AuthUnavailableError } from "@/lib/auth-unavailable"
 import { prisma } from "@/lib/prisma"
 import { revokeToken } from "@/lib/token-blocklist"
 import {
@@ -172,7 +173,13 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  const user = await getAuthUser(req)
+  let user
+  try {
+    user = await getAuthUser(req)
+  } catch (error) {
+    if (!(error instanceof AuthUnavailableError)) throw error
+    return NextResponse.json(AUTH_UNAVAILABLE_BODY, { status: 503, headers: { "Retry-After": "2" } })
+  }
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
@@ -208,7 +215,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const user = await getAuthUser(req)
+  // Unreadable session: the cookie still goes, and the 503 below says the revocation is not confirmed.
+  const user = await getAuthUser(req).catch(() => null)
   const hadCredential = authTokenFromRequest(req) !== null
   let confirmed = !hadCredential
   if (user?.jti) {

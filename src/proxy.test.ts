@@ -5,6 +5,7 @@ vi.mock("@/lib/mobile-auth", () => ({ getAuthUser }))
 
 import proxy, { isResearchOnlyAllowedPath } from "./proxy"
 import { NextRequest } from "next/server"
+import { AuthUnavailableError } from "@/lib/auth-unavailable"
 
 describe("research-only application boundary", () => {
   beforeEach(() => getAuthUser.mockReset())
@@ -34,6 +35,14 @@ describe("research-only application boundary", () => {
     const response = await proxy(new NextRequest("http://localhost/v1/cases"))
     expect(response.status).toBe(403)
     await expect(response.json()).resolves.toMatchObject({ code: "CLINICAL_APP_FORBIDDEN" })
+  })
+
+  it("answers 503, not 401, when the session could not be checked, and lets nothing through (10.18.0)", async () => {
+    getAuthUser.mockRejectedValueOnce(new AuthUnavailableError())
+    const response = await proxy(new NextRequest("http://localhost/v1/cases"))
+    expect(response.status).toBe(503)
+    expect(response.headers.get("x-middleware-next")).toBeNull()
+    await expect(response.json()).resolves.toMatchObject({ code: "AUTH_UNAVAILABLE" })
   })
 
   it("does not deny the research API", async () => {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { corsHeaders } from "@/lib/cors"
 import { validateCookieWriteOrigin } from "@/lib/csrf"
 import { getAuthUser } from "@/lib/mobile-auth"
+import { AUTH_UNAVAILABLE_BODY, AuthUnavailableError } from "@/lib/auth-unavailable"
 
 const CORS_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
 
@@ -69,7 +70,17 @@ export default async function proxy(req: NextRequest) {
   }
 
   if (!isResearchOnlyAllowedPath(req.nextUrl.pathname)) {
-    const account = await getAuthUser(req)
+    const account = await getAuthUser(req).catch((error: unknown) => {
+      if (error instanceof AuthUnavailableError) return error
+      throw error
+    })
+    if (account instanceof AuthUnavailableError) {
+      return applyApiHeaders(
+        NextResponse.json({ ...AUTH_UNAVAILABLE_BODY, requestId }, { status: 503, headers: { "Retry-After": "2" } }),
+        req,
+        requestId,
+      )
+    }
     if (account?.accountKind === "RESEARCH_ONLY") {
       return applyApiHeaders(
         NextResponse.json({

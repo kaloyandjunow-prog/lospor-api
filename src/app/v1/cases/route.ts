@@ -159,6 +159,10 @@ export async function POST(req: NextRequest) {
     let caseRecord
     for (let attempt = 0; ; attempt++) {
       try {
+        // Issued before the transaction (10.18.0): inside it, on a second connection, a few cases created at once
+        // each held a connection and waited for another until all of them failed. A failed create skips a number;
+        // the retry below then takes the next one.
+        const caseCode = await generateCaseCode(userId, prisma)
         // The case and its preop answer rows are created together: answers
         // given before the case existed (a draft saved before its patient
         // number) are otherwise never written, and the next save -- which
@@ -173,7 +177,7 @@ export async function POST(req: NextRequest) {
               status,
               awaitingReviewAt,
               institutionId: user.institutionId ?? null,
-              caseCode: await generateCaseCode(userId, prisma),
+              caseCode,
               ...(idempotencyKey ? { clientDraftId: idempotencyKey } : {}),
               preop: { create: { ...mapPreop(mappedPreop), syncRevision: 1 } },
               ...(intraop ? { intraop: { create: { ...mapIntraop(intraop), syncRevision: 1 } } } : {}),

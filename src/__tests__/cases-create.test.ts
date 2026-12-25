@@ -4,6 +4,7 @@ const getAuthUserMock   = vi.fn()
 const findFirstMock     = vi.fn()
 const findUniqueMock    = vi.fn()
 const createMock        = vi.fn()
+const transactionMock   = vi.fn()
 const logAuditMock      = vi.fn()
 const savePreopAnswersMock = vi.fn()
 const preparePreopProfileMock = vi.fn(async () => {})
@@ -25,7 +26,7 @@ vi.mock("@/lib/prisma", () => ({
     // No published profile: the pre-10.6.0 vitals rule, all three required.
     preopAssessmentProfile: { findFirst: vi.fn().mockResolvedValue(null) },
     // The case and its answer rows are created in one transaction.
-    $transaction: (run: (tx: unknown) => unknown) => run({ case: { create: createMock }, caseStaffLog: { createMany: vi.fn() } }),
+    $transaction: (run: (tx: unknown) => unknown) => transactionMock(run) ?? run({ case: { create: createMock }, caseStaffLog: { createMany: vi.fn() } }),
   },
 }))
 vi.mock("@/lib/preop/service", async importOriginal => ({
@@ -114,6 +115,19 @@ describe("POST /api/cases", () => {
       preop: expect.objectContaining({ smoking: true }),
       answers,
     }))
+  })
+
+  it("has the case number before the transaction opens, so it never waits for a second connection (10.18.0)", async () => {
+    const issuedWhenOpened: number[] = []
+    transactionMock.mockImplementation(() => { issuedWhenOpened.push(caseCodeSequenceUpsertMock.mock.calls.length) })
+    createMock.mockRejectedValueOnce(Object.assign(new Error("taken"), { code: "P2002", meta: { target: ["caseCode"] } }))
+    const response = await POST(makeRequest({ preop: MINIMAL_PREOP }) as never)
+    expect(response.status).toBe(201)
+    // A number already taken: the second try has a new one, again before its transaction.
+    expect(issuedWhenOpened).toEqual([1, 2])
+    expect(caseCodeSequenceUpsertMock).toHaveBeenCalledTimes(2)
+    const codes = createMock.mock.calls.map(([args]) => args.data.caseCode)
+    expect(new Set(codes).size).toBe(2)
   })
 
   it("creates a case with status DRAFT (never COMPLETE)", async () => {

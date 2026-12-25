@@ -45,6 +45,17 @@ describe("tracked-session validation", () => {
     }))
   })
 
+  it("asks again when the database does not answer, and never calls that signed out (10.18.0)", async () => {
+    const row = { userId: "user-1", revokedAt: null, expiresAt: new Date(Date.now() + 60_000), lastSeenAt: new Date() }
+    mocks.findUnique.mockReset().mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce(row)
+    await expect(validateTrackedSession("jti-1", "user-1")).resolves.toBe(true)
+    mocks.findUnique.mockReset().mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({ ...row, revokedAt: new Date() })
+    await expect(validateTrackedSession("jti-1", "user-1")).resolves.toBe(false)
+    mocks.findUnique.mockReset().mockRejectedValue(new Error("down"))
+    await expect(validateTrackedSession("jti-1", "user-1")).rejects.toMatchObject({ code: "AUTH_UNAVAILABLE" })
+    expect(mocks.findUnique).toHaveBeenCalledTimes(2)
+  })
+
   it("normalizes untrusted device labels without retaining control whitespace or excess length", () => {
     expect(normalizeDeviceLabel("  Ward\n iPad  ", "Device")).toBe("Ward iPad")
     expect(normalizeDeviceLabel("x".repeat(200), "Device")).toHaveLength(120)

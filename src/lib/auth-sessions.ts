@@ -1,6 +1,7 @@
 import "server-only"
 import type { Prisma, PrismaClient } from "@/generated/prisma/client"
 import { prisma } from "@/lib/prisma"
+import { readForAuth } from "@/lib/auth-unavailable"
 
 type SessionDb = PrismaClient | Prisma.TransactionClient
 
@@ -35,14 +36,15 @@ export async function createAuthSessionInTransaction(
  *
  * Absence fails closed for tokens carrying the tracked-session claim. Legacy
  * tokens issued before the migration do not carry that claim and age out after
- * their original eight-hour TTL.
+ * their original eight-hour TTL. A row that could not be read throws
+ * AuthUnavailableError: neither valid nor signed out.
  */
 export async function validateTrackedSession(jti: string, userId: string): Promise<boolean> {
   const now = new Date()
-  const session = await prisma.authSession.findUnique({
+  const session = await readForAuth(() => prisma.authSession.findUnique({
     where: { jti },
     select: { userId: true, revokedAt: true, expiresAt: true, lastSeenAt: true },
-  }).catch(() => null)
+  }))
 
   if (!session || session.userId !== userId || session.revokedAt || session.expiresAt <= now) {
     return false
