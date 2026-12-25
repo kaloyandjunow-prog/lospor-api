@@ -175,6 +175,13 @@ describe("mapPreop — the ASA suggestion is stored beside the class chosen", ()
     expect(r.asaSuggestionRulesVersion).toBeNull()
   })
 
+  it("reads the severe conditions among the diagnoses, sent or stored (10.18.0)", () => {
+    expect(mapPreop({ diagnoses: [{ label: "Ruptured AAA", code: "I71.3" }] } as never).asaSuggestedScore).toBe("V")
+    expect(mapPreop({ diagnoses: [{ label: "Inguinal hernia", code: "K40.9" }] } as never).asaSuggestedScore).toBeNull()
+    expect(mapPreopUpdate({ diagnoses: [{ label: "Sepsis", code: "A41.9" }] }, { clinicalMode: "ADULT" })).toMatchObject({ asaSuggestedScore: "IV", asaSuggestionReasons: ["sepsis"] })
+    expect(mapPreopUpdate({ comorbidities: [{ label: "Hypertension", code: "I10" }] }, { clinicalMode: "ADULT", diagnosesJson: [{ label: "Shock", code: "R57.0" }] }).asaSuggestedScore).toBe("IV")
+  })
+
   it("recomputes it when a save changes the conditions, from the whole record", () => {
     const update = mapPreopUpdate({ comorbidities: [{ label: "Heart failure", code: "I50.9" }] }, { heightCm: 175, weightKg: 70, clinicalMode: "ADULT" })
     expect(update.asaSuggestedScore).toBe("III")

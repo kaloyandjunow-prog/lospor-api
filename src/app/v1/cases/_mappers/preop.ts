@@ -59,8 +59,8 @@ export function mapPreop(rawPreop: Record<string, unknown>): Prisma.Preoperative
   // The ASA suggestion the clients show, worked out here from the same record
   // with the same Core rules and stored beside the class chosen. Children get
   // no BMI rule, as on both clients.
-  const comorbidityTags = Array.isArray(preop.comorbidities)
-    ? (preop.comorbidities as Array<{ label?: unknown; code?: unknown; sub?: unknown }>)
+  const codedTags = (list: unknown) => Array.isArray(list)
+    ? (list as Array<{ label?: unknown; code?: unknown; sub?: unknown }>)
       .filter(tag => tag && typeof tag === "object")
       .map(tag => ({
         label: typeof tag.label === "string" ? tag.label : "",
@@ -68,7 +68,9 @@ export function mapPreop(rawPreop: Record<string, unknown>): Prisma.Preoperative
         sub: typeof tag.sub === "string" ? tag.sub : undefined,
       }))
     : []
-  const asaSuggestion = suggestASAFromTags(comorbidityTags, pediatric ? null : bmi)
+  // The diagnoses count for the severe conditions (10.18.0). An update that does not send them reads the stored ones.
+  const diagnosisTags = codedTags(preop.diagnoses ?? (preop as { diagnosesJson?: unknown }).diagnosesJson)
+  const asaSuggestion = suggestASAFromTags(codedTags(preop.comorbidities), pediatric ? null : bmi, diagnosisTags)
   const normalizedAge = pediatric
     && preop.ageValue != null
     && preop.ageUnit != null
@@ -338,7 +340,7 @@ export function mapPreopUpdate(
   }
 
   // Computed / aliased fields — include when any contributing source key is present
-  if (["comorbidities", "heightCm", "weightKg", "bmi", "clinicalMode"].some(has)) {
+  if (["comorbidities", "diagnoses", "heightCm", "weightKg", "bmi", "clinicalMode"].some(has)) {
     r.asaSuggestedScore = full.asaSuggestedScore
     r.asaSuggestionReasons = full.asaSuggestionReasons
     r.asaSuggestionRulesVersion = full.asaSuggestionRulesVersion

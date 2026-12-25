@@ -25,7 +25,7 @@ import { corsHeaders } from "@/lib/cors"
 import type { CaseDetail, Serialized } from "@/types/case-detail"
 import { SECTION_REVISION_HEADER } from "@lospor/core/sync"
 import { detectSectionConflicts } from "./_patch-conflicts"
-import { computeNextStatus, intraopPatchHasStartedAt, shouldStampAwaitingReview } from "./_patch-status"
+import { computeNextStatus, intraopPatchHasStartedAt, resumesReviewedCase, shouldStampAwaitingReview } from "./_patch-status"
 import { normalizeOptionCodes } from "@lospor/core/option-aliases"
 import {
   CaseWriteError,
@@ -516,6 +516,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
           select: { startedAt: true, endedAt: true },
         })
         const before = existing.intraop
+        if (resumesReviewedCase(existing.status, before?.endedAt, saved?.endedAt)) {
+          await tx.case.update({ where: { id }, data: { status: "IN_PROGRESS", awaitingReviewAt: null } })
+        }
         // 10.1.0: changing the end of a case that had ended needs a coded
         // reason, and is audited with the old and new end. Ending a case and
         // Resume are not corrections. A finalised case never gets here.

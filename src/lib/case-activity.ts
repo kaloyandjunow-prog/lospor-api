@@ -50,16 +50,19 @@ export const CASE_ACTIVITY_USER_SELECT = { id: true, name: true, username: true,
 const iso = (date: Date | null | undefined) => (date ? date.toISOString() : null)
 
 /** The newest intraoperative or preop/postop change in the case. */
-async function latestChange(db: Db, caseId: string): Promise<{ at: Date | null; revision: string }> {
-  const [event, field] = await Promise.all([
+async function latestChange(db: Db, caseId: string): Promise<{ at: Date | null; revision: string; endedAt: string | null }> {
+  const [event, field, intraop] = await Promise.all([
     db.caseEvent.aggregate({ where: { caseId }, _max: { createdAt: true }, _count: { _all: true } }),
     db.caseFieldChange.aggregate({ where: { caseId, section: { in: ["preop", "postop"] } }, _max: { at: true }, _count: { _all: true } }),
+    // Ending and Resume may leave no entry on the chart (10.18.0).
+    db.intraoperativeRecord.findUnique({ where: { caseId }, select: { endedAt: true } }),
   ])
   const times = [event._max.createdAt, field._max.at].filter((value): value is Date => !!value)
   const at = times.length ? new Date(Math.max(...times.map(time => time.getTime()))) : null
   // The rows are only ever added, so their number changes whenever anything does -- also for a row stamped earlier
   // than the newest one that became visible later (a long transaction, an entry queued offline).
-  return { at, revision: `${at ? at.toISOString() : ""}|${event._count._all}|${field._count._all}` }
+  const endedAt = iso(intraop?.endedAt)
+  return { at, endedAt, revision: `${at ? at.toISOString() : ""}|${event._count._all}|${field._count._all}|${endedAt ?? ""}` }
 }
 
 /**
@@ -154,6 +157,7 @@ export async function readCaseActivity(caseId: string, readerId: string, since?:
     fields,
     latestAt,
     revision: latest.revision,
+    endedAt: latest.endedAt,
   }
   return answer
 }

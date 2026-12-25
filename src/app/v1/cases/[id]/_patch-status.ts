@@ -4,7 +4,9 @@ import type { CaseStatus } from "@/generated/prisma/enums"
  * Where a case's status goes after this PATCH, or undefined to leave it alone.
  *
  * Status is monotonic: an explicit status in the payload is honoured, intraop
- * data promotes a DRAFT, and nothing here may ever move a case backwards.
+ * data promotes a DRAFT, and nothing here may ever move a case backwards. The
+ * one way back is Resume, which is not a status in the payload: see
+ * resumesReviewedCase below.
  * COMPLETE is reachable only through POST /v1/cases/:id/finalize, which is why
  * it is absent from the request schema rather than merely rejected here.
  * AWAITING_REVIEW is the same shape of thing, for the same reason:
@@ -72,4 +74,18 @@ export function shouldStampAwaitingReview(
   nextStatus: CaseStatus | undefined,
 ): boolean {
   return nextStatus === "AWAITING_REVIEW" && currentStatus !== "AWAITING_REVIEW"
+}
+
+/**
+ * Resume on a case that had been ended and sent for review (10.18.0): its saved
+ * end is taken away, so surgery is going on again. It goes back to IN_PROGRESS
+ * and its review stamp is cleared, or the old countdown would close the case
+ * during the operation; the next submission starts a full one.
+ */
+export function resumesReviewedCase(
+  currentStatus: string,
+  previousEndedAt: Date | null | undefined,
+  savedEndedAt: Date | null | undefined,
+): boolean {
+  return currentStatus === "AWAITING_REVIEW" && !!previousEndedAt && !savedEndedAt
 }

@@ -115,6 +115,15 @@ describe.skipIf(!runPostgres)("editing cues, PostgreSQL", () => {
     expect(answer.entries[mine.id]).toMatchObject({ addedBy: doctorId, changedBy: nurseId })
   })
 
+  it("answers anew when the case ends with no entry for it (10.18.0)", async () => {
+    await prisma.intraoperativeRecord.upsert({ where: { caseId }, create: { caseId }, update: { endedAt: null } })
+    const running = await activity.readCaseActivity(caseId, doctorId) as CaseActivity
+    expect(running.endedAt).toBeNull()
+    await prisma.intraoperativeRecord.update({ where: { caseId }, data: { endedAt: new Date("2026-12-12T09:00:00.000Z") } })
+    const ended = await activity.readCaseActivity(caseId, doctorId, null, undefined, running.revision) as CaseActivity
+    expect(ended.endedAt).toBe("2026-12-12T09:00:00.000Z")
+  })
+
   it("switched off again, forgets where everyone was and tells nothing", async () => {
     await activity.writeCaseActivityPolicy({ enabled: false }, doctorId)
     expect(await prisma.casePresence.count({ where: { caseId, section: { not: null } } })).toBe(0)
