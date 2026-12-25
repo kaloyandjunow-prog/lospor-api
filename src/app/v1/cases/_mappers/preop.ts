@@ -373,7 +373,9 @@ export function mapPreopUpdate(
     r.diagnosesJson  = full.diagnosesJson
     r.icdCode        = full.icdCode
   }
-  if (has("procedures") || has("procedureUndetermined")) {
+  // "Not yet known" clears the operation; its default, false, says nothing about it. The web form sends that default
+  // without the operation it has already saved, and the operation was wiped.
+  if (has("procedures") || full.procedureUndetermined === true && has("procedureUndetermined")) {
     r.plannedProcedure = full.plannedProcedure
     r.proceduresJson   = full.proceduresJson
   }
