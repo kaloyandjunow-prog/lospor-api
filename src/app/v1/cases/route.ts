@@ -19,6 +19,7 @@ import { decidePediatricWrite } from "@/lib/pediatric-mode"
 import { dashboardCaseCounts } from "@/lib/dashboard-case-counts"
 import { evaluateCaseFinalization } from "@lospor/core/clinical-validation"
 import { findCasesByPriority } from "@/lib/priority-case-list"
+import { plannedProcedureAsChosen } from "@lospor/core/procedure-codes"
 import { caseTheatreView } from "@lospor/core/operating-theatres"
 import { operatingTheatresEnabled } from "@/lib/operating-theatres"
 import { logCaseStaff } from "@/lib/case-staff-log"
@@ -159,6 +160,10 @@ export async function POST(req: NextRequest) {
     let caseRecord
     for (let attempt = 0; ; attempt++) {
       try {
+        // Issued before the transaction (10.18.0): inside it, on a second connection, a few cases created at once
+        // each held a connection and waited for another until all of them failed. A failed create skips a number;
+        // the retry below then takes the next one.
+        const caseCode = await generateCaseCode(userId, prisma)
         // The case and its preop answer rows are created together: answers
         // given before the case existed (a draft saved before its patient
         // number) are otherwise never written, and the next save -- which
@@ -173,7 +178,7 @@ export async function POST(req: NextRequest) {
               status,
               awaitingReviewAt,
               institutionId: user.institutionId ?? null,
-              caseCode: await generateCaseCode(userId, prisma),
+              caseCode,
               ...(idempotencyKey ? { clientDraftId: idempotencyKey } : {}),
               preop: { create: { ...mapPreop(mappedPreop), syncRevision: 1 } },
               ...(intraop ? { intraop: { create: { ...mapIntraop(intraop), syncRevision: 1 } } } : {}),
@@ -279,7 +284,7 @@ export async function GET(req: NextRequest) {
   const take = Number.isFinite(takeRaw) ? Math.trunc(Math.min(200, Math.max(1, takeRaw))) : 50
 
   const include = {
-    preop:  { select: { diagnosis: true, plannedProcedure: true, procedureUndetermined: true, ageYears: true, ageValue: true, ageUnit: true, sex: true, asaScore: true } },
+    preop:  { select: { diagnosis: true, plannedProcedure: true, proceduresJson: true, procedureUndetermined: true, ageYears: true, ageValue: true, ageUnit: true, sex: true, asaScore: true } },
     postop: { select: { disposition: true, aldreteTotal: true } },
     intraop: { select: { monthYear: true, durationMinutes: true, endTime: true, startedAt: true, startTime: true } },
     operatingTheatre: { select: { name: true } },
@@ -311,6 +316,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     cases: cases.map(record => ({
       ...record,
+      preop: record.preop && { ...record.preop, plannedProcedure: plannedProcedureAsChosen(record.preop), proceduresJson: undefined },
       operatingTheatre: undefined,
       // Off, a case shows no theatre, unless it kept one from its start.
       theatre: theatresOn || record.operatingTheatreName ? caseTheatreView(record) : null,

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
+import { AuthUnavailableError } from "@/lib/auth-unavailable"
 
 vi.mock("server-only", () => ({}))
 
@@ -63,6 +64,23 @@ describe("logout revocation semantics", () => {
     mocks.authTokenFromRequest.mockReturnValue("signed")
     mocks.revokeTrackedSession.mockResolvedValue(true)
     mocks.revokeToken.mockResolvedValue(true)
+  })
+
+  it("clears the cookie and asks to retry when the session cannot be checked (10.18.0)", async () => {
+    for (const [name, call] of await endpoints()) {
+      mocks.getAuthUser.mockRejectedValueOnce(new AuthUnavailableError())
+      const response = await call(request(name.startsWith("POST") ? "POST" : "DELETE"))
+      expect(response.status, name).toBe(503)
+      expectExpiredCookie(response)
+    }
+  })
+
+  it("answers a session question it cannot check with 503, not signed out (10.18.0)", async () => {
+    const { GET } = await import("./session/route")
+    mocks.getAuthUser.mockRejectedValueOnce(new AuthUnavailableError())
+    expect((await GET(request("GET"))).status).toBe(503)
+    mocks.getAuthUser.mockResolvedValueOnce(null)
+    expect((await GET(request("GET"))).status).toBe(401)
   })
 
   it("reports success only after tracked or legacy revocation is durable", async () => {

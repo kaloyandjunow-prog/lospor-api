@@ -8,6 +8,7 @@
 // than with traffic. It now reads a single row on demand and caches it briefly,
 // so cost scales with active users instead.
 import { prisma } from "@/lib/prisma"
+import { readForAuth } from "@/lib/auth-unavailable"
 import { preferredLocaleFromPreferences, type AccountKind, type PreferredLocale } from "@lospor/core/account"
 
 type AccountState = {
@@ -49,7 +50,7 @@ async function fetchState(userId: string): Promise<AccountState | null> {
   if (existing) return existing
   const p = (async () => {
     try {
-      const u = await prisma.user.findUnique({
+      const u = await readForAuth(() => prisma.user.findUnique({
         where: { id: userId },
         select: {
           activatedAt: true,
@@ -67,7 +68,7 @@ async function fetchState(userId: string): Promise<AccountState | null> {
           lastName: true,
           title: true,
         },
-      })
+      }))
       if (!u) return null
       const state: AccountState = {
         activatedAt:       u.activatedAt?.getTime() ?? null,
@@ -89,11 +90,14 @@ async function fetchState(userId: string): Promise<AccountState | null> {
       }
       cache.set(userId, state)
       return state
-    } catch {
+    } catch (error) {
       // DB blip: fall back to whatever we already knew rather than locking
       // everyone out. A stale entry is still safer than failing open on delete,
       // because the entry we hold was itself authoritative when fetched.
-      return cache.get(userId) ?? null
+      // With nothing known, it throws: "unknown" is not "no such account".
+      const known = cache.get(userId)
+      if (!known) throw error
+      return known
     } finally {
       inflight.delete(userId)
     }

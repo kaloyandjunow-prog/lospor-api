@@ -127,8 +127,8 @@ describe.skipIf(!runPostgres)("unit indicators, PostgreSQL", () => {
     expect(status).toBe(200)
     expect(body.pending).toBe(0)
     expect(body.report.cases).toBe(12)
-    expect(body.report.activity.cancelled).toMatchObject({ count: 2, of: 14 })
-    // Fewer than five of each reason: named, not counted.
+    expect(body.report.activity.cancelled).toMatchObject({ count: null, of: 14 })
+    // Fewer than five, of all and of each reason: named, not counted (10.18.0).
     expect(body.report.activity.cancellationReasons.map(item => [item.key, item.count]).sort())
       .toEqual([["NO_THEATRE_TIME_OR_STAFF", null], ["PATIENT_CONDITION", null]])
   })
@@ -154,7 +154,7 @@ describe.skipIf(!runPostgres)("unit indicators, PostgreSQL", () => {
     asMe()
     const hernia = await read({ procedure: "Hernia repair" })
     expect(hernia.body.report.cases).toBe(5)
-    expect(hernia.body.report.activity.cancelled).toMatchObject({ count: 1, of: 6 })
+    expect(hernia.body.report.activity.cancelled).toMatchObject({ count: null, of: 6 })
     expect(hernia.body.filters.procedures).toHaveLength(3)
   })
 
@@ -229,7 +229,7 @@ describe.skipIf(!runPostgres)("unit indicators, PostgreSQL", () => {
     expect(body.report.cases).toBe(12)
     const march = body.trends!.months.find(point => point.key === "2026-03")!
     expect(march.cases).toBe(12)
-    expect(march.cancelled).toMatchObject({ count: 2, of: 14 })
+    expect(march.cancelled).toMatchObject({ count: null, of: 14 })
     expect(body.trends!.months[0].key).toBe("2026-03")
     expect(body.trends!.years.find(point => point.key === "2026")!.cases).toBe(12)
 

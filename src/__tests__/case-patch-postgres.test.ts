@@ -145,4 +145,16 @@ describe.skipIf(!runPostgres)("case PATCH PostgreSQL transaction", () => {
     expect(events).toEqual([{ logicalId: baselineEvent.id }])
     expect(body.intraopRevision).toBe(intraop.syncRevision)
   }, 15_000)
+
+  it("puts a case waiting for review back in theatre when its end is taken away (10.18.0)", async () => {
+    await prisma.case.update({ where: { id: caseId }, data: { status: "AWAITING_REVIEW", awaitingReviewAt: new Date() } })
+    const record = await prisma.intraoperativeRecord.update({ where: { caseId }, data: { endedAt: new Date("2026-07-28T09:00:00.000Z") }, select: { syncRevision: true } })
+    const response = await patchCase(new Request(`http://localhost/v1/cases/${caseId}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", "x-lospor-intraop-revision": String(record.syncRevision) },
+      body: JSON.stringify({ intraop: { endTime: null, endedAt: null } }),
+    }) as never, { params: Promise.resolve({ id: caseId }) })
+    expect(response.status).toBe(200)
+    expect(await prisma.case.findUniqueOrThrow({ where: { id: caseId }, select: { status: true, awaitingReviewAt: true } })).toEqual({ status: "IN_PROGRESS", awaitingReviewAt: null })
+  }, 15_000)
 })

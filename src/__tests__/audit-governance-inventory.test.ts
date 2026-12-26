@@ -54,6 +54,8 @@ const INVENTORIED_TRANSACTION_HELPERS: Readonly<Record<string, string>> = {
     "The 10.2.0 v4 baseline step, run inside the same transaction after the v3 step",
   "src/lib/clinical-rules/bundled-baseline-v5-provisioner.ts":
     "The 10.7.0 v5 baseline step, run inside the same transaction after the v4 step",
+  "src/lib/clinical-rules/bundled-baseline-v6-provisioner.ts":
+    "The 10.18.0 paediatric v6 baseline step, run inside the same transaction after the v5 step",
 }
 
 // These mutate only short-lived authentication/session bookkeeping or

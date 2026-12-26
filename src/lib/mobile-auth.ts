@@ -3,6 +3,7 @@ import { SignJWT, jwtVerify } from "jose"
 import { isRevokedAsync } from "@/lib/token-blocklist"
 import { resolveAccount } from "@/lib/password-epoch"
 import { validateTrackedSession } from "@/lib/auth-sessions"
+import { AuthUnavailableError, readForAuth } from "@/lib/auth-unavailable"
 import type { AuthSessionClient } from "@/lib/auth-sessions"
 import type { AccountKind, PreferredLocale } from "@lospor/core/account"
 import { isNurse, loadNurseScope, type NurseScope } from "@/lib/nurse-scope"
@@ -77,6 +78,7 @@ export function authTokenFromRequest(req: Request): string | null {
 
 // Native clients send a bearer token. Browser requests carry the same
 // API-owned token in an HttpOnly cookie through the web compatibility proxy.
+// Null: not signed in. Throws AuthUnavailableError when the database could not be asked.
 export async function getAuthUser(req: Request): Promise<AuthUser | null> {
   const token = authTokenFromRequest(req)
   if (!token) return null
@@ -112,7 +114,7 @@ export async function getAuthUser(req: Request): Promise<AuthUser | null> {
     return {
       id: payload.id as string,
       role,
-      ...(isNurse({ role }) ? { nurseScope: await loadNurseScope(payload.id as string) } : {}),
+      ...(isNurse({ role }) ? { nurseScope: await readForAuth(() => loadNurseScope(payload.id as string)) } : {}),
       accountKind: account.accountKind,
       preferredLocale: account.preferredLocale,
       institutionId: account.institutionId,
@@ -126,7 +128,8 @@ export async function getAuthUser(req: Request): Promise<AuthUser | null> {
       jti: jti ?? null,
       clientType,
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof AuthUnavailableError) throw error
     return null
   }
 }

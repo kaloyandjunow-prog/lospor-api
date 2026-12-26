@@ -1,5 +1,34 @@
 # Changelog - LOSPOR API
 
+## [10.18.0] - 2026-12-26
+
+Released with Core 10.18.0, Web 10.18.0 and PWA 10.18.0. No migration.
+
+### Added
+
+- **Paediatric rules, edition 6, become the default by themselves**, after an update and on a new installation. A rule
+  set that a person or an institution chose is left as it is.
+- **Bulgarian names for the ICD-10 rows the NHIS list does not have**, and search that tries the Bulgarian names first.
+
+### Changed
+
+- **A personal or institution rule may lower a maximum per kilogram, not raise or remove it.**
+
+### Fixed
+
+- **A database outage no longer signs people out.** When the database could not be read, the session check answered as if
+  there were no session, and the apps went back to the login screen, even in the middle of a case. The read is now tried
+  once more and then answered as temporarily unavailable (503), which the apps retry. Nothing is let in meanwhile, and a
+  revoked, expired or suspended session is refused as before.
+- **Going on to the chart no longer wipes the planned operation.**
+- **Resume puts a reviewed case back in theatre** and clears its review.
+- **Several cases created at the same moment no longer block one another.**
+- **Cases that no longer exist leave the vital-sign statistics and their case count.**
+- The stored ASA suggestion counts severe operative diagnoses, as the screens do.
+- Case activity tells when the case ended or was resumed.
+- A surgery not marked as high risk is said to be "not marked", no longer "low risk".
+- Saved cases show their operation in Bulgarian again.
+
 ## [10.17.2] - 2026-12-24
 
 Released with Core 10.17.2, Web 10.17.2 and PWA 10.17.2. No migration.

@@ -311,6 +311,24 @@ export async function untallyCase(db: Db, caseId: string): Promise<void> {
   if (row?.contribution) await applyContribution(db, row.scopeKey, row.contribution, -1)
 }
 
+/**
+ * Take out the cases that no longer exist (10.18.0): removed outside the app, where nothing called untallyCase. They kept
+ * their readings in the limits and their place in the case count. The case's own tally row says what it added, so
+ * exactly that is taken back; two readers at once cannot take it twice, the row is deleted by one of them.
+ */
+export async function untallyVanishedCases(db: Db, scopeKey?: string): Promise<number> {
+  const client = db as PrismaClient
+  const only = scopeKey ? Prisma.sql`AND t."scopeKey" = ${scopeKey}` : Prisma.empty
+  const rows = await db.$queryRaw<Array<{ caseId: string }>>`
+    SELECT t."caseId" FROM "VitalStatTallyCase" t
+    WHERE NOT EXISTS (SELECT 1 FROM "Case" c WHERE c.id = t."caseId") ${only}`
+  for (const { caseId } of rows) {
+    if (typeof client.$transaction === "function") await client.$transaction(tx => untallyCase(tx, caseId))
+    else await untallyCase(db, caseId)
+  }
+  return rows.length
+}
+
 /** The finalised cases in scope that the tally has not counted yet (data from before it, or a missed finalisation). */
 async function untalliedCases(db: Db, scopeKey: string, limit: number): Promise<string[]> {
   const [kind, id] = [scopeKey.slice(0, scopeKey.indexOf(":")), scopeKey.slice(scopeKey.indexOf(":") + 1)]
@@ -326,6 +344,7 @@ async function untalliedCases(db: Db, scopeKey: string, limit: number): Promise<
 const TALLY_BACKFILL_BATCH = 200
 
 async function tallyStats(db: Db, scopeKey: string): Promise<VitalStatsTable> {
+  await untallyVanishedCases(db, scopeKey)
   // Catch up first: the first read after the update counts the existing cases
   // once, and a case finalised by the pending-close sweep is picked up here.
   for (;;) {

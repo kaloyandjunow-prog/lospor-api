@@ -93,6 +93,13 @@ describe("isIssuedBeforePasswordChange (cache)", () => {
     })
   })
 
+  it("does not take an unreadable account for a missing one (10.18.0)", async () => {
+    mocks.userFindUnique.mockRejectedValueOnce(new Error("down")).mockRejectedValueOnce(new Error("down"))
+    await expect(resolveAccount("never-read", 1_700_000_000)).rejects.toMatchObject({ code: "AUTH_UNAVAILABLE" })
+    mocks.userFindUnique.mockResolvedValueOnce(null)
+    await expect(resolveAccount("never-read", 1_700_000_000)).resolves.toBeNull()
+  })
+
   it("refuses inactive, suspended, recovery-required, deleted, and anonymized accounts", async () => {
     for (const [index, state] of [
       { activatedAt: null },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { computeNextStatus, intraopPatchHasStartedAt, shouldStampAwaitingReview } from "./_patch-status"
+import { computeNextStatus, intraopPatchHasStartedAt, shouldStampAwaitingReview, resumesReviewedCase } from "./_patch-status"
 
 describe("computeNextStatus", () => {
   it("honours an explicit status from the request", () => {
@@ -84,5 +84,18 @@ describe("shouldStampAwaitingReview", () => {
   it("does not stamp for any other transition", () => {
     expect(shouldStampAwaitingReview("DRAFT", "IN_PROGRESS")).toBe(false)
     expect(shouldStampAwaitingReview("IN_PROGRESS", undefined)).toBe(false)
+  })
+})
+
+describe("resumesReviewedCase (10.18.0)", () => {
+  const end = new Date("2026-12-25T10:00:00.000Z")
+  it("is Resume: a reviewed case whose end was taken away", () => {
+    expect(resumesReviewedCase("AWAITING_REVIEW", end, null)).toBe(true)
+  })
+  it("is not a corrected end, a case that never had one, or a case in another state", () => {
+    expect(resumesReviewedCase("AWAITING_REVIEW", end, new Date("2026-12-25T10:05:00.000Z"))).toBe(false)
+    expect(resumesReviewedCase("AWAITING_REVIEW", null, null)).toBe(false)
+    expect(resumesReviewedCase("IN_PROGRESS", end, null)).toBe(false)
+    expect(resumesReviewedCase("COMPLETE", end, null)).toBe(false)
   })
 })

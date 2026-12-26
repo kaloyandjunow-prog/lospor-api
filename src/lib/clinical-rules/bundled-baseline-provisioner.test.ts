@@ -203,12 +203,19 @@ describe("bundled clinical baseline provisioner", () => {
           { clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v5", presetVersion: 5, ruleCount: 369, selected: true },
         ],
       },
+      v6: {
+        outcome: "installed",
+        releaseVersion: "10.18.0",
+        baselines: [
+          { clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v6", presetVersion: 6, ruleCount: 370, selected: true },
+        ],
+      },
     })
-    // A fresh appliance gets all four releases and ends on v5.
-    expect(db.state.principals.map(row => row.id)).toEqual(["lospor-release:1.2.0", "lospor-release:9.15.0", "lospor-release:10.2.0", "lospor-release:10.7.0"])
-    expect(db.state.presets).toHaveLength(8)
-    expect(db.state.selections.map(row => row.presetId)).toEqual(["lospor-adults-v5", "lospor-pediatrics-v5"])
-    expect(db.state.audits).toHaveLength(8)
+    // A fresh appliance gets all five releases and ends on adult v5 and paediatric v6.
+    expect(db.state.principals.map(row => row.id)).toEqual(["lospor-release:1.2.0", "lospor-release:9.15.0", "lospor-release:10.2.0", "lospor-release:10.7.0", "lospor-release:10.18.0"])
+    expect(db.state.presets).toHaveLength(9)
+    expect(db.state.selections.map(row => row.presetId)).toEqual(["lospor-adults-v5", "lospor-pediatrics-v6"])
+    expect(db.state.audits).toHaveLength(9)
     expect(db.writes).toEqual([
       "technicalPrincipal.create",
       "clinicalPreset.create:DRAFT",
@@ -251,6 +258,13 @@ describe("bundled clinical baseline provisioner", () => {
       "clinicalPreset.update:PUBLISHED",
       "platformSelection.update",
       "auditLog.create",
+      "clinicalPreset.create:DRAFT",
+      "publicationEvidence.create",
+      "clinicalPreset.update:PUBLISHED",
+      "platformSelection.update",
+      "auditLog.create",
+      // 10.18.0: the paediatric rules only.
+      "technicalPrincipal.create",
       "clinicalPreset.create:DRAFT",
       "publicationEvidence.create",
       "clinicalPreset.update:PUBLISHED",
@@ -362,7 +376,7 @@ describe("bundled clinical baseline provisioner", () => {
       outcome: "installed",
     })
     expect(db.transactionAttempts).toBe(2)
-    expect(db.state.presets).toHaveLength(8)
+    expect(db.state.presets).toHaveLength(9)
   })
 
   it("turns a repeated concurrent unique claim into a typed fail-closed collision", async () => {
@@ -379,7 +393,7 @@ describe("bundled clinical baseline provisioner", () => {
     const db = new InMemoryPrisma()
     const installedAt = new Date("2026-08-23T12:00:00.000Z")
     await provisionBundledClinicalBaselines(db as never, { installedAt })
-    const later = new Set(["lospor-adults-v3", "lospor-pediatrics-v3", "lospor-adults-v4", "lospor-pediatrics-v4", "lospor-adults-v5", "lospor-pediatrics-v5"])
+    const later = new Set(["lospor-adults-v3", "lospor-pediatrics-v3", "lospor-adults-v4", "lospor-pediatrics-v4", "lospor-adults-v5", "lospor-pediatrics-v5", "lospor-pediatrics-v6"])
     db.state.principals = db.state.principals.filter(row => row.id === "lospor-release:1.2.0")
     db.state.presets = db.state.presets.filter(row => !later.has(String(row.id)))
     db.state.audits = db.state.audits.filter(row => row.userId === "lospor-release:1.2.0")
@@ -412,7 +426,7 @@ describe("bundled clinical baseline provisioner", () => {
     expect(db.state.presets.filter(row => String(row.id).endsWith("-v2"))).toEqual(v2Before)
     expect(db.state.selections).toEqual([
       expect.objectContaining({ clinicalMode: "ADULT", presetId: "lospor-adults-v5", selectedByTechnicalPrincipalId: "lospor-release:10.7.0", selectedAt: upgradedAt }),
-      expect.objectContaining({ clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v5", selectedByTechnicalPrincipalId: "lospor-release:10.7.0", selectedAt: upgradedAt }),
+      expect.objectContaining({ clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v6", selectedByTechnicalPrincipalId: "lospor-release:10.18.0", selectedAt: upgradedAt }),
     ])
     const evidence = db.state.presets.find(row => row.id === "lospor-adults-v3")?.publicationEvidence as Row
     expect(evidence).toMatchObject({ baselinePresetId: "lospor-adults-v2", baselinePresetVersion: 2 })
@@ -462,10 +476,10 @@ describe("bundled clinical baseline provisioner", () => {
     const db = new InMemoryPrisma()
     const installedAt = new Date("2026-10-19T12:00:00.000Z")
     await provisionBundledClinicalBaselines(db as never, { installedAt })
-    const later = new Set(["lospor-adults-v4", "lospor-pediatrics-v4", "lospor-adults-v5", "lospor-pediatrics-v5"])
-    db.state.principals = db.state.principals.filter(row => row.id !== "lospor-release:10.2.0" && row.id !== "lospor-release:10.7.0")
+    const later = new Set(["lospor-adults-v4", "lospor-pediatrics-v4", "lospor-adults-v5", "lospor-pediatrics-v5", "lospor-pediatrics-v6"])
+    db.state.principals = db.state.principals.filter(row => row.id !== "lospor-release:10.2.0" && row.id !== "lospor-release:10.7.0" && row.id !== "lospor-release:10.18.0")
     db.state.presets = db.state.presets.filter(row => !later.has(String(row.id)))
-    db.state.audits = db.state.audits.filter(row => row.userId !== "lospor-release:10.2.0" && row.userId !== "lospor-release:10.7.0")
+    db.state.audits = db.state.audits.filter(row => row.userId !== "lospor-release:10.2.0" && row.userId !== "lospor-release:10.7.0" && row.userId !== "lospor-release:10.18.0")
     for (const selection of db.state.selections) {
       Object.assign(selection, {
         presetId: selection.clinicalMode === "ADULT" ? "lospor-adults-v3" : "lospor-pediatrics-v3",
@@ -484,10 +498,10 @@ describe("bundled clinical baseline provisioner", () => {
     const upgradedAt = new Date("2026-11-10T08:00:00.000Z")
     const result = await provisionBundledClinicalBaselines(db as never, { installedAt: upgradedAt })
     expect([result.outcome, result.v3.outcome, result.v4.outcome, result.v5.outcome]).toEqual(["verified", "verified", "installed", "installed"])
-    expect(db.state.presets.filter(row => !String(row.id).endsWith("-v4") && !String(row.id).endsWith("-v5"))).toEqual(before)
+    expect(db.state.presets.filter(row => !/-v[456]$/.test(String(row.id)))).toEqual(before)
     expect(db.state.selections).toEqual([
       expect.objectContaining({ clinicalMode: "ADULT", presetId: "lospor-adults-v5", selectedByTechnicalPrincipalId: "lospor-release:10.7.0", selectedAt: upgradedAt }),
-      expect.objectContaining({ clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v5", selectedByTechnicalPrincipalId: "lospor-release:10.7.0", selectedAt: upgradedAt }),
+      expect.objectContaining({ clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v6", selectedByTechnicalPrincipalId: "lospor-release:10.18.0", selectedAt: upgradedAt }),
     ])
     const evidence = db.state.presets.find(row => row.id === "lospor-adults-v4")?.publicationEvidence as Row
     expect(evidence).toMatchObject({ baselinePresetId: "lospor-adults-v3", baselinePresetVersion: 3 })
@@ -502,10 +516,10 @@ describe("bundled clinical baseline provisioner", () => {
     const db = new InMemoryPrisma()
     const installedAt = new Date("2026-11-14T12:00:00.000Z")
     await provisionBundledClinicalBaselines(db as never, { installedAt })
-    const v5 = new Set(["lospor-adults-v5", "lospor-pediatrics-v5"])
-    db.state.principals = db.state.principals.filter(row => row.id !== "lospor-release:10.7.0")
+    const v5 = new Set(["lospor-adults-v5", "lospor-pediatrics-v5", "lospor-pediatrics-v6"])
+    db.state.principals = db.state.principals.filter(row => row.id !== "lospor-release:10.7.0" && row.id !== "lospor-release:10.18.0")
     db.state.presets = db.state.presets.filter(row => !v5.has(String(row.id)))
-    db.state.audits = db.state.audits.filter(row => row.userId !== "lospor-release:10.7.0")
+    db.state.audits = db.state.audits.filter(row => row.userId !== "lospor-release:10.7.0" && row.userId !== "lospor-release:10.18.0")
     for (const selection of db.state.selections) {
       Object.assign(selection, {
         presetId: selection.clinicalMode === "ADULT" ? "lospor-adults-v4" : "lospor-pediatrics-v4",
@@ -526,10 +540,10 @@ describe("bundled clinical baseline provisioner", () => {
     const result = await provisionBundledClinicalBaselines(db as never, { installedAt: upgradedAt })
     expect([result.outcome, result.v3.outcome, result.v4.outcome, result.v5.outcome]).toEqual(["verified", "verified", "verified", "installed"])
     expect(result.v5.baselines.map(item => item.selected)).toEqual([true, true])
-    expect(db.state.presets.filter(row => !String(row.id).endsWith("-v5"))).toEqual(before)
+    expect(db.state.presets.filter(row => !/-v[56]$/.test(String(row.id)))).toEqual(before)
     expect(db.state.selections).toEqual([
       expect.objectContaining({ clinicalMode: "ADULT", presetId: "lospor-adults-v5", selectedByTechnicalPrincipalId: "lospor-release:10.7.0", selectedAt: upgradedAt }),
-      expect.objectContaining({ clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v5", selectedByTechnicalPrincipalId: "lospor-release:10.7.0", selectedAt: upgradedAt }),
+      expect.objectContaining({ clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v6", selectedByTechnicalPrincipalId: "lospor-release:10.18.0", selectedAt: upgradedAt }),
     ])
     const evidence = db.state.presets.find(row => row.id === "lospor-adults-v5")?.publicationEvidence as Row
     expect(evidence).toMatchObject({ baselinePresetId: "lospor-adults-v4", baselinePresetVersion: 4 })
@@ -571,6 +585,63 @@ describe("bundled clinical baseline provisioner", () => {
     await provisionBundledClinicalBaselines(db as never)
     const rule = db.state.presets.find(row => row.id === "lospor-adults-v4")?.rules[0]
     if (!rule) throw new Error("missing fake v4 rule")
+    rule.payload = { drifted: true }
+    db.writes.length = 0
+    await expect(provisionBundledClinicalBaselines(db as never)).rejects.toMatchObject({ code: "BUNDLED_BASELINE_VERIFICATION_FAILED" })
+    expect(db.writes).toEqual([])
+  })
+
+  /** An appliance on 10.7.0 or later (today's live sites): v2 to v5 installed, v5 selected by 10.7.0, nothing of v6. */
+  async function applianceOnV5(): Promise<InMemoryPrisma> {
+    const db = new InMemoryPrisma()
+    const installedAt = new Date("2026-11-25T12:00:00.000Z")
+    await provisionBundledClinicalBaselines(db as never, { installedAt })
+    db.state.principals = db.state.principals.filter(row => row.id !== "lospor-release:10.18.0")
+    db.state.presets = db.state.presets.filter(row => row.id !== "lospor-pediatrics-v6")
+    db.state.audits = db.state.audits.filter(row => row.userId !== "lospor-release:10.18.0")
+    for (const selection of db.state.selections) {
+      Object.assign(selection, {
+        presetId: selection.clinicalMode === "ADULT" ? "lospor-adults-v5" : "lospor-pediatrics-v5",
+        selectedById: null,
+        selectedByTechnicalPrincipalId: "lospor-release:10.7.0",
+        selectedAt: installedAt,
+        updatedAt: installedAt,
+      })
+    }
+    db.writes.length = 0
+    return db
+  }
+
+  it("makes paediatric v6 the platform's rules by itself when a v5 appliance updates, and leaves the adult rules on v5", async () => {
+    const db = await applianceOnV5()
+    const before = structuredClone(db.state.presets)
+    const adultBefore = structuredClone(db.state.selections.find(row => row.clinicalMode === "ADULT"))
+    const upgradedAt = new Date("2027-01-05T08:00:00.000Z")
+    const result = await provisionBundledClinicalBaselines(db as never, { installedAt: upgradedAt })
+    expect([result.outcome, result.v3.outcome, result.v4.outcome, result.v5.outcome, result.v6.outcome]).toEqual(["verified", "verified", "verified", "verified", "installed"])
+    expect(result.v6.baselines.map(item => item.selected)).toEqual([true])
+    expect(db.state.presets.filter(row => row.id !== "lospor-pediatrics-v6")).toEqual(before)
+    expect(db.state.selections.find(row => row.clinicalMode === "ADULT")).toEqual(adultBefore)
+    expect(db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")).toMatchObject({ presetId: "lospor-pediatrics-v6", selectedByTechnicalPrincipalId: "lospor-release:10.18.0", selectedAt: upgradedAt })
+    db.writes.length = 0
+    const retry = await provisionBundledClinicalBaselines(db as never, { installedAt: new Date("2031-01-01T00:00:00.000Z") })
+    expect([retry.outcome, retry.v5.outcome, retry.v6.outcome]).toEqual(["verified", "verified", "verified"])
+    expect(db.writes).toEqual([])
+  })
+
+  it("never overwrites a paediatric selection a person made", async () => {
+    const db = await applianceOnV5()
+    const selection = db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")!
+    Object.assign(selection, { selectedById: "admin-user", selectedByTechnicalPrincipalId: null })
+    await provisionBundledClinicalBaselines(db as never).catch(error => error)
+    expect(db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")).toMatchObject({ presetId: "lospor-pediatrics-v5", selectedById: "admin-user" })
+  })
+
+  it("fails closed when stored v6 content drifts", async () => {
+    const db = new InMemoryPrisma()
+    await provisionBundledClinicalBaselines(db as never)
+    const rule = db.state.presets.find(row => row.id === "lospor-pediatrics-v6")?.rules[0]
+    if (!rule) throw new Error("missing fake v6 rule")
     rule.payload = { drifted: true }
     db.writes.length = 0
     await expect(provisionBundledClinicalBaselines(db as never)).rejects.toMatchObject({ code: "BUNDLED_BASELINE_VERIFICATION_FAILED" })
