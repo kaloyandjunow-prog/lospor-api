@@ -115,6 +115,16 @@ describe.skipIf(!runPostgres)("editing cues, PostgreSQL", () => {
     expect(answer.entries[mine.id]).toMatchObject({ addedBy: doctorId, changedBy: nurseId })
   })
 
+  it("a correction straight after, by the same person, still tells the other screens when", async () => {
+    const mine = { id: `quick-${suffix}`, ts: "2026-12-12T08:25:00.000Z", type: "vital" as const, systolic: 120, diastolic: 70 }
+    await prisma.$transaction(tx => events.addEvent(tx, caseId, doctorId, mine, "test"))
+    const before = await activity.readCaseActivity(caseId, nurseId) as CaseActivity
+    await prisma.$transaction(tx => events.addEvent(tx, caseId, doctorId, { ...mine, systolic: 90 }, "test"))
+    const after = await activity.readCaseActivity(caseId, nurseId) as CaseActivity
+    expect(before.entries[mine.id]).toMatchObject({ changedBy: null, changedAt: null })
+    expect(after.entries[mine.id]).toMatchObject({ addedBy: doctorId, changedBy: null, changedAt: expect.any(String) })
+  })
+
   it("answers anew when the case ends with no entry for it (10.18.0)", async () => {
     await prisma.intraoperativeRecord.upsert({ where: { caseId }, create: { caseId }, update: { endedAt: null } })
     const running = await activity.readCaseActivity(caseId, doctorId) as CaseActivity

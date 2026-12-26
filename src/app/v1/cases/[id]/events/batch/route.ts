@@ -31,6 +31,7 @@ import {
 } from "@/lib/clinical-transaction"
 import { pediatricMutationResponse } from "@/lib/pediatric-http"
 import { caseEventWriteSchema } from "@/lib/case-event-schema"
+import { applyChangedVitals } from "@lospor/core/intraop-vitals"
 import { atomicIntraopPatchFrom } from "@/lib/atomic-intraop-patch-input"
 import { mapIntraop, mapIntraopUpdate } from "../../../_mappers"
 import { rebaseAtomicIntraopPatch } from "@/lib/atomic-intraop-patch"
@@ -179,7 +180,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       let virtualIntraop = (existingIntraop as unknown as Record<string, unknown> | null) ?? {}
       const eventsToWrite: LogEvent[] = []
       for (const raw of [...updates, ...adds]) {
-        let candidate = raw as unknown as LogEvent
+        // Of an edited reading only what the edit changed is taken; the rest stays as another screen left it.
+        let candidate = applyChangedVitals(current.find(item => item.id === raw.id), raw as unknown as LogEvent)
         // An update cannot put or change an allergy acknowledgement for a nurse either.
         const allergyRefusal = refuseChangedAllergyAck(user, current.find(item => item.id === candidate.id) as { allergyAck?: unknown } | undefined, candidate as { allergyAck?: unknown })
         if (allergyRefusal) return allergyRefusal

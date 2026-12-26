@@ -19,6 +19,7 @@ import { z } from "zod"
 
 import { pediatricMutationResponse } from "@/lib/pediatric-http"
 import { caseEventWriteSchema } from "@/lib/case-event-schema"
+import { applyChangedVitals } from "@lospor/core/intraop-vitals"
 import { atomicIntraopPatchFrom } from "@/lib/atomic-intraop-patch-input"
 import { mapIntraop, mapIntraopUpdate } from "../../_mappers"
 import { rebaseAtomicIntraopPatch } from "@/lib/atomic-intraop-patch"
@@ -183,14 +184,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       // the structured patch as well, so this is an idempotent acknowledgement
       // of the original atomic operation rather than a second write.
       const existingEvent = current.find(item => item.id === event.id)
-      if (existingEvent && sameContent(existingEvent as unknown as Record<string, unknown>, event as unknown as Record<string, unknown>)) {
+      // Of an edited reading only what the edit changed is taken; the rest stays as another screen left it.
+      const incoming = applyChangedVitals(existingEvent, event as unknown as LogEvent)
+      if (existingEvent && sameContent(existingEvent as unknown as Record<string, unknown>, incoming as unknown as Record<string, unknown>)) {
         return { added: false, intraop: existingIntraop }
       }
 
-      const duplicateContextEvent = automationDuplicateClinicalEvent(current, event as unknown as LogEvent)
+      const duplicateContextEvent = automationDuplicateClinicalEvent(current, incoming)
       const eventToWrite = duplicateContextEvent
-        ? coalesceAutomationClinicalEvent(duplicateContextEvent, event as unknown as LogEvent)
-        : event as unknown as LogEvent
+        ? coalesceAutomationClinicalEvent(duplicateContextEvent, incoming)
+        : incoming
       if (atomicIntraopPatch && event.suggestion?.startsWith("context:")) {
         const techniqueConflict = automationTechniqueConflict(
           existingIntraop as unknown as Record<string, unknown> | null,

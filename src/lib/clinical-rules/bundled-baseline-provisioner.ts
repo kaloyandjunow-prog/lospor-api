@@ -224,6 +224,10 @@ function verifyCompleteState(
     || isBundledV4Selection(selection, v4Artifacts)
     || isBundledV5Selection(selection, v5Artifacts)
     || isBundledV6Selection(selection, v6Artifacts)
+  // A set that a person chose stays chosen, whichever it is. The releases after this one are still installed beside it,
+  // so the newer set can be picked (10.18.0 refused here, and paediatric v6 never reached the list).
+  const chosenByPerson = (selection: { selectedById: string | null; selectedByTechnicalPrincipalId: string | null }) =>
+    typeof selection.selectedById === "string" && selection.selectedByTechnicalPrincipalId === null
   const principal = LOSPOR_BUNDLED_BASELINE_RELEASE.technicalPrincipal
   if (inspection.accountCount !== 0 || inspection.sessionCount !== 0) {
     throw new BundledBaselineProvisionError(
@@ -236,7 +240,8 @@ function verifyCompleteState(
     const selection = inspection.selections.find(item => (
       item.clinicalMode === artifact.identity.clinicalMode
     ))
-    if (selection && selection.presetId !== artifact.identity.presetId && !movedOn(selection)) {
+    if (selection && selection.presetId !== artifact.identity.presetId
+      && !movedOn(selection) && !chosenByPerson(selection)) {
       throw new BundledBaselineProvisionError(
         "BUNDLED_BASELINE_SELECTION_CONFLICT",
         `Refusing to replace the governed ${artifact.identity.clinicalMode} platform selection`,
@@ -347,8 +352,8 @@ function verifyCompleteState(
     const selection = inspection.selections.find(item => (
       item.clinicalMode === artifact.identity.clinicalMode
     ))
-    // Superseded by v3 or v4: that release verifies the selection it made.
-    const superseded = !!selection && movedOn(selection)
+    // Superseded by a later release, which verifies the selection it made, or by a person's choice.
+    const superseded = !!selection && (movedOn(selection) || chosenByPerson(selection))
     if (!superseded && (!selection
       || selection.presetId !== artifact.identity.presetId
       || selection.selectedById !== null

@@ -1,5 +1,17 @@
 # Changelog - LOSPOR API
 
+## [10.18.1] - 2026-12-26
+
+Released with Core 10.18.1, Web 10.18.1 and PWA 10.18.1. No migration.
+
+### Fixed
+
+- **A vital-signs edit changes only the values it names.** An edit from an app that does not name them yet works as
+  before.
+- **A new rule set is installed also when a person chose the set in use.** Until now such a server never received it, so
+  the paediatric rules, edition 6, could not be picked. The person's choice stays selected.
+- A quick second correction by the same person reaches the other screens.
+
 ## [10.18.0] - 2026-12-26
 
 Released with Core 10.18.0, Web 10.18.0 and PWA 10.18.0. No migration.

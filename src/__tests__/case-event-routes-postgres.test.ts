@@ -35,6 +35,7 @@ if (runPostgres && !process.env.DATABASE_URL) loadDotenv({ quiet: true })
 describe.skipIf(!runPostgres)("event edit and delete routes, PostgreSQL", () => {
   let prisma: typeof import("@/lib/prisma").prisma
   let disconnectClinicalPrismaForTests: typeof import("@/lib/clinical-transaction").disconnectClinicalPrismaForTests
+  let events: typeof import("@/lib/case-events")
   let postEvent: typeof import("@/app/v1/cases/[id]/events/route").POST
   let postBatchEvent: typeof import("@/app/v1/cases/[id]/events/batch/route").POST
   let putEvent: typeof import("@/app/v1/cases/[id]/events/[eventId]/route").PUT
@@ -98,6 +99,7 @@ describe.skipIf(!runPostgres)("event edit and delete routes, PostgreSQL", () => 
   beforeAll(async () => {
     ;({ prisma } = await import("@/lib/prisma"))
     ;({ disconnectClinicalPrismaForTests } = await import("@/lib/clinical-transaction"))
+    events = await import("@/lib/case-events")
     ;({ POST: postEvent } = await import("@/app/v1/cases/[id]/events/route"))
     ;({ POST: postBatchEvent } = await import("@/app/v1/cases/[id]/events/batch/route"))
     ;({ PUT: putEvent, DELETE: deleteEvent } = await import("@/app/v1/cases/[id]/events/[eventId]/route"))
@@ -327,6 +329,26 @@ describe.skipIf(!runPostgres)("event edit and delete routes, PostgreSQL", () => 
     expect(await conflictResult.json()).toMatchObject({ error: "automation_conflict", kind: "technique" })
     expect(await prisma.intraoperativeRecord.findUniqueOrThrow({ where: { caseId: batchCaseId }, select: { techniques: true } })).toMatchObject({ techniques: ["GENERAL_TIVA"] })
     expect(await prisma.caseEvent.count({ where: { caseId: batchCaseId, logicalId: "context-technique-second", status: "active" } })).toBe(0)
+  }, 30_000)
+
+  it("an edit of a reading keeps what another screen corrected meanwhile, whichever way it is sent", async () => {
+    const stored = async () => (await events.activeCaseLog(prisma as never, caseId)).find(event => event.id === "bp") as unknown as Record<string, unknown>
+    const reading = { id: "bp", type: "vital", ts: at(20), systolic: 120, diastolic: 70, heartRate: 80 }
+    expect((await post(caseId, reading)).status).toBe(200)
+    // The phone corrects the pressure; the web still shows 120/70.
+    expect((await put(caseId, "bp", { ...reading, systolic: 90, diastolic: 50, changedVitals: ["systolic", "diastolic"] })).status).toBe(200)
+
+    expect((await put(caseId, "bp", { ...reading, heartRate: 60, changedVitals: ["heartRate"] })).status).toBe(200)
+    expect(await stored()).toMatchObject({ systolic: 90, diastolic: 50, heartRate: 60 })
+
+    expect((await postBatch(caseId, { update: [{ ...reading, spO2: 97, changedVitals: ["spO2"] }] })).status).toBe(200)
+    expect((await postBatch(caseId, { add: [{ ...reading, etco2: 35, changedVitals: ["etco2"] }] })).status).toBe(200)
+    expect(await stored()).toMatchObject({ systolic: 90, diastolic: 50, heartRate: 60, spO2: 97, etco2: 35 })
+    expect(await stored()).not.toHaveProperty("changedVitals")
+
+    // An older app sends the whole reading, as before.
+    expect((await put(caseId, "bp", reading)).status).toBe(200)
+    expect(await stored()).toMatchObject({ systolic: 120, heartRate: 80 })
   }, 30_000)
 
   it("a finalised case takes no edit and no deletion -- refused by the route itself", async () => {
