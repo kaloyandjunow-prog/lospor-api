@@ -84,6 +84,8 @@ export const caseEventSchema = z.object({
   type: z.string().min(1).max(64),
   name: z.string().max(200).optional(),
   label: z.string().max(200).optional(),
+  // What an edit of a reading changed (applyChangedVitals); the routes take it off before anything is stored.
+  changedVitals: z.array(z.string().max(40)).max(20).optional(),
   dose: doseValue.optional(),
   unit: z.string().max(40).optional(),
   rate: doseValue.optional(),

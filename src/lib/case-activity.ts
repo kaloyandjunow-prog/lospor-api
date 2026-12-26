@@ -129,10 +129,10 @@ export async function readCaseActivity(caseId: string, readerId: string, since?:
     if (shown.userId) userIds.add(shown.userId)
   }
   // A later version by the person who entered it, straight after, is still their entry: no "changed by" line.
+  // When it changed stays, so the other screens still fetch the correction.
   for (const entry of Object.values(entries)) {
     if (entry.changedBy && entry.changedBy === entry.addedBy && entry.changedAt && Date.parse(entry.changedAt) - Date.parse(entry.addedAt) < 60_000) {
       entry.changedBy = null
-      entry.changedAt = null
     }
   }
 

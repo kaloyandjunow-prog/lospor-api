@@ -561,12 +561,11 @@ describe("bundled clinical baseline provisioner", () => {
     for (const selection of db.state.selections) {
       Object.assign(selection, { selectedById: "admin-user", selectedByTechnicalPrincipalId: null })
     }
-    const result = await provisionBundledClinicalBaselines(db as never, { installedAt: new Date("2026-11-25T08:00:00.000Z") }).catch(error => error)
-    // The 1.2.0 verification decides whether a person's selection is acceptable; whichever it decides,
-    // the selection is theirs and is never overwritten by v5.
+    const result = await provisionBundledClinicalBaselines(db as never, { installedAt: new Date("2026-11-25T08:00:00.000Z") })
+    expect(result.v5.outcome).toBe("installed")
+    expect(result.v5.baselines.map(item => item.selected)).toEqual([false, false])
     expect(db.state.selections.map(row => row.presetId)).toEqual(["lospor-adults-v4", "lospor-pediatrics-v4"])
     expect(db.state.selections.every(row => row.selectedById === "admin-user")).toBe(true)
-    expect(result).toBeDefined()
   })
 
   it("fails closed when stored v5 content drifts", async () => {
@@ -629,12 +628,24 @@ describe("bundled clinical baseline provisioner", () => {
     expect(db.writes).toEqual([])
   })
 
-  it("never overwrites a paediatric selection a person made", async () => {
+  it.each(["lospor-pediatrics-v5", "lospor-pediatrics-v2", "hospital-own-set"])("installs v6 beside %s when a person chose that, and leaves their choice", async presetId => {
     const db = await applianceOnV5()
     const selection = db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")!
-    Object.assign(selection, { selectedById: "admin-user", selectedByTechnicalPrincipalId: null })
-    await provisionBundledClinicalBaselines(db as never).catch(error => error)
-    expect(db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")).toMatchObject({ presetId: "lospor-pediatrics-v5", selectedById: "admin-user" })
+    const chosenAt = new Date("2026-12-01T09:00:00.000Z")
+    Object.assign(selection, { presetId, selectedById: "admin-user", selectedByTechnicalPrincipalId: null, selectedAt: chosenAt, updatedAt: chosenAt })
+    const chosen = structuredClone(selection)
+    const result = await provisionBundledClinicalBaselines(db as never)
+    expect([result.v5.outcome, result.v6.outcome]).toEqual(["verified", "installed"])
+    expect(result.v6.baselines.map(item => item.selected)).toEqual([false])
+    expect(db.state.presets.find(row => row.id === "lospor-pediatrics-v6")).toMatchObject({ status: "PUBLISHED" })
+    expect(db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")).toEqual(chosen)
+    // The next update finds it in place, also once the person has picked the new set.
+    for (const picked of [presetId, "lospor-pediatrics-v6"]) {
+      db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")!.presetId = picked
+      db.writes.length = 0
+      expect((await provisionBundledClinicalBaselines(db as never)).v6.outcome).toBe("verified")
+      expect(db.writes).toEqual([])
+    }
   })
 
   it("fails closed when stored v6 content drifts", async () => {

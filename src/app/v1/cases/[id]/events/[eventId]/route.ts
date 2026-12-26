@@ -18,6 +18,7 @@ import { clinicalEventSource } from "@/lib/event-provenance"
 
 import { pediatricMutationResponse } from "@/lib/pediatric-http"
 import { caseEventWriteSchema } from "@/lib/case-event-schema"
+import { applyChangedVitals } from "@lospor/core/intraop-vitals"
 import { syncCaseRelationalLockedSafe } from "@/lib/relational-sync"
 import { atomicIntraopPatchFrom } from "@/lib/atomic-intraop-patch-input"
 import { mapIntraop, mapIntraopUpdate } from "../../../_mappers"
@@ -134,7 +135,9 @@ export async function PUT(
       // Giving a drug despite an allergy warning is the doctor's decision: a nurse's edit cannot put or change it.
       const allergyRefusal = refuseChangedAllergyAck(user, existingEvent as { allergyAck?: unknown } | undefined, event as { allergyAck?: unknown })
       if (allergyRefusal) return allergyRefusal
-      if (existingEvent && sameContent(existingEvent as unknown as Record<string, unknown>, event as unknown as Record<string, unknown>)) {
+      // Of an edited reading only what the edit changed is taken; the rest stays as another screen left it.
+      const edited = applyChangedVitals(existingEvent, event as LogEvent)
+      if (existingEvent && sameContent(existingEvent as unknown as Record<string, unknown>, edited as unknown as Record<string, unknown>)) {
         return { changed: false, fresh: existingIntraop }
       }
       const revisionConflictDetected = revision != null && existing.intraop && existing.intraop.syncRevision !== revision
@@ -147,7 +150,7 @@ export async function PUT(
 
       // The Core timeline rules on the log this edit would produce, checked
       // before the revision is reserved so a refusal changes nothing (1.4.9).
-      const next = [...current.filter(item => item.id !== eventId), event as LogEvent]
+      const next = [...current.filter(item => item.id !== eventId), edited]
       const refused = timelineRefusal(timelineIssuesFor(current, next, new Date(), existingIntraop?.startedAt ?? null))
       if (refused) return refused
 
@@ -162,7 +165,7 @@ export async function PUT(
         })
         return conflict(fresh)
       }
-      const changed = await addEvent(tx, id, user.id, event as LogEvent, source, madeAt)
+      const changed = await addEvent(tx, id, user.id, edited, source, madeAt)
       if (changed && patchToApply && Object.keys(patchToApply).length > 0) {
         const mappedPatch = mapIntraopUpdate(patchToApply)
         if (Object.keys(mappedPatch).length > 0) {
