@@ -9,6 +9,11 @@
 - The case list carries the operation groups and diagnosis codes a case is searched by, and the indicators carry the
   operations' Bulgarian names.
 
+### Fixed
+
+- **Five blood tests reach the OMOP export with their code**: absolute neutrophils, lymphocytes, monocytes and eosinophils, and
+  prothrombin activity (Quick). So do protamine and urapidil.
+
 ### Changed
 
 - **"Today" counts a case on the day anaesthesia started**, and until it starts, on the day it was opened.

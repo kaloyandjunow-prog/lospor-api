@@ -94,10 +94,16 @@ await each("CONCEPT.csv", c => {
   if (targetIds.has(c[0]) && c[5] === "S" && !c[9] && c[3].startsWith("RxNorm")) standardDrug.add(c[0])
 })
 
+// Catalogue drugs whose ATC code Athena maps to nothing, by their standard RxNorm ingredient.
+const ATC_SUPPLEMENT: Record<string, number> = {
+  V03AB14: 19054245, // protamine: RxNorm "protamines"
+}
+
 const atc: Record<string, number[]> = {}
 for (const [id, code] of atcSource) {
   const ids = [...(mapsTo.get(id) ?? [])].filter(target => standardDrug.has(target)).map(Number).sort((a, b) => a - b)
   if (ids.length) atc[code] = ids
+  else if (ATC_SUPPLEMENT[code]) atc[code] = [ATC_SUPPLEMENT[code]]
 }
 
 // ── Combination products ─────────────────────────────────────────────────────
