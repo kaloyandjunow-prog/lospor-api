@@ -64,7 +64,11 @@ describe("dashboardCaseCounts", () => {
     expect(result.today).toBe(1)
     expect(mocks.findMany).not.toHaveBeenCalled()
     expect(mocks.count.mock.calls[1][0].where).toEqual({
-      AND: [ {}, { createdAt: dashboardDayRange(NOW) } ],
+      // The day anaesthesia started; until it starts, the day the case was opened.
+      AND: [ {}, { OR: [
+        { intraop: { is: { startedAt: dashboardDayRange(NOW) } } },
+        { createdAt: dashboardDayRange(NOW), OR: [{ intraop: { is: null } }, { intraop: { is: { startedAt: null } } }] },
+      ] } ],
     })
   })
 

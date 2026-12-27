@@ -6,6 +6,12 @@
 
 - **Fluid boluses and totals entered by hand are accepted, kept and exported.** In OMOP a bolus ends where it starts; one
   out of a running bag adds no row of its own.
+- The case list carries the operation groups and diagnosis codes a case is searched by, and the indicators carry the
+  operations' Bulgarian names.
+
+### Changed
+
+- **"Today" counts a case on the day anaesthesia started**, and until it starts, on the day it was opened.
 
 ## [10.18.1] - 2026-12-26
 
