@@ -474,8 +474,11 @@ export function mapIntraopToOmop(
     return { model, site: (meta.tciSite as string | undefined) ?? "EFFECT", opioids: meta.tciOpioids, targets, total }
   }
 
+  const isFluidBolus = (ev: typeof drugEvents[number]) => (ev.metadataJson as Record<string, unknown> | null)?.bolus === true
   const endAtFor = (ev: typeof drugEvents[number], index: number): Date | null | undefined => {
     if (ev.type === "infusion_start") return ev.infId ? infusionEnd.get(ev.infId) : null
+    // A bolus is given at once: it ends where it starts, and no stop is ever charted for it.
+    if (ev.type === "fluid_start" && isFluidBolus(ev)) return ev.timestamp
     if (ev.type === "fluid_start") return ev.fluidId ? fluidEnd.get(ev.fluidId) : null
     if (ev.type === "agent_start") return agentEnd.get(index)
     return null
@@ -601,6 +604,8 @@ export function mapIntraopToOmop(
     if (ev.type !== "drug" && ev.type !== "agent_start"
       && ev.type !== "infusion_start" && ev.type !== "fluid_start") continue
     const meta = (ev.metadataJson ?? {}) as Record<string, unknown>
+    // A bolus squeezed out of a bag that has its own row is already in that row's volume.
+    if (ev.type === "fluid_start" && meta.bolus === true && meta.fromRunningBag === true) continue
     // A blood product is not a drug in OMOP. The unit is a Device-domain
     // product and giving it is a procedure, so it leaves as both, and cell
     // salvage, which has no product concept, as the procedure alone. The

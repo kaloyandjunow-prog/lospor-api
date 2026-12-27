@@ -1,5 +1,12 @@
 # Changelog - LOSPOR API
 
+## [Unreleased]
+
+### Added
+
+- **Fluid boluses and totals entered by hand are accepted, kept and exported.** In OMOP a bolus ends where it starts; one
+  out of a running bag adds no row of its own.
+
 ## [10.18.1] - 2026-12-26
 
 Released with Core 10.18.1, Web 10.18.1 and PWA 10.18.1. No migration.

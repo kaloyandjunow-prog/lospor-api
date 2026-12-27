@@ -1071,6 +1071,24 @@ describe("fluids are exported as the events they were, not only as totals", () =
     expect(fluid!.drug_exposure_end_date).toBe("2026-06-01")
   })
 
+  it("ends a bolus where it starts, and exports neither a bolus out of a running bag nor a total entered by hand", () => {
+    const c = completeCase() as never as { events: Record<string, unknown>[] }
+    const start = c.events.find(ev => ev.type === "fluid_start")!
+    const extra = (type: string, name: string, metadataJson: Record<string, unknown>) => ({ ...start, id: `x-${name}`, type, name, label: name, metadataJson: { ...(start.metadataJson as object), name, ...metadataJson } })
+    c.events = [...c.events,
+      extra("fluid_start", "Bolus-own", { bolus: true, fluidId: "b1", fluidEntryMode: "VOLUME", bagVolumeMl: 250 }),
+      extra("fluid_start", "Bolus-bag", { bolus: true, fromRunningBag: true, fluidId: "b2", fluidEntryMode: "VOLUME", bagVolumeMl: 100 }),
+      extra("fluid_total", "Total-hand", { fluidId: undefined, volumeMl: 900 })]
+    const bundle = mapCasesToOmop([c as never], {
+      userId: "admin-1", userRole: "ADMIN", statusFilter: ["COMPLETE"],
+      excludedCaseCount: 0, gitCommit: "abc123", forcedOverride: false,
+    } as never)
+    const rows = bundle.drug_exposure.filter(row => /Bolus-|Total-hand/.test(String(row.drug_source_value)))
+    expect(rows).toHaveLength(1)
+    expect(String(rows[0].drug_source_value)).toContain("Bolus-own")
+    expect(rows[0].drug_exposure_end_date).toBe(rows[0].drug_exposure_start_date)
+  })
+
   it("leaves an unstopped fluid open rather than inventing an end", () => {
     const c = completeCase() as never as { events: { type: string }[] }
     c.events = c.events.filter(ev => ev.type !== "fluid_end")

@@ -1488,7 +1488,7 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
   {
     name: "crystalloidsMl",
     exportName: "observation.value_as_number (LOSPOR:CRYSTALLOIDS_ML)",
-    meaning: "Total crystalloid fluid administered intraoperatively. Unlike "
+    meaning: "Total crystalloid fluid administered intraoperatively, boluses included. A fluid whose total was entered by hand counts with that total and whatever was charted after it. Unlike "
       + "colloidsMl and bloodMl this never gains a companion procedure fact: "
       + "SNOMED names the specific fluid (Hartmann's, dextrose, saline) and "
       + "this is a pooled total that does not say which, so every specific "
@@ -1505,7 +1505,7 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
   {
     name: "colloidsMl",
     exportName: "observation.value_as_number (LOSPOR:COLLOIDS_ML)",
-    meaning: "Total colloid fluid administered intraoperatively. The volume "
+    meaning: "Total colloid fluid administered intraoperatively, counted as crystalloidsMl is. The volume "
       + "stays uncoded -- PROCEDURE_OCCURRENCE has no volume column, in this "
       + "export or in the CDM spec, whose nearest field is an integer count "
       + "rather than a continuous measurement -- but a positive total also "
@@ -1523,7 +1523,7 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
   {
     name: "bloodMl",
     exportName: "observation.value_as_number (LOSPOR:BLOOD_PRODUCTS_ML)",
-    meaning: "Total blood products administered intraoperatively. Same "
+    meaning: "Total blood products administered intraoperatively, counted as crystalloidsMl is. Same "
       + "pattern as colloidsMl: the volume stays uncoded, and a positive total "
       + "also emits procedure_occurrence 4024656 (Transfusion of blood "
       + "product) as a separate fact -- but only for a record with no blood "
@@ -1539,7 +1539,7 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
   {
     name: "infusionsMl",
     exportName: "observation.value_as_number (LOSPOR:DRUG_INFUSIONS_ML)",
-    meaning: "Millilitres given through drug infusions, from the pump rate "
+    meaning: "Millilitres of fluids that are neither crystalloid, colloid nor blood (mannitol, lipid emulsion), and millilitres given through drug infusions, from the pump rate "
       + "recorded with every start and rate change (the syringe strength "
       + "turns the dose rate into mL/hr). Counted in the fluid balance. An "
       + "infusion whose syringe step was skipped has no known volume and adds "
@@ -2733,7 +2733,7 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
     name: "event.type",
     exportName: "(not exported)",
     exported: false,
-    meaning: "What kind of event this is: drug, vital, clinical_event, infusion_start/rate/stop, fluid_start/rate/end, agent_start/stop, gas_start/change/stop, position_change, phase_change. It decides which CDM table the row becomes and which of the columns below carry meaning, so it is the field every other one on this table depends on.",
+    meaning: "What kind of event this is: drug, vital, clinical_event, infusion_start/rate/stop, fluid_start/rate/end, fluid_total (one fluid's total entered by hand; it corrects the case totals and has no row of its own), agent_start/stop, gas_start/change/stop, position_change, phase_change. It decides which CDM table the row becomes and which of the columns below carry meaning, so it is the field every other one on this table depends on.",
     type: "enum",
     missingnessRule: "Not a column a researcher receives: it decides which table the row becomes. Never absent. An event with no type cannot be projected onto the chart or exported at all",
     sourceTable: "CaseEvent", sourceColumn: "type",
@@ -2832,7 +2832,7 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
   {
     name: "event.volume",
     exportName: "drug_exposure.dose_value (for fluid_start events)",
-    meaning: "The volume a fluid was charted at, and the dose figure for a fluid row. For a blood unit, device_exposure.quantity in mL; for cell salvage, observation.value_as_number (LOSPOR:BLOOD_PRODUCT_UNIT_ML).",
+    meaning: "The volume a fluid was charted at, and the dose figure for a fluid row. A bolus has a row of its own that ends when it starts, unless it was given from a bag that already has a row. For a blood unit, device_exposure.quantity in mL; for cell salvage, observation.value_as_number (LOSPOR:BLOOD_PRODUCT_UNIT_ML).",
     type: "string",
     missingnessRule: "Absent on every event that is not a fluid start. A genuinely zero volume survives as 0 rather than collapsing into no-dose-recorded",
     sourceTable: "CaseEvent", sourceColumn: "volume",

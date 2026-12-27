@@ -594,7 +594,7 @@ export async function rebuildProjection(
     where: { caseId },
     select: { ageYears: true, ageValue: true, ageUnit: true, weightKg: true, heightCm: true, sex: true },
   }) : null
-  const fluidTotals = fluidTotalsPatch(calculateFluidTotals(projected.fluids, projected.infusions, new Date(), preop ? tciPatientFrom(preop) : null))
+  const fluidTotals = fluidTotalsPatch(calculateFluidTotals(projected.fluids, projected.infusions, new Date(), preop ? tciPatientFrom(preop) : null, projected.fluidTotals))
   const structuredPatch = options.deletedEvents?.length
     ? structuredPatchAfterEventDeletion(intraopRec as unknown as Record<string, unknown>, options.deletedEvents)
     : null
