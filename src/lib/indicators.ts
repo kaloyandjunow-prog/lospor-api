@@ -22,6 +22,7 @@ import {
   type IndicatorTrends,
 } from "@lospor/core/indicators"
 import { calendarDayKey } from "@lospor/core/dashboard-date-scope"
+import { procedureGroupNamesBg } from "@/lib/procedure-data"
 import { serverCalendarZone } from "@/lib/deployment-capabilities"
 
 /**
@@ -243,7 +244,7 @@ export type IndicatorsResponse = {
   period: { from: string; to: string }
   pending: number
   config: IndicatorConfig
-  filters: { theatres: { id: string; name: string }[]; anaesthesiologists: { id: string; name: string }[]; procedures: string[] }
+  filters: { theatres: { id: string; name: string }[]; anaesthesiologists: { id: string; name: string }[]; procedures: string[]; /** The operations' Bulgarian names, by the English one. */ procedureNamesBg: Record<string, string> }
   report: IndicatorsReport
   /** Only for all time. */
   trends?: IndicatorTrends
@@ -280,6 +281,7 @@ export async function wardIndicators(db: PrismaClient, user: Pick<AuthUser, "id"
     assigneeId: row.case.userId,
   }))
   const procedures = [...new Set(all.map(row => row.procedure).filter((value): value is string => !!value))].sort()
+  const groupNamesBg = procedureGroupNamesBg()
   const theatreWanted = filters.theatreId === "none" ? null : filters.theatreId
   const filtered = all.filter(row => (!filters.theatreId || row.theatreId === theatreWanted)
     && (!assigneeId || row.assigneeId === assigneeId)
@@ -319,6 +321,7 @@ export async function wardIndicators(db: PrismaClient, user: Pick<AuthUser, "id"
       theatres: [...theatres.entries()].map(([id, name]) => ({ id, name })).sort((left, right) => left.name.localeCompare(right.name)),
       anaesthesiologists: (config.namedClinicians ? users : users.filter(item => item.id === user.id)).map(item => ({ id: item.id, name: item.name })),
       procedures,
+      procedureNamesBg: Object.fromEntries(procedures.flatMap(name => groupNamesBg[name] ? [[name, groupNamesBg[name]]] : [])),
     },
     report: aggregateIndicators(filtered, { config, viewerId: user.id, names, cancellations }),
     // The trends, under the same filters, month by month in the hospital's calendar (10.10).

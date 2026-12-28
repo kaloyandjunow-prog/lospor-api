@@ -2,6 +2,7 @@ import { intraopAtcCode, intraopFluidConcept } from "@lospor/core/catalog"
 import { vocabularyForSystem } from "@lospor/core/code-systems"
 import { isExactProcedure, procedureGroupOf, PROCEDURE_GROUP_SYSTEM } from "@lospor/core/procedure-codes"
 import { parsePremedicationEntries, type PremedicationPhase } from "@lospor/core/premedication"
+import { namedDrugConcept } from "@/lib/omop-mapper/concepts"
 import { getLabSeverity, parseLabValue } from "@lospor/core/labs"
 import type { Prisma, PrismaClient } from "@/generated/prisma/client"
 import { normalizeAtcCode } from "@/lib/atc"
@@ -146,6 +147,8 @@ export async function resolveDrugConcept(
   inn: string | null | undefined,
   label: string | null | undefined,
 ): Promise<{ standardConceptId: number | null; mappingStatus: MappingStatus }> {
+  const named = namedDrugConcept(label)
+  if (named) return { standardConceptId: named, mappingStatus: "MANUALLY_CURATED" }
   const concepts = await getConceptMap(db)
   const mapped = atcCode
     ? concept(concepts, "drug", "ATC", atcCode)
@@ -635,6 +638,7 @@ function premedRows(intraopId: string, caseId: string, phase: PremedicationPhase
     ...(item.atcCode
       ? concept(concepts, "drug", "ATC", item.atcCode)
       : concept(concepts, "drug", "LOSPOR_DRUG_RAW", item.drug ?? item.entry)),
+    ...(namedDrugConcept(item.drug) ? { standardConceptId: namedDrugConcept(item.drug), mappingStatus: "MANUALLY_CURATED" as const } : {}),
     source: SYNC_SOURCE,
     sourceVersion: SYNC_SOURCE_VERSION,
     ordinal: i,

@@ -1,5 +1,30 @@
 # Changelog - LOSPOR API
 
+## [10.19.0] - 2026-12-28
+
+Released with Core 10.19.0, Web 10.19.0 and PWA 10.19.0. No migration.
+
+### Added
+
+- **Fluid boluses and totals entered by hand are accepted, kept and exported.** In OMOP a bolus ends where it starts; one
+  out of a running bag adds no row of its own.
+- The case list carries the operation groups and diagnosis codes a case is searched by, and the indicators carry the
+  operations' Bulgarian names.
+
+### Fixed
+
+- **Five blood tests reach the OMOP export with their code**: absolute neutrophils, lymphocytes, monocytes and eosinophils, and
+  prothrombin activity (Quick). So do protamine and urapidil.
+- **What still left the export without a code has one**: hypertonic saline 3% and sodium citrate, a stylet, a surgical airway
+  tube, awake and retrograde intubation and intubation through a supraglottic device, a stay in recovery, and every
+  preoperative question (13 more with a standard concept, the rest with LOSPOR's own). Insulin as a premedication stays
+  uncoded, as the entry does not say which insulin.
+- **Each change of an infusion's or a fluid's rate is exported**, at its time. Only the starting rate was. Data dictionary 4.16.0.
+
+### Changed
+
+- **"Today" counts a case on the day anaesthesia started**, and until it starts, on the day it was opened.
+
 ## [10.18.1] - 2026-12-26
 
 Released with Core 10.18.1, Web 10.18.1 and PWA 10.18.1. No migration.

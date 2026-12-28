@@ -105,7 +105,17 @@ export async function dashboardCaseCounts(
 
   const [all, today, month, active, drafts, complete, awaitingPostop, icu, handovers] = await Promise.all([
     prisma.case.count({ where }),
-    prisma.case.count({ where: { AND: [where, { createdAt: todayRange }] } }),
+    // The day a case belongs to (core's caseDate): the start of anaesthesia, and until it starts, the day it was opened.
+    prisma.case.count({
+      where: {
+        AND: [where, {
+          OR: [
+            { intraop: { is: { startedAt: todayRange } } },
+            { createdAt: todayRange, OR: [{ intraop: { is: null } }, { intraop: { is: { startedAt: null } } }] },
+          ],
+        }],
+      },
+    }),
     prisma.case.count({
       where: {
         AND: [

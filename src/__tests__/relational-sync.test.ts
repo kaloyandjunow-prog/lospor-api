@@ -543,10 +543,10 @@ describe("syncCaseRelational", () => {
           phase: "MORNING", nameRaw: "Midazolam 7.5 mg Buccal", inn: "Midazolam", atcCode: "N05CD08",
           dose: "7.5 mg", route: "Buccal", sourceVocabulary: "ATC", sourceCode: "N05CD08", standardConceptId: 708298, mappingStatus: "MAPPED",
         }),
-        // Uncoded on purpose: its only ATC code is an irrigation solution.
+        // Coded by name: its only ATC code is an irrigation solution.
         expect.objectContaining({
           phase: "MORNING", inn: "Sodium citrate", atcCode: null, dose: "30 mL", route: "PO",
-          sourceVocabulary: "LOSPOR_DRUG_RAW", sourceCode: "Sodium citrate", standardConceptId: null,
+          sourceVocabulary: "LOSPOR_DRUG_RAW", sourceCode: "Sodium citrate", standardConceptId: 977968, mappingStatus: "MANUALLY_CURATED",
         }),
       ],
     })

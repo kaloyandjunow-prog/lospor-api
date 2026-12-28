@@ -51,3 +51,11 @@ export function procedureRowsFromData(): ProcedureSearchRow[] {
   })
   return cache
 }
+
+let groupNamesBg: Record<string, string> | null = null
+
+/** The operation groups' Bulgarian names, by the English one. */
+export function procedureGroupNamesBg(): Record<string, string> {
+  groupNamesBg ??= readJson<BulgarianProcedureNames>("procedure-labels-bg.json").groups
+  return groupNamesBg
+}

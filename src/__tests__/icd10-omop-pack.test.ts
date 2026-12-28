@@ -66,6 +66,15 @@ describe("the bundled laboratory and drug research numbers", () => {
     expect(labDrug.loinc["718-7"]).toBe(3000963)
     expect(labDrug.loinc["8480-6"]).toBe(3004249)
     expect(Object.keys(labDrug.loinc).length).toBeGreaterThan(85)
+    // Every laboratory test the apps offer: a code added without regenerating the pack exported as concept 0.
+    const seeded = [...fs.readFileSync("scripts/seed-lab-loinc.ts", "utf8").matchAll(/"(\d{1,5}-\d)"/g)].map(match => match[1])
+    expect(seeded.length).toBeGreaterThan(30)
+    expect(seeded.filter(code => !labDrug.loinc[code])).toEqual([])
+  })
+
+  it("give protamine and urapidil their ingredient", () => {
+    expect(labDrug.atc["V03AB14"]).toEqual([19054245])
+    expect(labDrug.atc["C02CA06"]).toEqual([19101849])
   })
 
   it("give catalogue drugs the standard RxNorm concepts their ATC code maps to", () => {

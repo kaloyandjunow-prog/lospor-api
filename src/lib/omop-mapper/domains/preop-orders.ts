@@ -2,7 +2,7 @@ import type { CaseMapperCtx } from "../case-context"
 import type { CaseRow } from "../types"
 import { isoDate } from "../date-helpers"
 import { nextId } from "../ids"
-import { routeConceptFor } from "../concepts"
+import { namedDrugConcept, routeConceptFor } from "../concepts"
 import { wardOrderText, type PreopOrderKind } from "@lospor/core/preop-orders"
 import { premedicationDate, premedicationPhaseOf } from "@lospor/core/premedication"
 
@@ -103,7 +103,7 @@ export function mapPreopOrdersToOmop(ctx: CaseMapperCtx, preop: NonNullable<Case
     const takenOn = phase ? premedicationDate(ctx.startDate, phase) ?? ordered : ordered
     ctx.drugs.push({
       drug_exposure_id: nextId(), person_id: ctx.personId,
-      drug_concept_id: order.conceptId ?? 0,
+      drug_concept_id: namedDrugConcept(order.drug) ?? order.conceptId ?? 0,
       drug_exposure_start_date: takenOn,
       drug_exposure_start_datetime: null,
       drug_exposure_end_date: null,

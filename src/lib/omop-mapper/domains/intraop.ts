@@ -5,7 +5,8 @@ import type { CaseRow } from "../types"
 import { intraopFluidConcept } from "@lospor/core/catalog"
 import { premedicationDate, premedicationPhaseOf } from "@lospor/core/premedication"
 import {
-  AIRWAY_ACTS, AIRWAY_ACT_CONCEPTS, AIRWAY_DEVICE_CONCEPTS, AIRWAY_TOOL_CONCEPTS,
+  AIRWAY_ACTS, AIRWAY_ACT_CONCEPTS, AIRWAY_DEVICE_CONCEPTS, AIRWAY_TECHNIQUE_CONCEPTS, AIRWAY_TOOL_CONCEPTS,
+  namedDrugConcept,
   TECHNIQUE_CONCEPTS, TECHNIQUE_PARENT, TECHNIQUE_SIDE_MODIFIER, VENTILATION_MODE_CONCEPTS, VITAL_CONCEPTS,
   YES_CONCEPT_ID, NO_CONCEPT_ID, techniqueConceptFor, vascularAccessConceptFor,
   doseUnitOf, routeConceptFor,
@@ -93,7 +94,23 @@ export function mapIntraopToOmop(
   ctx.emitAirwayGrade("cormackLehane", ia.cormackLehane, ctx.startDate, false)
   // The tool is a DEVICE_EXPOSURE row with its concept; the concept-0
   // observation that repeated it went in 2.9.0.
+  // Awake, retrograde and through a supraglottic device are ways of intubating, so they are procedures (10.19.0).
   for (const tool of strList(ia.airwayTools)) {
+    if (Object.hasOwn(AIRWAY_TECHNIQUE_CONCEPTS, tool)) {
+      ctx.procedures.push({
+        procedure_occurrence_id:   nextId(),
+        person_id:                 ctx.personId,
+        procedure_concept_id:      AIRWAY_TECHNIQUE_CONCEPTS[tool],
+        procedure_date:            ctx.startDate,
+        procedure_datetime:        null,
+        procedure_type_concept_id: 32817,
+        modifier_concept_id:       0,
+        modifier_source_value:     null,
+        procedure_source_value:    "AIRWAY_TECHNIQUE:" + tool,
+        visit_occurrence_id:       ctx.visitId,
+      })
+      continue
+    }
     ctx.devices.push({
       device_exposure_id:         nextId(),
       person_id:                  ctx.personId,
@@ -474,8 +491,11 @@ export function mapIntraopToOmop(
     return { model, site: (meta.tciSite as string | undefined) ?? "EFFECT", opioids: meta.tciOpioids, targets, total }
   }
 
+  const isFluidBolus = (ev: typeof drugEvents[number]) => (ev.metadataJson as Record<string, unknown> | null)?.bolus === true
   const endAtFor = (ev: typeof drugEvents[number], index: number): Date | null | undefined => {
     if (ev.type === "infusion_start") return ev.infId ? infusionEnd.get(ev.infId) : null
+    // A bolus is given at once: it ends where it starts, and no stop is ever charted for it.
+    if (ev.type === "fluid_start" && isFluidBolus(ev)) return ev.timestamp
     if (ev.type === "fluid_start") return ev.fluidId ? fluidEnd.get(ev.fluidId) : null
     if (ev.type === "agent_start") return agentEnd.get(index)
     return null
@@ -489,7 +509,31 @@ export function mapIntraopToOmop(
   // is only written for a record that has no per-unit rows to say it better.
   let bloodUnitRows = 0
 
+  // 10.19.0: a rate changed during the case, at the moment it was changed. The drug row keeps the rate it started
+  // at; each change is an observation naming the drug, so the whole course can be rebuilt. A TCI target is not a
+  // rate and leaves as LOSPOR:TCI_TARGET.
+  const nameOf = (ev: typeof drugEvents[number] | undefined): string | null =>
+    ((ev?.metadataJson as Record<string, unknown> | null | undefined)?.name as string | undefined) ?? ev?.label ?? null
+  const emitFluidRate = (ev: typeof drugEvents[number], name: string | null) => {
+    const rate = numOrNull(ev.rate)
+    if (rate != null) ctx.sourceObservation("LOSPOR:FLUID_RATE_ML_PER_HOUR", name ?? "unknown", ev.timestamp, rate, 0, 0, 44777613, "mL/h")
+  }
+
   for (const [index, ev] of ordered.entries()) {
+    if (ev.type === "infusion_rate" && ev.infId) {
+      const start = ordered.find(other => other.type === "infusion_start" && other.infId === ev.infId)
+      const rate = numOrNull(ev.rate)
+      if (start && rate != null && !tciFor(start)) {
+        ctx.sourceObservation("LOSPOR:INFUSION_RATE", nameOf(start) ?? "unknown", ev.timestamp, rate, 0, 0, 0, ev.unit ?? start.unit ?? null)
+      }
+      continue
+    }
+    if (ev.type === "fluid_rate" && ev.fluidId) {
+      const start = ordered.find(other => other.type === "fluid_start" && other.fluidId === ev.fluidId)
+      if (start) emitFluidRate(ev, nameOf(start))
+      continue
+    }
+    if (ev.type === "fluid_start") emitFluidRate(ev, nameOf(ev))
     if (ev.type === "vital") {
       const eventVitals: [keyof typeof VITAL_CONCEPTS, number | null | undefined, string | null | undefined][] = [
         ["systolic", ev.systolic, null],
@@ -601,6 +645,8 @@ export function mapIntraopToOmop(
     if (ev.type !== "drug" && ev.type !== "agent_start"
       && ev.type !== "infusion_start" && ev.type !== "fluid_start") continue
     const meta = (ev.metadataJson ?? {}) as Record<string, unknown>
+    // A bolus squeezed out of a bag that has its own row is already in that row's volume.
+    if (ev.type === "fluid_start" && meta.bolus === true && meta.fromRunningBag === true) continue
     // A blood product is not a drug in OMOP. The unit is a Device-domain
     // product and giving it is a procedure, so it leaves as both, and cell
     // salvage, which has no product concept, as the procedure alone. The
@@ -682,7 +728,7 @@ export function mapIntraopToOmop(
       // hardcoded 0, so every drug given during a case exported as unmapped
       // while its ATC sat in the row unused — and the same drug listed
       // preoperatively exported mapped.
-      drug_concept_id:            ev.standardConceptId ?? 0,
+      drug_concept_id:            namedDrugConcept(nameOf(ev)) ?? ev.standardConceptId ?? 0,
       drug_exposure_start_date:   approximate && approximate.window ? isoDate(approximate.window.start) : isoDate(ev.timestamp),
       // 10.2.0: the moment as well as the day, so a dose can be placed in the case (before induction, at incision,
       // during the arrest). The end likewise, for an infusion, fluid or agent whose stop was charted.
@@ -793,7 +839,7 @@ export function mapIntraopToOmop(
     const givenOn = phase ? premedicationDate(ctx.startDate, phase) ?? ctx.startDate : ctx.startDate
     ctx.drugs.push({
       drug_exposure_id: nextId(), person_id: ctx.personId,
-      drug_concept_id: prem.standardConceptId ?? 0,
+      drug_concept_id: namedDrugConcept(prem.inn) ?? prem.standardConceptId ?? 0,
       drug_exposure_start_date: givenOn,
       drug_exposure_start_datetime: null,
       // A single administration, not an interval: no end to record.

@@ -95,6 +95,9 @@ export const caseEventSchema = z.object({
   fluidEntryMode: z.enum(["VOLUME", "RATE"]).optional(),
   bagVolumeMl: fluidMillilitres.optional(),
   administeredVolumeMl: fluidMillilitres.optional(),
+  // A fluid start that is a volume given at once (a pump bolus), and whether it came out of a bag already charted.
+  bolus: z.boolean().optional(),
+  fromRunningBag: z.boolean().optional(),
   drugRoute: z.string().max(40).optional(),
   concentration: z.string().max(80).optional(),
   concentrationValue: numericValue.nonnegative().optional(),
@@ -230,6 +233,20 @@ export const caseEventSchema = z.object({
   }
   if ((event.pumpTotal != null) !== (event.pumpTotalUnit != null)) {
     context.addIssue({ code: "custom", path: ["pumpTotalUnit"], message: "A pump total needs its unit" })
+  }
+  if (event.bolus != null && event.type !== "fluid_start") {
+    context.addIssue({ code: "custom", path: ["bolus"], message: "Only a fluid start can be a bolus" })
+  }
+  if (event.bolus && event.fluidEntryMode === "RATE") {
+    context.addIssue({ code: "custom", path: ["fluidEntryMode"], message: "A fluid bolus is a volume, not a rate" })
+  }
+  if (event.fromRunningBag && !event.bolus) {
+    context.addIssue({ code: "custom", path: ["fromRunningBag"], message: "Only a bolus comes from a running bag" })
+  }
+  // The total of one fluid read off the pump or the bags: without its fluid or its volume it replaces nothing.
+  if (event.type === "fluid_total") {
+    if (!event.name?.trim()) context.addIssue({ code: "custom", path: ["name"], message: "A fluid total needs its fluid" })
+    if (event.administeredVolumeMl == null) context.addIssue({ code: "custom", path: ["administeredVolumeMl"], message: "A fluid total needs its volume" })
   }
   const isFluidRate = event.type === "fluid_rate"
   const isRateStart = event.type === "fluid_start" && event.fluidEntryMode === "RATE"

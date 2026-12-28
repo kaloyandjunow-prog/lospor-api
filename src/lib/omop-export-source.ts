@@ -294,7 +294,7 @@ export const CASE_SELECT = {
       },
       premedicationOrders: {
         where: { status: "ACTIVE" },
-        select: { phase: true, entry: true, atcCode: true, dose: true, unit: true, route: true, conceptId: true, createdAt: true },
+        select: { phase: true, entry: true, drug: true, atcCode: true, dose: true, unit: true, route: true, conceptId: true, createdAt: true },
         orderBy: [{ phase: "asc" }, { ordinal: "asc" }],
       },
     },

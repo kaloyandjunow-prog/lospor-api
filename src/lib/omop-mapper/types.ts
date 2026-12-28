@@ -663,6 +663,7 @@ export type CaseRow = {
     premedicationOrders?: {
       phase: string
       entry: string
+      drug?: string | null
       atcCode: string | null
       dose: number | null
       unit: string | null

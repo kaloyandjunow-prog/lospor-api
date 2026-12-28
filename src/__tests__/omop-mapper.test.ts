@@ -1071,6 +1071,24 @@ describe("fluids are exported as the events they were, not only as totals", () =
     expect(fluid!.drug_exposure_end_date).toBe("2026-06-01")
   })
 
+  it("ends a bolus where it starts, and exports neither a bolus out of a running bag nor a total entered by hand", () => {
+    const c = completeCase() as never as { events: Record<string, unknown>[] }
+    const start = c.events.find(ev => ev.type === "fluid_start")!
+    const extra = (type: string, name: string, metadataJson: Record<string, unknown>) => ({ ...start, id: `x-${name}`, type, name, label: name, metadataJson: { ...(start.metadataJson as object), name, ...metadataJson } })
+    c.events = [...c.events,
+      extra("fluid_start", "Bolus-own", { bolus: true, fluidId: "b1", fluidEntryMode: "VOLUME", bagVolumeMl: 250 }),
+      extra("fluid_start", "Bolus-bag", { bolus: true, fromRunningBag: true, fluidId: "b2", fluidEntryMode: "VOLUME", bagVolumeMl: 100 }),
+      extra("fluid_total", "Total-hand", { fluidId: undefined, volumeMl: 900 })]
+    const bundle = mapCasesToOmop([c as never], {
+      userId: "admin-1", userRole: "ADMIN", statusFilter: ["COMPLETE"],
+      excludedCaseCount: 0, gitCommit: "abc123", forcedOverride: false,
+    } as never)
+    const rows = bundle.drug_exposure.filter(row => /Bolus-|Total-hand/.test(String(row.drug_source_value)))
+    expect(rows).toHaveLength(1)
+    expect(String(rows[0].drug_source_value)).toContain("Bolus-own")
+    expect(rows[0].drug_exposure_end_date).toBe(rows[0].drug_exposure_start_date)
+  })
+
   it("leaves an unstopped fluid open rather than inventing an end", () => {
     const c = completeCase() as never as { events: { type: string }[] }
     c.events = c.events.filter(ev => ev.type !== "fluid_end")
@@ -2261,16 +2279,15 @@ describe("postop recovery: Aldrete total, PONV, disposition, paediatric pain", (
     expect(withoutPonv.condition_occurrence.some(r => r.condition_source_value === "LOSPOR:PONV")).toBe(false)
   })
 
-  it("codes ward and ICU disposition, and leaves PACU uncoded", () => {
+  it("codes ward, ICU and recovery as dispositions", () => {
     const dispRow = (disposition: string) => mapCasesToOmop([withPostop({ disposition })])
       .observation.find(r => r.observation_source_value === "LOSPOR:DISPOSITION")
 
     expect(dispRow("WARD")?.observation_concept_id).toBe(4142136)
     expect(dispRow("ICU")?.observation_concept_id).toBe(4138933)
     // "Post Anesthesia Care Unit" (45880582) exists but is a Meas Value/Answer
-    // concept, not a fact for observation_concept_id, and nothing else names
-    // remaining in recovery as an event -- a real vocabulary gap.
-    expect(dispRow("PACU")?.observation_concept_id).toBe(0)
+    // concept, not a fact for observation_concept_id. "Postanesthesia care" is.
+    expect(dispRow("PACU")?.observation_concept_id).toBe(4302267)
   })
 
   it("codes FLACC as a measurement and FPS-R as an observation, matching where SNOMED puts each", () => {
@@ -2489,7 +2506,7 @@ describe("devices, which had concepts and nowhere to put them", () => {
       r.procedure_source_value === "AIRWAY_MANAGEMENT:TRACHEAL_INTUBATION_ORAL")).toBe(true)
   })
 
-  it("codes the devices that are instruments and leaves the techniques alone", () => {
+  it("codes the devices that are instruments, and exports the techniques as procedures", () => {
     const b = withIntraop({
       airwayDevices: ["LMA", "OPA", "NPA", "ENDOBRONCHIAL_TUBE", "FACE_MASK"],
       airwayTools: ["BOUGIE", "DIRECT_LARY", "FOB", "AWAKE", "RETROGRADE"],
@@ -2503,11 +2520,13 @@ describe("devices, which had concepts and nowhere to put them", () => {
     expect(dev(b, "AIRWAY_TOOL:FOB")?.device_concept_id).toBe(4220610)
 
     expect(dev(b, "AIRWAY_DEVICE:FACE_MASK")?.device_concept_id).toBe(4126216)
-    // "Awake" and "retrograde" are techniques rather than instruments, so they
-    // have no device concept. Each still gets a row -- the technique was used
-    // -- carrying 0 rather than a borrowed neighbour.
-    expect(dev(b, "AIRWAY_TOOL:AWAKE")?.device_concept_id).toBe(0)
-    expect(dev(b, "AIRWAY_TOOL:RETROGRADE")?.device_concept_id).toBe(0)
+    // "Awake" and "retrograde" are techniques rather than instruments, so each is
+    // a procedure row of its own and no device (10.19.0).
+    expect(dev(b, "AIRWAY_TOOL:AWAKE")).toBeUndefined()
+    expect(dev(b, "AIRWAY_TOOL:RETROGRADE")).toBeUndefined()
+    const technique = (name: string) => b.procedure_occurrence.find(r => r.procedure_source_value === `AIRWAY_TECHNIQUE:${name}`)?.procedure_concept_id
+    expect(technique("AWAKE")).toBe(4119642)
+    expect(technique("RETROGRADE")).toBe(4287921)
   })
 
   it("codes cuffed and uncuffed as the registered answers they are", () => {
@@ -2542,17 +2561,16 @@ describe("the last concepts the vocabulary bundle was missing", () => {
       .toMatchObject({ measurement_concept_id: 43055141, value_as_number: 4 })
   })
 
-  it("codes the face mask, leaving the surgical airway as the only uncoded device", () => {
+  it("codes the face mask and the surgical airway's tube", () => {
     const c = completeCase() as unknown as { intraop: Record<string, unknown> }
     c.intraop.airwayDevices = ["FACE_MASK", "SURGICAL_AIRWAY"]
     const devices = mapCasesToOmop([c as never]).device_exposure
 
     expect(devices.find(d => d.device_source_value === "AIRWAY_DEVICE:FACE_MASK")?.device_concept_id)
       .toBe(4126216)
-    // No device concept: the vocabulary names the cricothyroidotomy procedure
-    // and its cannula separately, and which was used is not recorded.
+    // Cricothyroidotomy tube, the device of the cricothyroidotomy its act is coded as.
     expect(devices.find(d => d.device_source_value === "AIRWAY_DEVICE:SURGICAL_AIRWAY")?.device_concept_id)
-      .toBe(0)
+      .toBe(4231005)
   })
 
   // Nil-by-mouth assignments are instructions, one number per intake, not a
