@@ -108,7 +108,11 @@ export type BundledBaselineProvisionResult = {
   v5: BundledBaselineV5ProvisionResult
   /** The paediatric v6 baseline of LOSPOR 10.18.0, installed beside those or verified. */
   v6: BundledBaselineV6ProvisionResult
+  /** Age groups moved to their newest set from an older choice, a person's included. */
+  switched: ReleaseSetSwitch[]
 }
+
+export type ReleaseSetSwitch = { clinicalMode: "ADULT" | "PEDIATRIC"; presetId: string; previousPresetId: string }
 
 function result(
   outcome: BundledBaselineProvisionResult["outcome"],
@@ -117,8 +121,10 @@ function result(
   v4: BundledBaselineV4ProvisionResult,
   v5: BundledBaselineV5ProvisionResult,
   v6: BundledBaselineV6ProvisionResult,
+  switched: ReleaseSetSwitch[],
 ): BundledBaselineProvisionResult {
   return {
+    switched,
     v3,
     v4,
     v5,
@@ -224,8 +230,8 @@ function verifyCompleteState(
     || isBundledV4Selection(selection, v4Artifacts)
     || isBundledV5Selection(selection, v5Artifacts)
     || isBundledV6Selection(selection, v6Artifacts)
-  // A set that a person chose stays chosen, whichever it is. The releases after this one are still installed beside it,
-  // so the newer set can be picked (10.18.0 refused here, and paediatric v6 never reached the list).
+  // A set that a person chose is no conflict, whichever it is (10.18.0 refused here, and paediatric v6 never reached the
+  // list). The releases after this one are installed beside it, and selectNewestSets decides whether it stays.
   const chosenByPerson = (selection: { selectedById: string | null; selectedByTechnicalPrincipalId: string | null }) =>
     typeof selection.selectedById === "string" && selection.selectedByTechnicalPrincipalId === null
   const principal = LOSPOR_BUNDLED_BASELINE_RELEASE.technicalPrincipal
@@ -488,6 +494,45 @@ function prismaErrorCode(error: unknown): string {
   return String(error.code)
 }
 
+/** Its own actor: each release's principal may have written only its own installation row, and is verified for that. */
+const UPDATE_ACTOR = "lospor:update"
+
+/**
+ * A new set is switched on by the update that brings it, whoever chose the one before it (clinical owner, 2026-12-28).
+ * An administrator may go back to another set afterwards: a choice made after the newest set was installed stays, until
+ * a release brings a newer one.
+ */
+async function selectNewestSets(
+  tx: Prisma.TransactionClient,
+  /** Oldest first; the last one of an age group is its newest. */
+  artifacts: ReadonlyArray<BundledBaselineV5Artifact | BundledBaselineV6Artifact>,
+  now: Date,
+): Promise<ReleaseSetSwitch[]> {
+  const switched: ReleaseSetSwitch[] = []
+  for (const clinicalMode of ["ADULT", "PEDIATRIC"] as const) {
+    const newest = artifacts.filter(artifact => artifact.identity.clinicalMode === clinicalMode).at(-1)
+    if (!newest) continue
+    const presetId = newest.identity.presetId
+    const [selection] = await tx.platformClinicalPresetSelection.findMany({ where: { clinicalMode: { in: [clinicalMode] } } })
+    const [preset] = await tx.clinicalPreset.findMany({ where: { id: presetId } })
+    if (!selection || selection.presetId === presetId) continue
+    if (!preset?.publishedAt || !preset.publishedByTechnicalPrincipalId || selection.selectedAt >= preset.publishedAt) continue
+    const previousPresetId = selection.presetId
+    await tx.platformClinicalPresetSelection.update({
+      where: { clinicalMode },
+      data: { presetId, selectedById: null, selectedByTechnicalPrincipalId: preset.publishedByTechnicalPrincipalId, selectedAt: now, updatedAt: now },
+    })
+    await tx.auditLog.create({
+      data: {
+        userId: UPDATE_ACTOR, action: "CLINICAL_RULESET_SELECT", entityId: presetId, createdAt: now,
+        detail: { scope: "PLATFORM", clinicalMode, previousPresetId, contentSha256: newest.contentSha256 },
+      },
+    })
+    switched.push({ clinicalMode, presetId, previousPresetId })
+  }
+  return switched
+}
+
 async function provisionInTransaction(
   tx: Prisma.TransactionClient,
   artifacts: readonly BundledBaselineArtifact[],
@@ -515,7 +560,8 @@ async function provisionInTransaction(
   const v5 = await provisionBundledBaselineV5InTransaction(tx, v5Artifacts, installedAt)
   // And paediatric v6, on top of the verified 10.7.0 state.
   const v6 = await provisionBundledBaselineV6InTransaction(tx, v6Artifacts, installedAt)
-  return result(outcome, artifacts, v3, v4, v5, v6)
+  const switched = await selectNewestSets(tx, [...v5Artifacts, ...v6Artifacts], installedAt)
+  return result(outcome, artifacts, v3, v4, v5, v6, switched)
 }
 
 function releaseArtifacts() {
