@@ -9,6 +9,10 @@ Released with Core 10.19.2, Web 10.19.2 and PWA 10.19.2.
 - **A new guidance set is switched on when it is installed**, also where a person had chosen the one before. An
   administrator can go back; that choice is kept until a newer set comes.
 
+### Fixed
+
+- **Vital signs filled in automatically no longer replace measured ones** when the automatic entry arrives after them.
+
 ## [10.19.1] - 2026-12-28
 
 Released with Core 10.19.1, Web 10.19.1 and PWA 10.19.1. No migration.
