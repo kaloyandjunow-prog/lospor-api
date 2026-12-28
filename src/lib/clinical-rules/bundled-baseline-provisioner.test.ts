@@ -555,7 +555,7 @@ describe("bundled clinical baseline provisioner", () => {
     expect(db.writes).toEqual([])
   })
 
-  it("does not move the selection when a person chose it after 10.2.0, but still installs v5 beside it", async () => {
+  it("moves a person's choice of v4 to the newest set of each age group", async () => {
     const db = await applianceOnV4()
     // An administrator (not a release principal) selected v4 themselves.
     for (const selection of db.state.selections) {
@@ -564,8 +564,11 @@ describe("bundled clinical baseline provisioner", () => {
     const result = await provisionBundledClinicalBaselines(db as never, { installedAt: new Date("2026-11-25T08:00:00.000Z") })
     expect(result.v5.outcome).toBe("installed")
     expect(result.v5.baselines.map(item => item.selected)).toEqual([false, false])
-    expect(db.state.selections.map(row => row.presetId)).toEqual(["lospor-adults-v4", "lospor-pediatrics-v4"])
-    expect(db.state.selections.every(row => row.selectedById === "admin-user")).toBe(true)
+    expect(result.switched).toEqual([
+      { clinicalMode: "ADULT", presetId: "lospor-adults-v5", previousPresetId: "lospor-adults-v4" },
+      { clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v6", previousPresetId: "lospor-pediatrics-v4" },
+    ])
+    expect(db.state.selections.every(row => row.selectedById === null)).toBe(true)
   })
 
   it("fails closed when stored v5 content drifts", async () => {
@@ -628,24 +631,43 @@ describe("bundled clinical baseline provisioner", () => {
     expect(db.writes).toEqual([])
   })
 
-  it.each(["lospor-pediatrics-v5", "lospor-pediatrics-v2", "hospital-own-set"])("installs v6 beside %s when a person chose that, and leaves their choice", async presetId => {
+  it.each(["lospor-pediatrics-v5", "lospor-pediatrics-v2", "hospital-own-set"])("switches to v6 over %s a person chose before it came; going back afterwards stays", async presetId => {
     const db = await applianceOnV5()
     const selection = db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")!
     const chosenAt = new Date("2026-12-01T09:00:00.000Z")
     Object.assign(selection, { presetId, selectedById: "admin-user", selectedByTechnicalPrincipalId: null, selectedAt: chosenAt, updatedAt: chosenAt })
-    const chosen = structuredClone(selection)
-    const result = await provisionBundledClinicalBaselines(db as never)
+    const upgradedAt = new Date("2027-01-05T08:00:00.000Z")
+    const result = await provisionBundledClinicalBaselines(db as never, { installedAt: upgradedAt })
     expect([result.v5.outcome, result.v6.outcome]).toEqual(["verified", "installed"])
     expect(result.v6.baselines.map(item => item.selected)).toEqual([false])
     expect(db.state.presets.find(row => row.id === "lospor-pediatrics-v6")).toMatchObject({ status: "PUBLISHED" })
-    expect(db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")).toEqual(chosen)
-    // The next update finds it in place, also once the person has picked the new set.
+    expect(result.switched).toEqual([{ clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v6", previousPresetId: presetId }])
+    expect(db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")).toMatchObject({
+      presetId: "lospor-pediatrics-v6", selectedById: null, selectedByTechnicalPrincipalId: "lospor-release:10.18.0", selectedAt: upgradedAt,
+    })
+    expect(db.state.audits.at(-1)).toMatchObject({ userId: "lospor:update", action: "CLINICAL_RULESET_SELECT", entityId: "lospor-pediatrics-v6" })
+    // The next update changes nothing: not after the switch, and not once an administrator went back, or picked v6 again.
+    db.writes.length = 0
+    expect((await provisionBundledClinicalBaselines(db as never)).switched).toEqual([])
+    expect(db.writes).toEqual([])
     for (const picked of [presetId, "lospor-pediatrics-v6"]) {
-      db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")!.presetId = picked
+      Object.assign(db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")!, {
+        presetId: picked, selectedById: "admin-user", selectedByTechnicalPrincipalId: null, selectedAt: new Date("2027-01-06T08:00:00.000Z"),
+      })
       db.writes.length = 0
       expect((await provisionBundledClinicalBaselines(db as never)).v6.outcome).toBe("verified")
       expect(db.writes).toEqual([])
     }
+  })
+
+  it("switches where an earlier update had installed v6 beside a person's older choice and left it off", async () => {
+    const db = await applianceOnV5()
+    const chosen = { presetId: "lospor-pediatrics-v5", selectedById: "admin-user", selectedByTechnicalPrincipalId: null, selectedAt: new Date("2026-12-01T09:00:00.000Z") }
+    await provisionBundledClinicalBaselines(db as never, { installedAt: new Date("2026-12-26T08:00:00.000Z") })
+    Object.assign(db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")!, chosen)
+    const result = await provisionBundledClinicalBaselines(db as never, { installedAt: new Date("2027-01-05T08:00:00.000Z") })
+    expect(result.v6.outcome).toBe("verified")
+    expect(result.switched).toEqual([{ clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v6", previousPresetId: "lospor-pediatrics-v5" }])
   })
 
   it("fails closed when stored v6 content drifts", async () => {

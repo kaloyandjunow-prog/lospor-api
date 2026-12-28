@@ -65,7 +65,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         return NextResponse.json({ error: "CASE_CANCELLED", code: "CASE_CANCELLED" }, { status: 409 })
       }
       if (caseRecord.status === "COMPLETE") {
-        return NextResponse.json({ error: "Case is already finalised" }, { status: 409 })
+        return NextResponse.json({ error: "Case is already finalised", code: "CASE_ALREADY_FINALISED" }, { status: 409 })
       }
       const pediatricBlock = pediatricMutationResponse(req, caseRecord.clinicalMode)
       if (pediatricBlock) return pediatricBlock

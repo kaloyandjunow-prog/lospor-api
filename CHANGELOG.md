@@ -1,5 +1,21 @@
 # Changelog - LOSPOR API
 
+## [10.19.2] - 2026-12-28
+
+Released with Core 10.19.2, Web 10.19.2 and PWA 10.19.2.
+
+### Changed
+
+- **A new guidance set is switched on when it is installed**, also where a person had chosen the one before. An
+  administrator can go back; that choice is kept until a newer set comes.
+
+### Fixed
+
+- **Vital signs filled in automatically no longer replace measured ones** when the automatic entry arrives after them.
+- A value filled in automatically after a measured one was entered elsewhere is left out quietly; "Not saved" stood in red
+  over a row that was saved.
+- Ending a case that is already ended answers with a code the apps understand (`CASE_ALREADY_FINALISED`).
+
 ## [10.19.1] - 2026-12-28
 
 Released with Core 10.19.1, Web 10.19.1 and PWA 10.19.1. No migration.

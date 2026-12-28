@@ -355,6 +355,13 @@ export function madeAtFrom(header: string | null, now = new Date()): Date {
 }
 
 /**
+ * A vital row an app filled in by itself (10.19.2). When a later change to that row exists, the copy is simply not needed:
+ * the answer is "nothing added", never a refusal. With a case open on two screens both fill the same five minutes, and
+ * the second showed "Not saved" in red over a row that was saved.
+ */
+export const isAutomaticVital = (event: { type?: unknown; autoFilled?: unknown }): boolean => event.type === "vital" && event.autoFilled === true
+
+/**
  * True when the event's latest change -- an edit or its deletion -- was made
  * after `madeAt` (9.13.0). The last change made wins across devices: an
  * older edit arriving late is refused instead of undoing a newer one, and an

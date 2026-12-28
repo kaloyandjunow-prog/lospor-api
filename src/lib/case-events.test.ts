@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import {
+import { isAutomaticVital,
   CASE_EVENT_SCHEMA_VERSION,
   cascadeDeleteIds,
   timelineIssuesFor,
@@ -427,5 +427,13 @@ describe("an entry before the case start (10.9.0)", () => {
 
   it("checks nothing about the start while the case has none", () => {
     expect(timelineIssuesFor([], [drug("a", "2026-11-29T10:00:00.000Z")], new Date("2026-11-29T21:00:00.000Z"), null)).toEqual([])
+  })
+})
+
+describe("a vital sign filled in automatically (10.19.2)", () => {
+  it("is told from a measured one and from other events", () => {
+    expect(isAutomaticVital({ type: "vital", autoFilled: true })).toBe(true)
+    expect(isAutomaticVital({ type: "vital" })).toBe(false)
+    expect(isAutomaticVital({ type: "drug", autoFilled: true })).toBe(false)
   })
 })

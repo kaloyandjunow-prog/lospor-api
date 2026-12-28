@@ -4,7 +4,7 @@ import { z } from "zod"
 import { canWriteCaseWithOwnerFallback } from "@/lib/access-control"
 import { refuseChangedAllergyAck } from "@/lib/nurse-access"
 import { logAudit } from "@/lib/audit"
-import { addEvent, deleteEvent, rebuildProjection, reserveIntraopRevision, type LogEvent, activeCaseLog, cascadeDeleteIds, laterChangeMade, madeAtFrom, timelineIssuesFor, sameContent } from "@/lib/case-events"
+import { addEvent, deleteEvent, isAutomaticVital, rebuildProjection, reserveIntraopRevision, type LogEvent, activeCaseLog, cascadeDeleteIds, laterChangeMade, madeAtFrom, timelineIssuesFor, sameContent } from "@/lib/case-events"
 import { supersededRefusal as superseded, timelineRefusal } from "@/lib/timeline-refusal"
 import { checkEventPII, piiErrorBody } from "@/lib/clinical-pii"
 import { corsHeaders } from "@/lib/cors"
@@ -146,7 +146,7 @@ export async function PUT(
       }
 
       // The last change made wins, not the last to arrive (9.13.0).
-      if (await laterChangeMade(tx, id, eventId, madeAt)) return superseded()
+      if (await laterChangeMade(tx, id, eventId, madeAt)) return isAutomaticVital(event) ? { changed: false, fresh: existingIntraop } : superseded()
 
       // The Core timeline rules on the log this edit would produce, checked
       // before the revision is reserved so a refusal changes nothing (1.4.9).

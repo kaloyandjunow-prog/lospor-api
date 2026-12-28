@@ -5,7 +5,7 @@ import { clinicalEventSource } from "@/lib/event-provenance"
 import { prisma } from "@/lib/prisma"
 import { checkEventPII, piiErrorBody, type ClinicalPiiIssue } from "@/lib/clinical-pii"
 import { logAudit } from "@/lib/audit"
-import { activeCaseLog, addEvent, laterChangeMade, madeAtFrom, rebuildProjection, reserveIntraopRevision, sameContent, timelineIssuesFor, type LogEvent } from "@/lib/case-events"
+import { activeCaseLog, addEvent, isAutomaticVital, laterChangeMade, madeAtFrom, rebuildProjection, reserveIntraopRevision, sameContent, timelineIssuesFor, type LogEvent } from "@/lib/case-events"
 import { supersededRefusal, timelineRefusal } from "@/lib/timeline-refusal"
 import { canWriteCaseWithOwnerFallback } from "@/lib/access-control"
 import { resolveDrugExposureConcepts, syncCaseRelationalLockedSafe } from "@/lib/relational-sync"
@@ -176,7 +176,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       // would be undone, an edit overwritten by the older version (9.13.0).
       // The last change made wins for adds as for edits and deletions.
       const madeAt = madeAtFrom(req.headers.get("x-lospor-made-at"))
-      if (await laterChangeMade(tx, id, String(event.id), madeAt)) return supersededRefusal()
+      if (await laterChangeMade(tx, id, String(event.id), madeAt)) {
+        return isAutomaticVital(event) ? { added: false, intraop: existingIntraop } : supersededRefusal()
+      }
 
       const current = await activeCaseLog(tx, id)
       // A lost response must be safe to replay even when the section revision
