@@ -128,6 +128,36 @@ export const LOSPOR_CONCEPTS: readonly LosporConcept[] = Object.freeze([
   c(2000000077, "LOSPOR:DRUG_TIME_APPROXIMATE", "Drug given at an approximate time, within a cardiac arrest"),
   // 10.14.0: an adult's nil-by-mouth assignment, as the children's.
   c(2000000078, "LOSPOR:ADULT_NPO_HOURS", "Adult preoperative fasting time"),
+  // 10.19.0: preoperative questions no vocabulary asks: "this or that" questions, thresholds and plans.
+  c(2000000079, "LOSPOR:RCRI_CREATININE", "Preoperative creatinine above 2 mg/dL (RCRI factor)"),
+  c(2000000080, "LOSPOR:APFEL_PONV_HISTORY", "History of postoperative nausea and vomiting or motion sickness (Apfel factor)"),
+  c(2000000081, "LOSPOR:APFEL_POSTOP_OPIOIDS", "Postoperative opioids planned (Apfel factor)"),
+  c(2000000082, "LOSPOR:STOPBANG_NECK", "Neck circumference over 40 cm (STOP-Bang factor)"),
+  c(2000000083, "LOSPOR:POVOC_SURGERY_30_MIN", "Surgery expected to last at least 30 minutes (POVOC factor)"),
+  c(2000000084, "LOSPOR:POVOC_HISTORY", "Patient or family history of postoperative vomiting (POVOC factor)"),
+  c(2000000085, "LOSPOR:PEDIATRIC_NPO_ASSIGNMENT", "Pediatric nil-by-mouth assignment"),
+  c(2000000086, "LOSPOR:PREOP_A1_RECENT_INFECTION", "Recent fever, cold or respiratory infection"),
+  c(2000000087, "LOSPOR:PREOP_A1_RECENT_INFECTION_TWO_WEEKS", "Fever, cold or respiratory infection in the past two weeks"),
+  c(2000000088, "LOSPOR:PREOP_A2_CAN_CLIMB_TWO_FLIGHTS", "Able to climb two flights of stairs without stopping"),
+  c(2000000089, "LOSPOR:PREOP_A6_POST_ANAESTHESIA_CONFUSION", "History of confusion or memory problems after anesthesia"),
+  c(2000000090, "LOSPOR:PREOP_A8_ABNORMAL_BLEEDING", "History of abnormal bleeding, personal or family"),
+  c(2000000091, "LOSPOR:PREOP_A8_FAMILY_BLEEDING", "Family history of abnormal bleeding"),
+  c(2000000092, "LOSPOR:PREOP_A9_TRANSFUSION_HISTORY", "History of blood transfusion or transfusion reaction"),
+  c(2000000093, "LOSPOR:PREOP_A9_BLOOD_ANTIBODIES", "Known blood antibodies or difficult crossmatch"),
+  c(2000000094, "LOSPOR:PREOP_A11_DYSPHAGIA_ASPIRATION", "History of dysphagia or aspiration"),
+  c(2000000095, "LOSPOR:PREOP_A12_PACEMAKER_ICD", "Pacemaker or implantable cardioverter-defibrillator present"),
+  c(2000000096, "LOSPOR:PREOP_A13_GESTATIONAL_AGE_KNOWN", "Gestational age of current pregnancy known"),
+  c(2000000097, "LOSPOR:PREOP_A14_CONTINUE_BREASTFEEDING", "Intends to continue breastfeeding after anesthesia"),
+  c(2000000098, "LOSPOR:PREOP_A16_GUPTA_PROCEDURE_TYPE", "Procedure type for the Gupta cardiac risk"),
+  c(2000000099, "LOSPOR:PREOP_P1_PREMATURITY_NICU", "History of prematurity or neonatal intensive care"),
+  c(2000000100, "LOSPOR:PREOP_P1_GESTATIONAL_AGE_KNOWN", "Gestational age at birth known"),
+  c(2000000101, "LOSPOR:PREOP_P2_HOME_OXYGEN_NIV", "Home oxygen or non-invasive ventilation"),
+  c(2000000102, "LOSPOR:PREOP_P3_FEEDING_SWALLOWING", "Feeding or swallowing difficulty"),
+  c(2000000103, "LOSPOR:PREOP_P4_SLEEP_DISORDERED_BREATHING", "Sleep-disordered breathing"),
+  c(2000000104, "LOSPOR:PREOP_P10_FAMILY_CHILD_UNEXPLAINED_DEATH", "Death of a child in the family from an unknown cause"),
+  // 10.19.0: the rate of an infusion or a fluid as it was changed during the case.
+  c(2000000105, "LOSPOR:INFUSION_RATE", "Infusion dose rate after a change"),
+  c(2000000106, "LOSPOR:FLUID_RATE_ML_PER_HOUR", "Intravenous fluid rate"),
 ])
 
 const BY_CODE = new Map(LOSPOR_CONCEPTS.filter(row => !row.retired).map(row => [row.code, row.conceptId]))

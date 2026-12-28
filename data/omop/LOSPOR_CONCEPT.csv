@@ -77,3 +77,31 @@ concept_id	concept_name	domain_id	vocabulary_id	concept_class_id	standard_concep
 2000000076	Defibrillation energy delivered	Measurement	LOSPOR	Clinical Observation	S	LOSPOR:DEFIBRILLATION_ENERGY_J	20261115	20991231	
 2000000077	Drug given at an approximate time, within a cardiac arrest	Observation	LOSPOR	Clinical Observation	S	LOSPOR:DRUG_TIME_APPROXIMATE	20261115	20991231	
 2000000078	Adult preoperative fasting time	Observation	LOSPOR	Clinical Observation	S	LOSPOR:ADULT_NPO_HOURS	20261115	20991231	
+2000000079	Preoperative creatinine above 2 mg/dL (RCRI factor)	Observation	LOSPOR	Clinical Observation	S	LOSPOR:RCRI_CREATININE	20261115	20991231	
+2000000080	History of postoperative nausea and vomiting or motion sickness (Apfel factor)	Observation	LOSPOR	Clinical Observation	S	LOSPOR:APFEL_PONV_HISTORY	20261115	20991231	
+2000000081	Postoperative opioids planned (Apfel factor)	Observation	LOSPOR	Clinical Observation	S	LOSPOR:APFEL_POSTOP_OPIOIDS	20261115	20991231	
+2000000082	Neck circumference over 40 cm (STOP-Bang factor)	Observation	LOSPOR	Clinical Observation	S	LOSPOR:STOPBANG_NECK	20261115	20991231	
+2000000083	Surgery expected to last at least 30 minutes (POVOC factor)	Observation	LOSPOR	Clinical Observation	S	LOSPOR:POVOC_SURGERY_30_MIN	20261115	20991231	
+2000000084	Patient or family history of postoperative vomiting (POVOC factor)	Observation	LOSPOR	Clinical Observation	S	LOSPOR:POVOC_HISTORY	20261115	20991231	
+2000000085	Pediatric nil-by-mouth assignment	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PEDIATRIC_NPO_ASSIGNMENT	20261115	20991231	
+2000000086	Recent fever, cold or respiratory infection	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A1_RECENT_INFECTION	20261115	20991231	
+2000000087	Fever, cold or respiratory infection in the past two weeks	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A1_RECENT_INFECTION_TWO_WEEKS	20261115	20991231	
+2000000088	Able to climb two flights of stairs without stopping	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A2_CAN_CLIMB_TWO_FLIGHTS	20261115	20991231	
+2000000089	History of confusion or memory problems after anesthesia	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A6_POST_ANAESTHESIA_CONFUSION	20261115	20991231	
+2000000090	History of abnormal bleeding, personal or family	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A8_ABNORMAL_BLEEDING	20261115	20991231	
+2000000091	Family history of abnormal bleeding	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A8_FAMILY_BLEEDING	20261115	20991231	
+2000000092	History of blood transfusion or transfusion reaction	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A9_TRANSFUSION_HISTORY	20261115	20991231	
+2000000093	Known blood antibodies or difficult crossmatch	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A9_BLOOD_ANTIBODIES	20261115	20991231	
+2000000094	History of dysphagia or aspiration	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A11_DYSPHAGIA_ASPIRATION	20261115	20991231	
+2000000095	Pacemaker or implantable cardioverter-defibrillator present	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A12_PACEMAKER_ICD	20261115	20991231	
+2000000096	Gestational age of current pregnancy known	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A13_GESTATIONAL_AGE_KNOWN	20261115	20991231	
+2000000097	Intends to continue breastfeeding after anesthesia	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A14_CONTINUE_BREASTFEEDING	20261115	20991231	
+2000000098	Procedure type for the Gupta cardiac risk	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_A16_GUPTA_PROCEDURE_TYPE	20261115	20991231	
+2000000099	History of prematurity or neonatal intensive care	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_P1_PREMATURITY_NICU	20261115	20991231	
+2000000100	Gestational age at birth known	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_P1_GESTATIONAL_AGE_KNOWN	20261115	20991231	
+2000000101	Home oxygen or non-invasive ventilation	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_P2_HOME_OXYGEN_NIV	20261115	20991231	
+2000000102	Feeding or swallowing difficulty	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_P3_FEEDING_SWALLOWING	20261115	20991231	
+2000000103	Sleep-disordered breathing	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_P4_SLEEP_DISORDERED_BREATHING	20261115	20991231	
+2000000104	Death of a child in the family from an unknown cause	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_P10_FAMILY_CHILD_UNEXPLAINED_DEATH	20261115	20991231	
+2000000105	Infusion dose rate after a change	Observation	LOSPOR	Clinical Observation	S	LOSPOR:INFUSION_RATE	20261115	20991231	
+2000000106	Intravenous fluid rate	Observation	LOSPOR	Clinical Observation	S	LOSPOR:FLUID_RATE_ML_PER_HOUR	20261115	20991231	

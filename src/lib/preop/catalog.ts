@@ -10,7 +10,7 @@
 import { GUPTA_FUNCTIONAL_STATUS, GUPTA_PROCEDURE_TYPES } from "@lospor/core/gupta"
 
 /** The catalogue ships with, and is versioned as, the Hospital release. */
-export const PREOP_CATALOG_VERSION = "1.6.2"
+export const PREOP_CATALOG_VERSION = "1.6.3"
 export const YES_CONCEPT_ID = 4188539
 export const NO_CONCEPT_ID = 4188540
 export const A3_WEIGHT_LOSS_CONCEPT_ID = 40491502
@@ -232,8 +232,8 @@ const pediatric = [
  *
  * The answer is the value (Yes 4188539 / No 4188540); the concept is the
  * clinical fact the question asks about. 0 means no standard concept says what
- * the question says -- the answer still exports, under its LOSPOR source value,
- * and no concept is invented. Every non-zero id was checked as a standard
+ * the question says -- the answer then leaves under LOSPOR's own concept for it
+ * (omop-mapper/lospor-vocabulary.ts, 10.19.0), never under a nearby one. Every non-zero id was checked as a standard
  * concept against the local Athena bundle (athena-20260913).
  *
  * Baseline source values are the ones the exporter already used, so a query
@@ -260,7 +260,7 @@ const OMOP: Record<string, readonly [number, string]> = {
   BASE_APFEL_POSTOP_OPIOIDS: [0, "LOSPOR:APFEL_POSTOP_OPIOIDS"], // a plan, not a finding
   BASE_STOPBANG_SNORING: [4248728, "LOSPOR:STOPBANG_SNORING"], // Snoring
   BASE_STOPBANG_TIRED: [42872394, "LOSPOR:STOPBANG_TIRED"], // Daytime somnolence
-  BASE_STOPBANG_OBSERVED: [0, "LOSPOR:STOPBANG_OBSERVED_APNOEA"],
+  BASE_STOPBANG_OBSERVED: [4094144, "LOSPOR:STOPBANG_OBSERVED_APNOEA"], // Stops breathing
   BASE_STOPBANG_BP: [316866, "LOSPOR:STOPBANG_BP"], // Hypertensive disorder
   BASE_STOPBANG_NECK: [0, "LOSPOR:STOPBANG_NECK"], // a > 40 cm threshold
   BASE_SURGERY_URGENCY: [0, "LOSPOR:SURGERY_URGENCY"], // exported on the planned procedure (4093606 / 4013731)
@@ -272,10 +272,10 @@ const OMOP: Record<string, readonly [number, string]> = {
   BASE_PEDIATRIC_FASTING: [0, "LOSPOR:PEDIATRIC_NPO_ASSIGNMENT"], // an instruction, not a reported fasting status (3031632)
   A1_RECENT_INFECTION: [0, "LOSPOR:PREOP_A1_RECENT_INFECTION"], // broader than 4181583 URI
   A1_RECENT_INFECTION_TWO_WEEKS: [0, "LOSPOR:PREOP_A1_RECENT_INFECTION_TWO_WEEKS"],
-  A2_REDUCED_EXERCISE_TOLERANCE: [0, "LOSPOR:PREOP_A2_REDUCED_EXERCISE_TOLERANCE"], // 4086848 does not imply reduced
+  A2_REDUCED_EXERCISE_TOLERANCE: [4147189, "LOSPOR:PREOP_A2_REDUCED_EXERCISE_TOLERANCE"], // Impaired exercise tolerance (4086848 does not imply reduced)
   A2_CAN_CLIMB_TWO_FLIGHTS: [0, "LOSPOR:PREOP_A2_CAN_CLIMB_TWO_FLIGHTS"], // 4013698 has inverted polarity
   A3_UNINTENTIONAL_WEIGHT_LOSS: [40491502, "LOSPOR:PREOP_A3_UNINTENTIONAL_WEIGHT_LOSS"], // Unintentional weight loss (condition)
-  A4_ADL_DEPENDENCE: [0, "LOSPOR:PREOP_A4_ADL_DEPENDENCE"],
+  A4_ADL_DEPENDENCE: [36713755, "LOSPOR:PREOP_A4_ADL_DEPENDENCE"], // Functionally dependent
   A4_ADL_WASHING: [4109856, "LOSPOR:PREOP_A4_ADL_WASHING"], // Difficulty washing self
   A4_ADL_DRESSING: [4110925, "LOSPOR:PREOP_A4_ADL_DRESSING"], // Difficulty dressing
   A4_ADL_WALKING: [36714126, "LOSPOR:PREOP_A4_ADL_WALKING"], // Difficulty walking
@@ -283,26 +283,26 @@ const OMOP: Record<string, readonly [number, string]> = {
   A5_FALLS_LAST_12_MONTHS: [436583, "LOSPOR:PREOP_A5_FALLS_LAST_12_MONTHS"], // Fall
   A5_FALL_INJURY_MEDICAL_ATTENTION: [1761875, "LOSPOR:PREOP_A5_FALL_INJURY_MEDICAL_ATTENTION"], // History of fall related injury (LOINC question)
   A6_POST_ANAESTHESIA_CONFUSION: [0, "LOSPOR:PREOP_A6_POST_ANAESTHESIA_CONFUSION"], // confusion *or* memory problems; 4224115 covers confusion only
-  A7_VTE_HISTORY: [0, "LOSPOR:PREOP_A7_VTE_HISTORY"], // no standard SNOMED VTE concept
+  A7_VTE_HISTORY: [4327889, "LOSPOR:PREOP_A7_VTE_HISTORY"], // Thromboembolism of vein (SNOMED's name for venous thromboembolic disease)
   A7_DVT: [4133004, "LOSPOR:PREOP_A7_DVT"], // Deep venous thrombosis
   A7_PE: [440417, "LOSPOR:PREOP_A7_PE"], // Pulmonary embolism
   A8_ABNORMAL_BLEEDING: [0, "LOSPOR:PREOP_A8_ABNORMAL_BLEEDING"],
-  A8_BLEEDING_AFTER_PROCEDURE: [0, "LOSPOR:PREOP_A8_BLEEDING_AFTER_PROCEDURE"],
+  A8_BLEEDING_AFTER_PROCEDURE: [4002836, "LOSPOR:PREOP_A8_BLEEDING_AFTER_PROCEDURE"], // Postoperative hemorrhage
   A8_FAMILY_BLEEDING: [0, "LOSPOR:PREOP_A8_FAMILY_BLEEDING"],
   A9_TRANSFUSION_HISTORY: [0, "LOSPOR:PREOP_A9_TRANSFUSION_HISTORY"], // transfusion *or* reaction: the follow-ups carry the concepts
   A9_PREVIOUS_TRANSFUSION: [4024656, "LOSPOR:PREOP_A9_PREVIOUS_TRANSFUSION"], // Transfusion of blood product
   A9_TRANSFUSION_REACTION: [440603, "LOSPOR:PREOP_A9_TRANSFUSION_REACTION"], // Blood transfusion reaction
   A9_BLOOD_ANTIBODIES: [0, "LOSPOR:PREOP_A9_BLOOD_ANTIBODIES"],
   A11_DYSPHAGIA_ASPIRATION: [0, "LOSPOR:PREOP_A11_DYSPHAGIA_ASPIRATION"], // dysphagia *or* aspiration: a yes does not assert dysphagia
-  A11_SOLID_FOOD: [0, "LOSPOR:PREOP_A11_SOLID_FOOD"],
-  A11_LIQUIDS: [0, "LOSPOR:PREOP_A11_LIQUIDS"],
-  A11_PREVIOUS_ASPIRATION: [0, "LOSPOR:PREOP_A11_PREVIOUS_ASPIRATION"],
+  A11_SOLID_FOOD: [4012070, "LOSPOR:PREOP_A11_SOLID_FOOD"], // Difficulty swallowing solids
+  A11_LIQUIDS: [4012071, "LOSPOR:PREOP_A11_LIQUIDS"], // Difficulty swallowing fluid
+  A11_PREVIOUS_ASPIRATION: [4239038, "LOSPOR:PREOP_A11_PREVIOUS_ASPIRATION"], // Pulmonary aspiration
   A12_PACEMAKER_ICD: [0, "LOSPOR:PREOP_A12_PACEMAKER_ICD"], // pacemaker *or* ICD; each concept covers one
   A13_PREGNANCY: [42528957, "LOSPOR:PREOP_A13_PREGNANCY"], // Pregnancy status (LOINC question)
   A13_GESTATIONAL_AGE_KNOWN: [0, "LOSPOR:PREOP_A13_GESTATIONAL_AGE_KNOWN"],
   A14_BREASTFEEDING: [40766616, "LOSPOR:PREOP_A14_BREASTFEEDING"], // Breastfeeding status (LOINC question)
   A14_CONTINUE_BREASTFEEDING: [0, "LOSPOR:PREOP_A14_CONTINUE_BREASTFEEDING"],
-  A15_FUNCTIONAL_STATUS: [0, "LOSPOR:PREOP_A15_FUNCTIONAL_STATUS"], // NSQIP three-level status; no standard concept
+  A15_FUNCTIONAL_STATUS: [40757653, "LOSPOR:PREOP_A15_FUNCTIONAL_STATUS"], // Functional status (LOINC question); of the three answers only "independent" has a concept
   A16_GUPTA_PROCEDURE_TYPE: [0, "LOSPOR:PREOP_A16_GUPTA_PROCEDURE_TYPE"], // a model category, not a procedure
   P1_PREMATURITY_NICU: [0, "LOSPOR:PREOP_P1_PREMATURITY_NICU"], // prematurity *or* NICU: the follow-ups carry the concepts
   P1_BORN_BEFORE_37_WEEKS: [36675035, "LOSPOR:PREOP_P1_BORN_BEFORE_37_WEEKS"], // Prematurity of infant
@@ -311,13 +311,13 @@ const OMOP: Record<string, readonly [number, string]> = {
   P2_HOME_OXYGEN_NIV: [0, "LOSPOR:PREOP_P2_HOME_OXYGEN_NIV"], // oxygen *or* non-invasive ventilation
   P3_FEEDING_SWALLOWING: [0, "LOSPOR:PREOP_P3_FEEDING_SWALLOWING"], // feeding *or* swallowing: the follow-ups carry the concepts
   P3_CHOKING_FEEDING: [4096712, "LOSPOR:PREOP_P3_CHOKING_FEEDING"], // Choking
-  P3_ASPIRATION_FEEDING: [0, "LOSPOR:PREOP_P3_ASPIRATION_FEEDING"],
-  P3_FEEDING_TUBE: [0, "LOSPOR:PREOP_P3_FEEDING_TUBE"],
+  P3_ASPIRATION_FEEDING: [1447566, "LOSPOR:PREOP_P3_ASPIRATION_FEEDING"], // Aspiration of food
+  P3_FEEDING_TUBE: [4222605, "LOSPOR:PREOP_P3_FEEDING_TUBE"], // Tube feeding diet
   P4_SLEEP_DISORDERED_BREATHING: [0, "LOSPOR:PREOP_P4_SLEEP_DISORDERED_BREATHING"], // OSA 442588 is narrower
   P4_LOUD_SNORING: [4248728, "LOSPOR:PREOP_P4_LOUD_SNORING"], // Snoring
-  P4_OBSERVED_PAUSES: [0, "LOSPOR:PREOP_P4_OBSERVED_PAUSES"],
+  P4_OBSERVED_PAUSES: [40767214, "LOSPOR:PREOP_P4_OBSERVED_PAUSES"], // Have you ever seen your child stop breathing during the night (LOINC question)
   P8_DIFFICULT_VENOUS_ACCESS: [4115246, "LOSPOR:PREOP_P8_DIFFICULT_VENOUS_ACCESS"], // Difficult venous access
-  P9_RECENT_VACCINATION: [0, "LOSPOR:PREOP_P9_RECENT_VACCINATION"], // "History of Immunization" names the topic, not the 2-week window
+  P9_RECENT_VACCINATION: [1617197, "LOSPOR:PREOP_P9_RECENT_VACCINATION"], // Vaccinated in last 14 days (LOINC)
   S1_PREVIOUS_ICU_ADMISSION: [4138933, "LOSPOR:PREOP_S1_PREVIOUS_ICU_ADMISSION"], // Admission to intensive care unit (as P1_NICU_ADMISSION)
   S2_ALCOHOL_USE: [4074035, "LOSPOR:PREOP_S2_ALCOHOL_USE"], // Current drinker
   S2_ALCOHOL_HEAVY: [4336673, "LOSPOR:PREOP_S2_ALCOHOL_HEAVY"], // Heavy drinker
@@ -369,7 +369,10 @@ function withMapping(items: Omit<PreopCatalogQuestion, "formSection">[]): PreopC
     const options = item.stableKey === "BASE_SURGERY_RISK"
       // High versus low risk is the yes/no of "at increased risk".
       ? item.options.map(option => ({ ...option, omopConceptId: option.key === "HIGH" ? YES_CONCEPT_ID : NO_CONCEPT_ID, omopVocabulary: "SNOMED" }))
-      : item.options
+      : item.stableKey === "A15_FUNCTIONAL_STATUS"
+        // 37397657, Functionally independent. SNOMED does not tell partial from total dependence.
+        ? item.options.map(option => option.key === "INDEPENDENT" ? { ...option, omopConceptId: 37397657, omopVocabulary: "SNOMED" } : option)
+        : item.options
     return {
       ...item,
       options,

@@ -167,13 +167,14 @@ export function mapPostopToOmop(
   // Each value is its own fact rather than an answer to one reusable
   // question -- "Discharge to ward" and "Admission to intensive care
   // unit" are different SNOMED concepts with no shared question concept
-  // between them, unlike a yes/no field. PACU has no concept in this
-  // vocabulary: the nearest match, "Post Anesthesia Care Unit" (45880582),
-  // is a Meas Value/Answer concept, not a fact that belongs in
-  // observation_concept_id, and nothing else names remaining in recovery
-  // as an event.
+  // between them, unlike a yes/no field. Staying in recovery is 4302267,
+  // Postanesthesia care, not "Post Anesthesia Care Unit" (45880582), which is
+  // an answer rather than a fact. DECEASED is 4306655, Death; the DEATH table
+  // holds the death itself.
   const dispositionConcept = postop.disposition === "WARD" ? 4142136
     : postop.disposition === "ICU" ? 4138933
+    : postop.disposition === "PACU" ? 4302267
+    : postop.disposition === "DECEASED" ? 4306655
     : 0
   ctx.sourceObservation("LOSPOR:DISPOSITION", postop.disposition, postDate, null, dispositionConcept)
 }

@@ -45,9 +45,8 @@ export const AIRWAY_ACTS: Record<string, string | null> = {
  * instrumented -- but they are still devices that were in the patient, so
  * unlike the act map this one has no nulls to skip.
  *
- * SURGICAL_AIRWAY has no device concept: the vocabulary names the
- * cricothyroidotomy procedure and the cannula used for it separately, and
- * which was used is not recorded, so it stays 0 rather than guessing.
+ * SURGICAL_AIRWAY is 4231005, Cricothyroidotomy tube (10.19.0): the device that
+ * goes with the cricothyroidotomy its act is coded as (AIRWAY_ACT_CONCEPTS).
  */
 export const AIRWAY_DEVICE_CONCEPTS: Record<string, number> = {
   FACE_MASK:          4126216,
@@ -58,7 +57,7 @@ export const AIRWAY_DEVICE_CONCEPTS: Record<string, number> = {
   NASAL_ETT:          4097216,
   DOUBLE_LUMEN_TUBE:  4161796,
   ENDOBRONCHIAL_TUBE: 4161796,
-  SURGICAL_AIRWAY:    0,
+  SURGICAL_AIRWAY:    4231005,
 }
 
 /** Laryngoscopy and intubation aids, for DEVICE_EXPOSURE. */
@@ -67,13 +66,39 @@ export const AIRWAY_TOOL_CONCEPTS: Record<string, number> = {
   DIRECT_LARY: 4106016,
   FOB:         4220610,
   BOUGIE:      4094381,
-  // STYLET, AWAKE, RETROGRADE and SUPRAGLOTTIC have no device concept: the
-  // last three are techniques rather than instruments, and a stylet is not
-  // separately named. They stay source values.
-  STYLET:      0,
-  AWAKE:       0,
-  RETROGRADE:  0,
-  SUPRAGLOTTIC: 0,
+  STYLET:      4141132,
+}
+
+/**
+ * How the airway was secured, for PROCEDURE_OCCURRENCE (10.19.0). The form lists
+ * these beside the instruments, but each is a way of intubating, not a device:
+ * they used to leave as DEVICE_EXPOSURE rows at concept 0.
+ *
+ * The row says how, beside the row that says a tube was placed
+ * (AIRWAY_MANAGEMENT:), so it carries its own source value, AIRWAY_TECHNIQUE:,
+ * and an intubation count must use only the first.
+ */
+export const AIRWAY_TECHNIQUE_CONCEPTS: Record<string, number> = {
+  AWAKE:        4119642, // Awake intubation
+  RETROGRADE:   4287921, // Retrograde intubation
+  SUPRAGLOTTIC: 4303945, // Tracheal intubation through a laryngeal mask airway ("supraglottic as conduit")
+}
+
+/**
+ * Catalogue drugs whose ATC code cannot name them (10.19.0), by their catalogue
+ * name. Hypertonic saline shares B05BB01 with every other saline; sodium
+ * citrate's only ATC code is an irrigation solution. Insulin as a premedication
+ * stays uncoded: the entry does not say which insulin.
+ */
+export const NAMED_DRUG_CONCEPTS: Record<string, number> = {
+  // sodium chloride 30 MG/ML, the same drug the fluid table gives saline 3%.
+  "Sodium chloride hypertonic (3%)": 42482740,
+  "Sodium citrate": 977968,
+}
+
+/** The concept of a drug named above; undefined for every other name. */
+export function namedDrugConcept(name: string | null | undefined): number | undefined {
+  return name && Object.hasOwn(NAMED_DRUG_CONCEPTS, name) ? NAMED_DRUG_CONCEPTS[name] : undefined
 }
 
 // ─── What anaesthetic was given ──────────────────────────────────────────────

@@ -15,6 +15,11 @@ Released with Core 10.19.0, Web 10.19.0 and PWA 10.19.0. No migration.
 
 - **Five blood tests reach the OMOP export with their code**: absolute neutrophils, lymphocytes, monocytes and eosinophils, and
   prothrombin activity (Quick). So do protamine and urapidil.
+- **What still left the export without a code has one**: hypertonic saline 3% and sodium citrate, a stylet, a surgical airway
+  tube, awake and retrograde intubation and intubation through a supraglottic device, a stay in recovery, and every
+  preoperative question (13 more with a standard concept, the rest with LOSPOR's own). Insulin as a premedication stays
+  uncoded, as the entry does not say which insulin.
+- **Each change of an infusion's or a fluid's rate is exported**, at its time. Only the starting rate was. Data dictionary 4.16.0.
 
 ### Changed
 

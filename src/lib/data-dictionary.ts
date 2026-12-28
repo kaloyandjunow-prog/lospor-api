@@ -14,6 +14,13 @@
 // not in the drug list can also be typed as written, where the hospital
 // allows it: concept 0, and its name cleaned like a note.
 //
+// 4.16.0 (10.19.0) codes what still left at concept 0: a stylet and a surgical
+// airway tube as devices, awake, retrograde and supraglottic-guided intubation
+// as procedures, a stay in recovery and a death as dispositions, hypertonic
+// saline and sodium citrate. Every preoperative question now has a concept: a
+// standard one where one says the same, else LOSPOR's own (2000000079 to
+// 2000000104). Each change of an infusion's or a fluid's rate is exported.
+//
 // 4.9.0 exports a plan as a plan. The planned operation is an observation
 // (Planned procedure, 4226140) with its urgency as qualifier_concept_id, and
 // a procedure_occurrence only once the timeline shows the operation started.
@@ -105,7 +112,7 @@
 // 4.0.0 renamed every source value to NAMESPACE:CODE and added height and
 // weight, which were documented but never exported. Nothing had been exported
 // under 3.x, so no dataset needs migrating.
-export const DICTIONARY_VERSION = "4.15.0"
+export const DICTIONARY_VERSION = "4.16.0"
 
 export interface DictionaryEntry {
   name: string
@@ -1286,12 +1293,22 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
     name: "airwayTools",
     exportName: "device_exposure.device_concept_id (AIRWAY_TOOL:<tool>)",
     // 4.12.0: the tool leaves once, as its device_exposure row. The concept-0 observation that repeated it is gone.
-    meaning: "Instruments and techniques used to secure the airway. One row per tool.",
+    meaning: "Instruments used to secure the airway. One row per tool. The techniques recorded in the same list leave as procedures (AIRWAY_TECHNIQUE:, 4.16.0).",
     type: "string",
-    allowedValues: "VIDEO_LARY | DIRECT_LARY | FOB | BOUGIE | STYLET | AWAKE | RETROGRADE | SUPRAGLOTTIC",
+    allowedValues: "VIDEO_LARY | DIRECT_LARY | FOB | BOUGIE | STYLET",
     missingnessRule: "No row = no tool recorded",
     sourceTable: "IntraoperativeRecord", sourceColumn: "airwayTools",
     versionIntroduced: "3.8.0",
+  },
+  {
+    name: "airwayTechniques",
+    exportName: "procedure_occurrence.procedure_concept_id (AIRWAY_TECHNIQUE:<technique>)",
+    meaning: "How the trachea was intubated, where the way of doing it was recorded: AWAKE 4119642 (Awake intubation), RETROGRADE 4287921 (Retrograde intubation), SUPRAGLOTTIC 4303945 (Tracheal intubation through a laryngeal mask airway). The placement itself is its own row (AIRWAY_MANAGEMENT:), so an intubation count uses only that one.",
+    type: "string",
+    allowedValues: "AWAKE | RETROGRADE | SUPRAGLOTTIC",
+    missingnessRule: "No row = none recorded",
+    sourceTable: "IntraoperativeRecord", sourceColumn: "airwayTools",
+    versionIntroduced: "4.16.0",
   },
   {
     name: "fob",
@@ -1861,6 +1878,25 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
     missingnessRule: "NULL = syringe step skipped, or legacy event",
     sourceTable: "CaseEvent", sourceColumn: "metadataJson",
     versionIntroduced: "4.7.0",
+  },
+  {
+    name: "event.infusionRateChange",
+    exportName: "observation.value_as_number (LOSPOR:INFUSION_RATE)",
+    meaning: "The dose rate an infusion was changed to, at the moment of the change: value_as_string is the drug, unit_source_value the rate's unit. The rate it started at is the drug_exposure row's dose_value. A target-controlled infusion has no such row: its targets are LOSPOR:TCI_TARGET.",
+    type: "float",
+    missingnessRule: "No row = the rate was never changed",
+    sourceTable: "CaseEvent", sourceColumn: "rate",
+    versionIntroduced: "4.16.0",
+  },
+  {
+    name: "event.fluidRate",
+    exportName: "observation.value_as_number (LOSPOR:FLUID_RATE_ML_PER_HOUR)",
+    meaning: "The rate a fluid ran at, from its start and from each change, at that moment: value_as_string is the fluid. The volume given is the drug_exposure row's dose_value.",
+    unit: "mL/h",
+    type: "float",
+    missingnessRule: "No row = the fluid was charted by volume, not by rate",
+    sourceTable: "CaseEvent", sourceColumn: "rate",
+    versionIntroduced: "4.16.0",
   },
   {
     name: "event.concentrationUnit",
@@ -3351,13 +3387,11 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
       + "unit). Each is its own fact rather than an answer to one shared "
       + "question concept -- the two are different SNOMED concepts with "
       + "nothing standard linking them the way Yes/No links an answer to a "
-      + "question. PACU has no concept in this vocabulary: the nearest match, "
-      + "'Post Anesthesia Care Unit' (45880582), is a Meas Value/Answer "
-      + "concept rather than a fact that belongs in observation_concept_id, "
-      + "and nothing else names remaining in recovery as an event, so it stays "
-      + "at 0.",
+      + "question. PACU codes to 4302267 (Postanesthesia care): the patient stays "
+      + "in recovery. DECEASED codes to 4306655 (Death); the death itself is in "
+      + "the DEATH table.",
     type: "enum",
-    allowedValues: "'WARD'|'PACU'|'ICU'",
+    allowedValues: "'WARD'|'PACU'|'ICU'|'DECEASED'",
     missingnessRule: "NULL = not recorded",
     sourceTable: "PostoperativeRecord", sourceColumn: "disposition",
     versionIntroduced: "3.0.0",
