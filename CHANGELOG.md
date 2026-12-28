@@ -12,6 +12,9 @@ Released with Core 10.19.2, Web 10.19.2 and PWA 10.19.2.
 ### Fixed
 
 - **Vital signs filled in automatically no longer replace measured ones** when the automatic entry arrives after them.
+- A value filled in automatically after a measured one was entered elsewhere is left out quietly; "Not saved" stood in red
+  over a row that was saved.
+- Ending a case that is already ended answers with a code the apps understand (`CASE_ALREADY_FINALISED`).
 
 ## [10.19.1] - 2026-12-28
 

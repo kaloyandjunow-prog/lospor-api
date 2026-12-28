@@ -12,6 +12,7 @@ import {
   addEvent,
   cascadeDeleteIds,
   deleteEvent,
+  isAutomaticVital,
   laterChangeMade,
   madeAtFrom,
   rebuildProjection,
@@ -179,7 +180,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       // rebase helper.
       let virtualIntraop = (existingIntraop as unknown as Record<string, unknown> | null) ?? {}
       const eventsToWrite: LogEvent[] = []
+      // An automatic row that a later change has overtaken is left out; the rest of the request is saved.
+      const overtaken = new Set<string>()
       for (const raw of [...updates, ...adds]) {
+        if (isAutomaticVital(raw) && await laterChangeMade(tx, id, String(raw.id), madeAt)) overtaken.add(String(raw.id))
+      }
+      for (const raw of [...updates, ...adds].filter(item => !overtaken.has(String(item.id)))) {
         // Of an edited reading only what the edit changed is taken; the rest stays as another screen left it.
         let candidate = applyChangedVitals(current.find(item => item.id === raw.id), raw as unknown as LogEvent)
         // An update cannot put or change an allergy acknowledgement for a nurse either.
@@ -210,7 +216,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       }
       const deletedEvents = current.filter(event => typeof event.id === "string" && removeIds.has(event.id))
       const changedIds = new Set([
-        ...[...updates, ...adds].map(event => String(event.id)),
+        ...[...updates, ...adds].map(event => String(event.id)).filter(eventId => !overtaken.has(eventId)),
         ...eventsToWrite.map(event => String(event.id)),
       ])
       for (const logicalId of [...removeIds, ...changedIds]) {
