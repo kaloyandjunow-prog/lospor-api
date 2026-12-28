@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 import { mapCasesToOmop } from "@/lib/omop-mapper"
 import { losporConceptId } from "@/lib/omop-mapper/lospor-vocabulary"
 import { BUNDLED_PREOP_QUESTIONS } from "@/lib/preop/catalog"
+import labDrugOmop from "@/data/lab-drug-omop.json"
+import { parsePremedicationEntries } from "@lospor/core/premedication"
 
 /** 10.19.0: what still left the export at concept 0, and rates changed during the case. */
 
@@ -63,6 +65,14 @@ describe("drugs their ATC code cannot name", () => {
     expect(conceptOf("PREMED:Sodium citrate")).toBe(977968)
     expect(conceptOf("PREMED:Insulin")).toBe(0)
     expect(conceptOf("PREMED_ORDER:Sodium citrate 30 mL PO")).toBe(977968)
+  })
+})
+
+describe("insulin as a premedication (10.19.1)", () => {
+  it("has a code that leads to insulin, regular, human", () => {
+    const [entry] = parsePremedicationEntries("Regular insulin / Actrapid 8 units SC", "MORNING")
+    expect(entry).toMatchObject({ atcCode: "A10AB01", dose: 8, unit: "units", route: "SC" })
+    expect((labDrugOmop.atc as Record<string, number[]>)[entry.atcCode!]).toEqual([1596977])
   })
 })
 
