@@ -498,9 +498,9 @@ function prismaErrorCode(error: unknown): string {
 const UPDATE_ACTOR = "lospor:update"
 
 /**
- * A new set is switched on by the update that brings it, whoever chose the one before it (clinical owner, 2026-12-28).
- * An administrator may go back to another set afterwards: a choice made after the newest set was installed stays, until
- * a release brings a newer one.
+ * Every update switches each age group to the newest set, whoever chose the one in use and whenever (clinical owner,
+ * 2026-12-28). An administrator may go back to another set afterwards; that choice holds until the next update. Only
+ * install and update run this, never a restart.
  */
 async function selectNewestSets(
   tx: Prisma.TransactionClient,
@@ -516,7 +516,7 @@ async function selectNewestSets(
     const [selection] = await tx.platformClinicalPresetSelection.findMany({ where: { clinicalMode: { in: [clinicalMode] } } })
     const [preset] = await tx.clinicalPreset.findMany({ where: { id: presetId } })
     if (!selection || selection.presetId === presetId) continue
-    if (!preset?.publishedAt || !preset.publishedByTechnicalPrincipalId || selection.selectedAt >= preset.publishedAt) continue
+    if (!preset?.publishedAt || !preset.publishedByTechnicalPrincipalId) continue
     const previousPresetId = selection.presetId
     await tx.platformClinicalPresetSelection.update({
       where: { clinicalMode },

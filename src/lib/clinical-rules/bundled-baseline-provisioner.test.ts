@@ -631,7 +631,7 @@ describe("bundled clinical baseline provisioner", () => {
     expect(db.writes).toEqual([])
   })
 
-  it.each(["lospor-pediatrics-v5", "lospor-pediatrics-v2", "hospital-own-set"])("switches to v6 over %s a person chose before it came; going back afterwards stays", async presetId => {
+  it.each(["lospor-pediatrics-v5", "lospor-pediatrics-v2", "hospital-own-set"])("switches to v6 over %s a person chose, and again at the next update when an administrator went back", async presetId => {
     const db = await applianceOnV5()
     const selection = db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")!
     const chosenAt = new Date("2026-12-01T09:00:00.000Z")
@@ -646,18 +646,22 @@ describe("bundled clinical baseline provisioner", () => {
       presetId: "lospor-pediatrics-v6", selectedById: null, selectedByTechnicalPrincipalId: "lospor-release:10.18.0", selectedAt: upgradedAt,
     })
     expect(db.state.audits.at(-1)).toMatchObject({ userId: "lospor:update", action: "CLINICAL_RULESET_SELECT", entityId: "lospor-pediatrics-v6" })
-    // The next update changes nothing: not after the switch, and not once an administrator went back, or picked v6 again.
+    // The next update writes nothing where the newest set is in use already, whoever picked it.
     db.writes.length = 0
     expect((await provisionBundledClinicalBaselines(db as never)).switched).toEqual([])
     expect(db.writes).toEqual([])
-    for (const picked of [presetId, "lospor-pediatrics-v6"]) {
-      Object.assign(db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")!, {
-        presetId: picked, selectedById: "admin-user", selectedByTechnicalPrincipalId: null, selectedAt: new Date("2027-01-06T08:00:00.000Z"),
-      })
-      db.writes.length = 0
-      expect((await provisionBundledClinicalBaselines(db as never)).v6.outcome).toBe("verified")
-      expect(db.writes).toEqual([])
-    }
+    const pick = (picked: string) => Object.assign(db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")!, {
+      presetId: picked, selectedById: "admin-user", selectedByTechnicalPrincipalId: null, selectedAt: new Date("2027-01-06T08:00:00.000Z"),
+    })
+    pick("lospor-pediatrics-v6")
+    expect((await provisionBundledClinicalBaselines(db as never)).switched).toEqual([])
+    expect(db.writes).toEqual([])
+    // An administrator who went back after v6 came keeps that choice only until the next update.
+    pick(presetId)
+    const nextUpdate = new Date("2027-02-01T08:00:00.000Z")
+    expect((await provisionBundledClinicalBaselines(db as never, { installedAt: nextUpdate })).switched)
+      .toEqual([{ clinicalMode: "PEDIATRIC", presetId: "lospor-pediatrics-v6", previousPresetId: presetId }])
+    expect(db.state.selections.find(row => row.clinicalMode === "PEDIATRIC")).toMatchObject({ presetId: "lospor-pediatrics-v6", selectedById: null, selectedAt: nextUpdate })
   })
 
   it("switches where an earlier update had installed v6 beside a person's older choice and left it off", async () => {
