@@ -1,5 +1,14 @@
 # Changelog - LOSPOR API
 
+## [10.19.1] - 2026-12-28
+
+Released with Core 10.19.1, Web 10.19.1 and PWA 10.19.1. No migration.
+
+### Changed
+
+- **Insulin given or ordered as a premedication reaches the OMOP export with its code**: the entry is now "Regular insulin /
+  Actrapid" (A10AB01). One saved as "Insulin" stays uncoded, as it does not say which insulin.
+
 ## [10.19.0] - 2026-12-28
 
 Released with Core 10.19.0, Web 10.19.0 and PWA 10.19.0. No migration.
