@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [10.22.0] - 2026-12-30
+
+Released with Core 10.22.0, Web 10.22.0 and PWA 10.22.0. No migration.
+
 ### Fixed
 
 - **An allergy to a food, pollen or stings is no longer exported as an allergy to a drug.** It is an Allergic disposition with the
