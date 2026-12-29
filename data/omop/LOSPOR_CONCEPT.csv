@@ -105,3 +105,4 @@ concept_id	concept_name	domain_id	vocabulary_id	concept_class_id	standard_concep
 2000000104	Death of a child in the family from an unknown cause	Observation	LOSPOR	Clinical Observation	S	LOSPOR:PREOP_P10_FAMILY_CHILD_UNEXPLAINED_DEATH	20261115	20991231	
 2000000105	Infusion dose rate after a change	Observation	LOSPOR	Clinical Observation	S	LOSPOR:INFUSION_RATE	20261115	20991231	
 2000000106	Intravenous fluid rate	Observation	LOSPOR	Clinical Observation	S	LOSPOR:FLUID_RATE_ML_PER_HOUR	20261115	20991231	
+2000000107	Neuromuscular blocking agents	Observation	LOSPOR	Clinical Observation	S	LOSPOR:DRUG_ALLERGY=MUSCLE_RELAXANTS	20261115	20991231	

@@ -22,7 +22,7 @@
  */
 
 export const LOSPOR_VOCABULARY_ID = "LOSPOR"
-export const LOSPOR_VOCABULARY_VERSION = "2026-11-15"
+export const LOSPOR_VOCABULARY_VERSION = "2026-12-30"
 
 export type LosporConcept = {
   conceptId: number
@@ -158,6 +158,8 @@ export const LOSPOR_CONCEPTS: readonly LosporConcept[] = Object.freeze([
   // 10.19.0: the rate of an infusion or a fluid as it was changed during the case.
   c(2000000105, "LOSPOR:INFUSION_RATE", "Infusion dose rate after a change"),
   c(2000000106, "LOSPOR:FLUID_RATE_ML_PER_HOUR", "Intravenous fluid rate"),
+  // 10.22.0: the answer of an allergy to the class; no vocabulary has a standard concept for it.
+  c(2000000107, "LOSPOR:DRUG_ALLERGY=MUSCLE_RELAXANTS", "Neuromuscular blocking agents"),
 ])
 
 const BY_CODE = new Map(LOSPOR_CONCEPTS.filter(row => !row.retired).map(row => [row.code, row.conceptId]))

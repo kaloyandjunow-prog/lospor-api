@@ -14,6 +14,14 @@
 // not in the drug list can also be typed as written, where the hospital
 // allows it: concept 0, and its name cleaned like a note.
 //
+// 4.17.0 (10.22.0) codes allergies as what they are. Every named allergy left as
+// Allergy to drug (439224), eggs and pollen included, and a common allergen
+// had no concept for the substance. Now the finding is Allergic disposition
+// (43530807) for what is not a medicine, under its own source value
+// LOSPOR:ALLERGY; the substance is the answer; and a drug group ("penicillins")
+// is the SNOMED allergy to it. Cases saved earlier are coded the same way.
+// 2000000107 is new. A query on LOSPOR:DRUG_ALLERGY no longer finds foods.
+//
 // 4.16.0 (10.19.0) codes what still left at concept 0: a stylet and a surgical
 // airway tube as devices, awake, retrograde and supraglottic-guided intubation
 // as procedures, a stay in recovery and a death as dispositions, hypertonic
@@ -112,7 +120,7 @@
 // 4.0.0 renamed every source value to NAMESPACE:CODE and added height and
 // weight, which were documented but never exported. Nothing had been exported
 // under 3.x, so no dataset needs migrating.
-export const DICTIONARY_VERSION = "4.16.0"
+export const DICTIONARY_VERSION = "4.17.0"
 
 export interface DictionaryEntry {
   name: string
@@ -1016,9 +1024,34 @@ export const DATA_DICTIONARY: DictionaryEntry[] = [
     versionIntroduced: "3.8.0",
   },
   {
+    name: "drugAllergy",
+    exportName: "observation.value_as_concept_id (LOSPOR:DRUG_ALLERGY)",
+    meaning: "One allergy to a medicine or a group of medicines. observation_concept_id is 439224 (Allergy to drug) with the substance as the answer, "
+      + "or the SNOMED allergy to the group itself (penicillins 4240903, cephalosporins 4165000, NSAIDs 4163066, local anaesthetics 4165659, opioids 761878) "
+      + "with no answer. Muscle relaxants have no standard concept and answer with LOSPOR's 2000000107. value_as_string keeps what was recorded: "
+      + "ATC:<code> - <name>, LOSPOR_ALLERGEN:<code> - <name>, or MEDICATION:<name> for one typed by hand, which answers 0.",
+    type: "concept_id",
+    missingnessRule: "No row = no allergy to a medicine was named. It is not a denial: see LOSPOR:ALLERGY_PRESENT for a recorded No.",
+    sourceTable: "Medication", sourceColumn: "standardConceptId",
+    versionIntroduced: "4.17.0",
+  },
+  {
+    name: "otherAllergy",
+    exportName: "observation.value_as_concept_id (LOSPOR:ALLERGY)",
+    meaning: "One allergy to something that is not a medicine, or that was typed by hand and cannot be placed: 43530807 (Allergic disposition) with the substance "
+      + "as the answer, 0 where it is unknown; metals are 607782 (Allergy to metal and/or metal compound) with no answer. Entries naming more than one thing take "
+      + "the nearest concept: wheat and gluten as Wheat, banana, avocado or kiwi as Fruit, honey and bee products as Honey, house dust and mites as Dust mite "
+      + "protein. value_as_string keeps the exact entry: LOSPOR_ALLERGEN:<code> - <name>. Latex can also be answered in its own question (LOSPOR:LATEX_ALLERGY); "
+      + "count patients, not rows.",
+    type: "concept_id",
+    missingnessRule: "No row = no such allergy was named. It is not a denial: see LOSPOR:ALLERGY_PRESENT for a recorded No.",
+    sourceTable: "Medication", sourceColumn: "standardConceptId",
+    versionIntroduced: "4.17.0",
+  },
+  {
     name: "allergyDetails",
     exportName: "observation.value_as_string (LOSPOR:ALLERGY_DETAILS)",
-    meaning: "Free-text allergy detail, carrying allergens never resolved to a drug. Substances that were resolved also appear as LOSPOR:DRUG_ALLERGY observations. Redacted for PII before export.",
+    meaning: "Free-text allergy detail, carrying allergens never resolved to a drug. Each allergy also has a row of its own, LOSPOR:DRUG_ALLERGY or LOSPOR:ALLERGY. Redacted for PII before export.",
     type: "string",
     missingnessRule: "No row = the question was not asked, or the value was not recorded",
     sourceTable: "PreoperativeAssessment", sourceColumn: "allergyDetails",

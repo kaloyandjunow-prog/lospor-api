@@ -3,6 +3,7 @@ import type { CaseRow } from "../types"
 import { numOrNull, isoDate, isoInstant } from "../date-helpers"
 import { doseUnitOf, routeConceptFor } from "../concepts"
 import { nextId } from "../ids"
+import { ALLERGEN_VOCABULARY, allergyConcepts } from "../allergens"
 import { UNDETERMINED_PROCEDURE } from "@lospor/core/procedure-codes"
 import { CANCELLATION_REASONS } from "@lospor/core/case-cancellation"
 
@@ -202,15 +203,18 @@ export function mapPlannedProcedureAndMedicationsToOmop(
     // substance, because "no allergy recorded" and "allergy lost on export"
     // must not look identical to a researcher.
     if (med.kind === "ALLERGY") {
+      const allergy = allergyConcepts(med)
       ctx.sourceObservation(
-        "LOSPOR:DRUG_ALLERGY",
-        ctx.sourceValue("MEDICATION", med.sourceVocabulary, med.sourceCode, med.nameRaw),
+        allergy.source,
+        allergy.code
+          ? ctx.sourceValue("MEDICATION", ALLERGEN_VOCABULARY, allergy.code, med.nameRaw)
+          : ctx.sourceValue("MEDICATION", med.sourceVocabulary, med.sourceCode, med.nameRaw),
         isoDate(c.createdAt),
         null,
-        // 439224, Allergy to drug (SNOMED, Observation domain); the drug itself
-        // as the value where it maps (2.9.0), the OHDSI convention for an allergy.
-        439224,
-        med.standardConceptId ?? 0,
+        // The finding, and the substance as the value where it maps (2.9.0),
+        // the OHDSI convention for an allergy.
+        allergy.finding,
+        allergy.substance,
       )
       continue
     }

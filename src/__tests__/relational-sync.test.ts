@@ -356,9 +356,11 @@ describe("syncCaseRelational", () => {
         expect.objectContaining({
           kind: "ALLERGY",
           nameRaw: "Penicillin",
-          sourceVocabulary: "LOSPOR_DRUG_RAW",
-          sourceCode: "Penicillin",
-          mappingStatus: "SOURCE_ONLY",
+          // Typed, and read as the group (10.22.0).
+          sourceVocabulary: "LOSPOR_ALLERGEN",
+          sourceCode: "PENICILLINS",
+          standardConceptId: 4240903,
+          mappingStatus: "MANUALLY_CURATED",
           // No source on this allergy item in the fixture — must be null,
           // never defaulted to the sync-audit "relational-sync" value.
           clinicalSource: null,

@@ -3,6 +3,7 @@ import { vocabularyForSystem } from "@lospor/core/code-systems"
 import { isExactProcedure, procedureGroupOf, PROCEDURE_GROUP_SYSTEM } from "@lospor/core/procedure-codes"
 import { parsePremedicationEntries, type PremedicationPhase } from "@lospor/core/premedication"
 import { namedDrugConcept } from "@/lib/omop-mapper/concepts"
+import { ALLERGEN_CONCEPTS, ALLERGEN_VOCABULARY, allergenOf } from "@/lib/omop-mapper/allergens"
 import { getLabSeverity, parseLabValue } from "@lospor/core/labs"
 import type { Prisma, PrismaClient } from "@/generated/prisma/client"
 import { normalizeAtcCode } from "@/lib/atc"
@@ -499,6 +500,12 @@ export function medicationConcept(
   return { ...mapped, standardConceptIds: [] }
 }
 
+/** A common allergen's own code beside its name, the same in either language, and the concept it stands for. */
+function allergenConcept(code: string): ConceptInfo & { standardConceptIds: number[] } {
+  const { finding, substance } = ALLERGEN_CONCEPTS[code]
+  return { sourceVocabulary: ALLERGEN_VOCABULARY, sourceCode: code, standardConceptId: substance || finding, mappingStatus: "MANUALLY_CURATED", standardConceptIds: [] }
+}
+
 function medicationRows(preopId: string, caseId: string, json: unknown, kind: "CURRENT" | "ALLERGY", concepts: Map<string, ConceptInfo>) {
   return arr(json)
     .filter((m: JsonItem) => m && (m.label || m.name || m.inn))
@@ -506,11 +513,13 @@ function medicationRows(preopId: string, caseId: string, json: unknown, kind: "C
       const rawAtc = str(m.atc ?? m.atcCode)
       const atc = normalizeAtcCode(rawAtc)
       const inn = str(m.inn)
-      const mapped = medicationConcept(concepts, atc, inn, str(m.label ?? m.name))
+      const nameRaw = String(m.label ?? m.name ?? m.inn ?? "")
+      const allergen = kind === "ALLERGY" ? allergenOf({ nameRaw, inn, atcCode: rawAtc }) : undefined
+      const mapped = allergen ? allergenConcept(allergen.code) : medicationConcept(concepts, atc, inn, str(m.label ?? m.name))
       return {
         preopId, caseId,
         kind,
-        nameRaw:   String(m.label ?? m.name ?? m.inn ?? ""),
+        nameRaw,
         inn,
         atcCode:   atc ?? rawAtc,
         dose:      str(m.dose),
