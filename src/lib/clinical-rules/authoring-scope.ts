@@ -68,6 +68,7 @@ type LooseProfile = {
     weightBasis?: string
     doseCalc?: LooseDoseCalc
     maxCalc?: { perKg: number; basis?: string }
+    cautionAbove?: number
   }>
 } | null | undefined
 
@@ -458,6 +459,16 @@ export function scopeGuardIssues(input: {
       issues.push({
         field: `routeModes.${route}.maxCalc`,
         message: `The ${route} maximum by weight cannot go above the platform maximum of ${baseMaxCalc.perKg} per kg. It may be lowered.`,
+      })
+    }
+
+    // The warning above the usual volume may come sooner, never later or not at all.
+    const baseCaution = profileOf(baseline)?.routeModes?.[route]?.cautionAbove
+    const nextCaution = profileOf(next)?.routeModes?.[route]?.cautionAbove
+    if (baseCaution != null && (nextCaution == null || nextCaution > baseCaution)) {
+      issues.push({
+        field: `routeModes.${route}.cautionAbove`,
+        message: `The ${route} warning cannot be removed or start above the platform value of ${baseCaution}. It may start lower.`,
       })
     }
 

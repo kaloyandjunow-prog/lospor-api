@@ -9,6 +9,8 @@
 
 ### Added
 
+- **Adult rule set v6** (`lospor-adults-v6`), installed beside the others and selected at the update, as every newest set. An
+  institution's own set may start the new warning above the usual volume lower, not higher.
 - **Every common allergen and drug group has an OMOP concept**, the same in Bulgarian and English, and its own code beside the name in
   the database. Cases saved earlier are exported with the codes too. LOSPOR concept 2000000107 for neuromuscular blocking agents.
 
