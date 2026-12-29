@@ -1,5 +1,13 @@
 # Changelog - LOSPOR API
 
+## [10.21.0] - 2026-12-29
+
+Released with Core 10.21.0, Web 10.21.0 and PWA 10.21.0. No migration and no change to the interface.
+
+### Changed
+
+- Core 10.21.0.
+
 ## [10.20.0] - 2026-12-28
 
 Released with Core 10.20.0, Web 10.20.0 and PWA 10.20.0. No migration.
