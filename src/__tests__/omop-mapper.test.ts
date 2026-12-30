@@ -480,6 +480,15 @@ describe("allergies are not drug administrations", () => {
     expect(bundle.drug_exposure.some(row => /Penicillin/.test(String(row.drug_source_value)))).toBe(false)
   })
 
+  it("exports a food as an allergy to that food, not to a drug, also from a case saved before it had a code", () => {
+    const c = completeCase() as never as { preop: { medications: unknown[] } }
+    c.preop.medications = [{ kind: "ALLERGY", nameRaw: "Ядки", inn: null, atcCode: null, sourceVocabulary: "LOSPOR_DRUG_RAW", sourceCode: "Ядки", standardConceptId: null, mappingStatus: "SOURCE_ONLY", ordinal: 0 }]
+    const bundle = mapCasesToOmop([c as never], options as never)
+    expect(bundle.observation.filter(row => /ALLERGY$/.test(String(row.observation_source_value)) && /Ядки/.test(String(row.value_as_string)))).toMatchObject([{
+      observation_source_value: "LOSPOR:ALLERGY", observation_concept_id: 43530807, value_as_concept_id: 36713251, value_as_string: "LOSPOR_ALLERGEN:TREE_NUTS - Ядки",
+    }])
+  })
+
   it("still records the allergy somewhere, rather than dropping it", () => {
     // Silence would be its own defect: "no allergy recorded" and "allergy lost
     // in export" must not look the same to a researcher.

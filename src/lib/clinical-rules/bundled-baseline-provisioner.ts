@@ -51,6 +51,16 @@ import {
   provisionBundledBaselineV6InTransaction,
   type BundledBaselineV6ProvisionResult,
 } from "./bundled-baseline-v6-provisioner"
+import {
+  assertExactBundledBaselineAdultV6Artifacts,
+  computeBundledBaselineAdultV6Artifacts,
+  type BundledBaselineAdultV6Artifact,
+} from "./bundled-baseline-adult-v6"
+import {
+  isBundledAdultV6Selection,
+  provisionBundledBaselineAdultV6InTransaction,
+  type BundledBaselineAdultV6ProvisionResult,
+} from "./bundled-baseline-adult-v6-provisioner"
 
 const AUDIT_ACTION = "CLINICAL_BUNDLED_BASELINE_PROVISION" satisfies AuditActionCode
 const PUBLICATION_REASON = "Exact immutable canonical baseline bundled with LOSPOR 1.2.0"
@@ -108,6 +118,8 @@ export type BundledBaselineProvisionResult = {
   v5: BundledBaselineV5ProvisionResult
   /** The paediatric v6 baseline of LOSPOR 10.18.0, installed beside those or verified. */
   v6: BundledBaselineV6ProvisionResult
+  /** The adult v6 baseline of LOSPOR 10.22.0, installed beside those or verified. */
+  adultV6: BundledBaselineAdultV6ProvisionResult
   /** Age groups moved to their newest set from an older choice, a person's included. */
   switched: ReleaseSetSwitch[]
 }
@@ -121,6 +133,7 @@ function result(
   v4: BundledBaselineV4ProvisionResult,
   v5: BundledBaselineV5ProvisionResult,
   v6: BundledBaselineV6ProvisionResult,
+  adultV6: BundledBaselineAdultV6ProvisionResult,
   switched: ReleaseSetSwitch[],
 ): BundledBaselineProvisionResult {
   return {
@@ -129,6 +142,7 @@ function result(
     v4,
     v5,
     v6,
+    adultV6,
     outcome,
     releaseVersion: LOSPOR_BUNDLED_BASELINE_RELEASE.releaseVersion,
     technicalPrincipalId: LOSPOR_BUNDLED_BASELINE_RELEASE.technicalPrincipal.id,
@@ -222,6 +236,7 @@ function verifyCompleteState(
   v4Artifacts: readonly BundledBaselineV4Artifact[],
   v5Artifacts: readonly BundledBaselineV5Artifact[],
   v6Artifacts: readonly BundledBaselineV6Artifact[],
+  adultV6Artifacts: readonly BundledBaselineAdultV6Artifact[],
 ): void {
   // A later release moves this release's own selection on (9.15.0 to v3,
   // 10.2.0 from there to v4, 10.7.0 to v5, 10.18.0 to paediatric v6); each verifies the selection it made.
@@ -230,6 +245,7 @@ function verifyCompleteState(
     || isBundledV4Selection(selection, v4Artifacts)
     || isBundledV5Selection(selection, v5Artifacts)
     || isBundledV6Selection(selection, v6Artifacts)
+    || isBundledAdultV6Selection(selection, adultV6Artifacts)
   // A set that a person chose is no conflict, whichever it is (10.18.0 refused here, and paediatric v6 never reached the
   // list). The releases after this one are installed beside it, and selectNewestSets decides whether it stays.
   const chosenByPerson = (selection: { selectedById: string | null; selectedByTechnicalPrincipalId: string | null }) =>
@@ -505,7 +521,7 @@ const UPDATE_ACTOR = "lospor:update"
 async function selectNewestSets(
   tx: Prisma.TransactionClient,
   /** Oldest first; the last one of an age group is its newest. */
-  artifacts: ReadonlyArray<BundledBaselineV5Artifact | BundledBaselineV6Artifact>,
+  artifacts: ReadonlyArray<BundledBaselineV5Artifact | BundledBaselineV6Artifact | BundledBaselineAdultV6Artifact>,
   now: Date,
 ): Promise<ReleaseSetSwitch[]> {
   const switched: ReleaseSetSwitch[] = []
@@ -540,16 +556,17 @@ async function provisionInTransaction(
   v4Artifacts: readonly BundledBaselineV4Artifact[],
   v5Artifacts: readonly BundledBaselineV5Artifact[],
   v6Artifacts: readonly BundledBaselineV6Artifact[],
+  adultV6Artifacts: readonly BundledBaselineAdultV6Artifact[],
   installedAt: Date,
 ): Promise<BundledBaselineProvisionResult> {
   const inspection = await inspectState(tx, artifacts)
   let outcome: BundledBaselineProvisionResult["outcome"] = "verified"
   if (isPristine(inspection)) {
     await installPristineState(tx, artifacts, installedAt)
-    verifyCompleteState(await inspectState(tx, artifacts), artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts)
+    verifyCompleteState(await inspectState(tx, artifacts), artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts, adultV6Artifacts)
     outcome = "installed"
   } else {
-    verifyCompleteState(inspection, artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts)
+    verifyCompleteState(inspection, artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts, adultV6Artifacts)
   }
   // Then the later release, on top of the verified 1.2.0 state.
   const v3 = await provisionBundledBaselineV3InTransaction(tx, v3Artifacts, installedAt)
@@ -560,8 +577,10 @@ async function provisionInTransaction(
   const v5 = await provisionBundledBaselineV5InTransaction(tx, v5Artifacts, installedAt)
   // And paediatric v6, on top of the verified 10.7.0 state.
   const v6 = await provisionBundledBaselineV6InTransaction(tx, v6Artifacts, installedAt)
-  const switched = await selectNewestSets(tx, [...v5Artifacts, ...v6Artifacts], installedAt)
-  return result(outcome, artifacts, v3, v4, v5, v6, switched)
+  // And adult v6 (10.22.0).
+  const adultV6 = await provisionBundledBaselineAdultV6InTransaction(tx, adultV6Artifacts, installedAt)
+  const switched = await selectNewestSets(tx, [...v5Artifacts, ...v6Artifacts, ...adultV6Artifacts], installedAt)
+  return result(outcome, artifacts, v3, v4, v5, v6, adultV6, switched)
 }
 
 function releaseArtifacts() {
@@ -575,7 +594,9 @@ function releaseArtifacts() {
   assertExactBundledBaselineV5Artifacts(v5Artifacts)
   const v6Artifacts = computeBundledBaselineV6Artifacts(v5Artifacts)
   assertExactBundledBaselineV6Artifacts(v6Artifacts)
-  return { artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts }
+  const adultV6Artifacts = computeBundledBaselineAdultV6Artifacts(v5Artifacts)
+  assertExactBundledBaselineAdultV6Artifacts(adultV6Artifacts)
+  return { artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts, adultV6Artifacts }
 }
 
 /**
@@ -587,24 +608,24 @@ export async function provisionBundledClinicalBaselinesInSerializableTransaction
   tx: Prisma.TransactionClient,
   options: { installedAt?: Date } = {},
 ): Promise<BundledBaselineProvisionResult> {
-  const { artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts } = releaseArtifacts()
+  const { artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts, adultV6Artifacts } = releaseArtifacts()
   const installedAt = options.installedAt ?? new Date()
   if (!Number.isFinite(installedAt.getTime())) throw new Error("installedAt must be a valid instant")
-  return provisionInTransaction(tx, artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts, installedAt)
+  return provisionInTransaction(tx, artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts, adultV6Artifacts, installedAt)
 }
 
 export async function provisionBundledClinicalBaselines(
   db: PrismaClient | TransactionRunner,
   options: { installedAt?: Date } = {},
 ): Promise<BundledBaselineProvisionResult> {
-  const { artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts } = releaseArtifacts()
+  const { artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts, adultV6Artifacts } = releaseArtifacts()
   const installedAt = options.installedAt ?? new Date()
   if (!Number.isFinite(installedAt.getTime())) throw new Error("installedAt must be a valid instant")
 
   for (let attempt = 1; attempt <= MAX_SERIALIZABLE_ATTEMPTS; attempt += 1) {
     try {
       return await (db as TransactionRunner).$transaction(async tx => {
-        return provisionInTransaction(tx, artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts, installedAt)
+        return provisionInTransaction(tx, artifacts, v3Artifacts, v4Artifacts, v5Artifacts, v6Artifacts, adultV6Artifacts, installedAt)
       }, {
         isolationLevel: PrismaNamespace.TransactionIsolationLevel.Serializable,
         maxWait: 10_000,

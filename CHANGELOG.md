@@ -1,5 +1,23 @@
 # Changelog - LOSPOR API
 
+## [Unreleased]
+
+## [10.22.0] - 2026-12-30
+
+Released with Core 10.22.0, Web 10.22.0 and PWA 10.22.0. No migration.
+
+### Fixed
+
+- **An allergy to a food, pollen or stings is no longer exported as an allergy to a drug.** It is an Allergic disposition with the
+  substance as its answer, under `LOSPOR:ALLERGY`. Data dictionary 4.17.0.
+
+### Added
+
+- **Adult rule set v6** (`lospor-adults-v6`), installed beside the others and selected at the update, as every newest set. An
+  institution's own set may start the new warning above the usual volume lower, not higher.
+- **Every common allergen and drug group has an OMOP concept**, the same in Bulgarian and English, and its own code beside the name in
+  the database. Cases saved earlier are exported with the codes too. LOSPOR concept 2000000107 for neuromuscular blocking agents.
+
 ## [10.21.1] - 2026-12-29
 
 Released with Core 10.21.1, Web 10.21.1 and PWA 10.21.1. No migration and no change to the interface.

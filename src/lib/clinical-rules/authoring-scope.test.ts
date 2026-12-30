@@ -411,3 +411,18 @@ describe("scopeGuardIssues keeps a maximum by weight (paediatric v6)", () => {
     }
   })
 })
+
+describe("scopeGuardIssues keeps the warning above the usual volume (adult v6)", () => {
+  const withCaution = (cautionAbove?: number) => variant(draft => {
+    const route = (draft.profile as { routeModes: { IV: Record<string, unknown> } }).routeModes.IV
+    if (cautionAbove) route.cautionAbove = cautionAbove
+  })
+  const fields = (cautionAbove?: number) => scopeGuardIssues({ scope: "USER", next: withCaution(cautionAbove), baseline: withCaution(4) }).map(issue => issue.field)
+
+  it("may start lower, never later or not at all", () => {
+    expect(fields(4)).toEqual([])
+    expect(fields(3)).toEqual([])
+    expect(fields(5)).toContain("routeModes.IV.cautionAbove")
+    expect(fields()).toContain("routeModes.IV.cautionAbove")
+  })
+})
