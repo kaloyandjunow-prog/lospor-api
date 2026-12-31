@@ -11,7 +11,7 @@ describe("the default Mistral models", () => {
     for (const model of [DEFAULT_ADVISOR_MODEL, DEFAULT_VISION_MODEL]) {
       expect(RETIRED).not.toContain(model)
       expect(model).not.toMatch(/latest/)
-      expect(model).toMatch(/^[a-z]+-[a-z]+-(\d{4}|\d-\d)$/)
+      expect(model).toMatch(/^[a-z]+-[a-z0-9]+-(\d{4}|\d-\d)$/)
     }
   })
 })
