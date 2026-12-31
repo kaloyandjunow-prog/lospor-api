@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [10.23.0] - 2026-12-31
+
+Released with Web 10.23.0 and PWA 10.23.0. Core stays 10.22.0. No migration.
+
+### Changed
+
+- **Photos of lab reports and monitors are read with Ministral 14B by default**, in place of Mistral Large 3. On made-up lab reports it
+  was as accurate as Mistral Large 4 and steadier in time. Large 3 and the new Large 4 stay as choices; `MISTRAL_VISION_MODEL` in the
+  server's environment still decides when it is set.
+- **Reading a photo may take 60 seconds.** A long report ran out of time before and was lost.
+
 ## [10.22.0] - 2026-12-30
 
 Released with Core 10.22.0, Web 10.22.0 and PWA 10.22.0. No migration.
