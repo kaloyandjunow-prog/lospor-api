@@ -7,11 +7,11 @@ import { DEFAULT_ADVISOR_MODEL, DEFAULT_VISION_MODEL } from "./mistral-models"
 const RETIRED = ["open-mistral-7b", "pixtral-12b-2409"]
 
 describe("the default Mistral models", () => {
-  it("are dated identifiers, never a floating alias or a retired model", () => {
+  it("are pinned identifiers, never a floating alias or a retired model", () => {
     for (const model of [DEFAULT_ADVISOR_MODEL, DEFAULT_VISION_MODEL]) {
       expect(RETIRED).not.toContain(model)
       expect(model).not.toMatch(/latest/)
-      expect(model).toMatch(/^[a-z]+-[a-z]+-\d{4}$/)
+      expect(model).toMatch(/^[a-z]+-[a-z0-9]+-(\d{4}|\d-\d)$/)
     }
   })
 })
