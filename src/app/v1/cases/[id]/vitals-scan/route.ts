@@ -7,11 +7,12 @@ import { fetchMistralChatCompletions } from "@/lib/mistral"
 import { DEFAULT_VISION_MODEL } from "@/lib/mistral-models"
 import { prisma } from "@/lib/prisma"
 import { rateLimit } from "@/lib/rate-limit"
+import { mistralAnswerText, VISION_SCAN_TIMEOUT_MS, visionAnswerLimits } from "@/lib/mistral-vision"
 import { clinicalAiRefusal } from "@/lib/deployment-capabilities"
 import { bisFromScan, tofRatioFromScan } from "@lospor/core/monitor-scan"
 
 const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY ?? ""
-const MISTRAL_TIMEOUT_MS = Number(process.env.MISTRAL_TIMEOUT_MS ?? 45_000)
+const MISTRAL_TIMEOUT_MS = Number(process.env.MISTRAL_TIMEOUT_MS ?? VISION_SCAN_TIMEOUT_MS)
 
 const CORS = (req: NextRequest) => corsHeaders(req)
 
@@ -82,6 +83,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   // Without this a hung provider connection holds the request open
   // indefinitely; the other two AI routes have always had one.
+  const model = process.env.MISTRAL_VISION_MODEL ?? DEFAULT_VISION_MODEL
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), MISTRAL_TIMEOUT_MS)
   try {
@@ -91,7 +93,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       // change without a release. The default itself was also stale:
       // pixtral-12b-2409 was retired, so this failed the moment a key was
       // configured -- see src/lib/mistral-models.ts.
-      model: process.env.MISTRAL_VISION_MODEL ?? DEFAULT_VISION_MODEL,
+      model,
       messages: [
         {
           role: "user",
@@ -107,7 +109,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           ],
         },
       ],
-      max_tokens: 220,
+      ...visionAnswerLimits(model, 220),
       temperature: 0,
     }, { signal: controller.signal })
 
@@ -118,7 +120,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
 
     const json = await res.json()
-    const raw = json.choices?.[0]?.message?.content?.trim() ?? ""
+    const raw = mistralAnswerText(json.choices?.[0]?.message?.content).trim()
 
     // Extract JSON from response (Mistral sometimes wraps in markdown)
     const match = raw.match(/\{[\s\S]*\}/)

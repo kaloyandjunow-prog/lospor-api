@@ -26,6 +26,17 @@ describe("scanLabImage (10.4.1)", () => {
     expect(outcome.ok && outcome.results.map(row => row.test)).toEqual(["Haemoglobin (Hb)"])
   })
 
+  it("reads Large 4's answer, which comes in chunks with its reasoning first", async () => {
+    const rows = JSON.stringify({ results: [{ printedName: "Глюкоза", section: "", test: "Glucose", value: "4.4", unit: "mmol/L" }] })
+    fetchMistral.mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: [
+      { type: "thinking", thinking: [{ type: "text", text: "The first row is glucose." }] },
+      { type: "text", text: rows },
+    ] } }] }), { status: 200 }))
+    const outcome = await scanLabImage({ ...input, model: "mistral-large-4-0" })
+    expect(fetchMistral.mock.calls[0][1]).toMatchObject({ model: "mistral-large-4-0", reasoning_effort: "low" })
+    expect(outcome).toMatchObject({ ok: true, unreadable: false, results: [{ test: "Glucose", value: "4.4" }] })
+  })
+
   it("says an answer it cannot read is unreadable, without its content", async () => {
     fetchMistral.mockResolvedValue(answer("Here is the table"))
     expect(await scanLabImage(input)).toEqual({ ok: true, results: [], unreadable: true })

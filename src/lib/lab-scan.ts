@@ -1,5 +1,6 @@
 import { convertLabValue, isConfidentConversion } from "@lospor/core/lab-unit-conversion"
 import { fetchMistralChatCompletions } from "@/lib/mistral"
+import { mistralAnswerText, visionAnswerLimits } from "@/lib/mistral-vision"
 import { EMPTY_LAB_SCAN_LOCAL, labScanPrompt, labScanRows, type LabScanLocal } from "@/lib/lab-scan-prompt"
 
 /**
@@ -55,7 +56,7 @@ export async function scanLabImage(input: {
         ],
       }],
       temperature: 0.1,
-      max_tokens: 3000,
+      ...visionAnswerLimits(input.model, 3000),
       response_format: { type: "json_object" },
       stream: false,
     }, { signal: controller.signal })
@@ -72,7 +73,7 @@ export async function scanLabImage(input: {
 
   const content = (body as { choices?: { message?: { content?: unknown } }[] } | null)?.choices?.[0]?.message?.content
   try {
-    return { ok: true, results: scannedRows(typeof content === "string" ? content : "", local), unreadable: false }
+    return { ok: true, results: scannedRows(mistralAnswerText(content), local), unreadable: false }
   } catch {
     // Model output can contain clinical content: the caller reports only that it was unreadable.
     return { ok: true, results: [], unreadable: true }

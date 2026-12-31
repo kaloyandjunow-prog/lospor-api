@@ -7,6 +7,7 @@ import { canWriteCase } from "@/lib/access-control"
 import { DEFAULT_VISION_MODEL } from "@/lib/mistral-models"
 import { prisma } from "@/lib/prisma"
 import { rateLimit } from "@/lib/rate-limit"
+import { VISION_SCAN_TIMEOUT_MS } from "@/lib/mistral-vision"
 import { corsHeaders } from "@/lib/cors"
 import { clinicalAiRefusal } from "@/lib/deployment-capabilities"
 
@@ -14,7 +15,7 @@ const MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const
 const MAX_BYTES = 10_485_760 // 10 MB
 const MAX_BASE64_CHARS = Math.ceil(MAX_BYTES * 4 / 3)
 const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY ?? ""
-const MISTRAL_TIMEOUT_MS = Number(process.env.MISTRAL_TIMEOUT_MS ?? 45_000)
+const MISTRAL_TIMEOUT_MS = Number(process.env.MISTRAL_TIMEOUT_MS ?? VISION_SCAN_TIMEOUT_MS)
 
 // The scan itself -- prompt, answer, unit conversion -- lives in @/lib/lab-scan
 // (10.4.1), shared with the appliance's Status test scan. Conversion is driven

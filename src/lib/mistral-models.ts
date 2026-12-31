@@ -22,5 +22,5 @@
 
 /** Mistral Small 4: the current small general model, Apache 2.0. */
 export const DEFAULT_ADVISOR_MODEL = "mistral-small-2603"
-/** Mistral Large 3: the strongest current model that reads images, Apache 2.0. */
-export const DEFAULT_VISION_MODEL = "mistral-large-2512"
+/** Mistral Large 4: Large 3 is switched off on 30 April 2027. Mistral gives it a version, not a date. */
+export const DEFAULT_VISION_MODEL = "mistral-large-4-0"
